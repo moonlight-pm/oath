@@ -933,6 +933,7 @@ unchecked = "a tag for every merge, many a day, and no line to follow: its CVEs 
 "CVE-2025-53630" = "fixed by 26a48ad (GHSA-vgg9-87g3-85w8), which b11960 holds: GitHub's compare of 26a48ad...b11960 is 6,106 ahead, 0 behind"
 "GHSA-g4cc-763q-h9h6" = "fixed by c33fe8b8 (the advisory), which b11960 holds: GitHub's compare of c33fe8b8...b11960 is 6,311 ahead, 0 behind"
 "CVE-2026-137567" = "ggml's RPC server, RPC_CMD_COPY_TENSOR (the record): build.sh sets -DGGML_RPC=OFF, and b11960's ggml/src/CMakeLists.txt adds ggml-rpc only when GGML_RPC is on; it builds only the llama-server target, not rpc-server"
+"CVE-2026-138092" = "abs(INT_MIN) in ggml_roll's shift check (upstream's fix 0978a6e9, PR #30375, which b11960 lacks), reached only through a caller's shift: build.sh links ggml statically into llama-server alone (BUILD_SHARED_LIBS=OFF), and at b11960 its one caller there passes the constant 4 (tools/mtmd/models/conformer.cpp line 174); the other, in ggml-vulkan-debug.cpp, compiles only with GGML_VULKAN_CHECK_RESULTS, which build.sh leaves off. No model or request sets a shift"
 
 [locales]
 skip = "glibc's locale data: its CVEs are pkg:glibc's"
@@ -1373,6 +1374,7 @@ unchecked = "a tag for every patch, so it is always behind; its advisories are r
 
 [vim.not_affected]
 "CVE-2022-3705" = "fixed in 9.0.0805 (the record); Oath builds 9.2.1352"
+"GHSA-6mf5-6cf6-hf9c" = "Windows only (the advisory): job_start(), term_start() and system() with a List call CreateProcessW(), which searched the current directory first; fixed in 9.2.1421 (0602bcce). Oath builds vim for Linux, where they exec through PATH"
 
 [vulkan-headers]
 skip = "headers"
