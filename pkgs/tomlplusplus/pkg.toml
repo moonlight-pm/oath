@@ -1,16 +1,16 @@
 # toml++: a header-only TOML parser for C++17 (Prism Launcher reads mod
 # metadata with it). No signature; the tarball is GitHub's of the release tag.
-version = "3.4.0"
+version = "3.5.1"
 license = "MIT"
 description = "toml++: header-only TOML parsing for C++ (a build pack)."
 home = "https://marzer.github.io/tomlplusplus/"
 category = "text"
-purl = "pkg:generic/tomlplusplus@3.4.0"
+purl = "pkg:generic/tomlplusplus@3.5.1"
 build = ["cmake", "ninja"]
 run = []
 
 [[source]]
-url = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz"
-file = "tomlplusplus-3.4.0.tar.gz"
-sha256 = "8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155"
+url = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.5.1.tar.gz"
+file = "tomlplusplus-3.5.1.tar.gz"
+sha256 = "4821c769370a6489b6a37814f16f3769eee0f2e733a5c129d5d99e2515a95c2b"
 unsigned = "toml++ publishes no signature or checksum; the tarball is GitHub's archive of the tag"
