@@ -81,7 +81,7 @@
     },
     {
       "id": "pkg:perl",
-      "hash": "sha256-19cdec0ca3f93e6e642832e2a9c9e3b0d9a41e7c23a2002d77d7fe248bad4d38"
+      "hash": "sha256-dcb06a050f32de27d9a6abf102d4a92f1e3450228d2446d42a1bf2ba05150b56"
     },
     {
       "id": "pkg:pkgconf",
