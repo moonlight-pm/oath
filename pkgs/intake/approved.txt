@@ -35,3 +35,8 @@ go github.com/xtaci/smux Joshua, 2026-11-09
 go golang.org/x/sync Joshua, 2026-11-09
 go golang.org/x/sys Joshua, 2026-11-09
 go golang.org/x/term Joshua, 2026-11-09
+go github.com/avast/retry-go/v5 Joshua, 2026-11-30
+go github.com/redis/go-redis/v9 Joshua, 2026-11-30
+go go.uber.org/atomic Joshua, 2026-11-30
+go github.com/onsi/ginkgo Joshua, 2026-11-30
+go gopkg.in/ini.v1 Joshua, 2026-11-30

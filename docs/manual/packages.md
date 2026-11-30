@@ -912,9 +912,11 @@ a headless Claude Code run of the `oath-audit` skill, in a box
 (`check/audit/box`, R77), triages the hits, upgrades to upstream's fixed release
 (or applies upstream's patch, or a backport marked `oath-backport-CVE-…`), commits
 and checks. Outside the box the runner then lands those commits, pushes and
-publishes, mails the report and moves buccina to the release with a reboot;
-a run that ends at 07:00 or later leaves that move to the next run that ends before
-07:00. Each run also puts the findings on the origin (`cargo make audit --publish`).
+publishes, mails the report and ends with buccina's own update (`sudo oath update
+--confirm --reboot`), whatever the hour and whether or not that run published; it
+reboots only when something moved. An update that moves sshd's program still waits
+for `sudo oath keep` from a new SSH session and is undone without it. Each run also
+puts the findings on the origin (`cargo make audit --publish`).
 The box holds no key but its own Claude token, `~/.config/oath/claude-token` (mode 600), which
 lasts a year. Without it the run mails that it did not run; to make one, run
 `claude setup-token` and save what it prints there.

@@ -3,8 +3,8 @@
 # (host:local.timezone) as `home`: one headless Claude Code run with the
 # `oath-audit` skill scans, fixes and checks, in a box (check/audit/box, R77). This,
 # outside the box, then lands its commits, pushes, publishes, mails its report to
-# Joshua and, when a release went out, moves buccina to it with a reboot. Never
-# novus or canto. A rebuild that can pass what a command may last (CEF and what moves
+# Joshua and moves buccina to the newest release and heads, with a reboot when
+# anything moved. Never novus or canto. A rebuild that can pass what a command may last (CEF and what moves
 # with it; R67, R75) happens here, between two runs of the skill.
 set -u
 repo=${OATH_REPO:-/home/Projects/Oath}
@@ -21,8 +21,6 @@ long=$dir/long
 # What the box must not be able to touch.
 state=$HOME/.local/share/oath-audit
 mkdir -p "$state"
-later=$state/take-later
-published=
 
 # One at a time (PID 1 skips a time while the last run goes; this covers a
 # run by hand).
@@ -146,7 +144,6 @@ if land && [ -s "$publish" ]; then
         ;;
     *)
         if cargo make publish --output "$id" >>"$log" 2>&1; then
-            published=$id
             say "Published output $id."
         else
             say "**Not published:** cargo make publish --output $id failed; see $log."
@@ -155,28 +152,20 @@ if land && [ -s "$publish" ]; then
     esac
 fi
 
-# After 07:00 someone may be at work here: buccina takes the release at the end
-# of the next run that finishes before then, however long this one took. PID 1
-# gives a service the machine's time zone.
-late=
-[ "$(date +%H)" -ge 7 ] && late=1
-[ -n "$published" ] && printf '%s\n' "$published" >"$later"
-if [ -s "$later" ]; then
-    if [ -n "$late" ]; then
-        printf '\nbuccina takes output %s at the next run, not now: it is past 07:00.\n' \
-            "$(cat "$later")" >>"$report"
-    else
-        printf '\nbuccina takes output %s now: sudo oath update --confirm --reboot\n' \
-            "$(cat "$later")" >>"$report"
-    fi
-fi
-
 # The findings on the origin, signed, for every machine to read (R61). Only
 # the scan's JSON: the mail below stays private.
 if ! cargo make audit --publish >>"$log" 2>&1; then
     printf '\nThe findings did not reach the origin (cargo make audit --publish): see %s\n' \
         "$log" >>"$report"
 fi
+
+# buccina stays on the newest release and heads (Joshua, 2026-11-30: "keep buccina,
+# at least, always up to date. Allow it to reboot at will"): every run ends with
+# its update, whether or not this one published and whatever the hour. The report
+# goes first, since the reboot ends this script, so it carries what the update says
+# it will move.
+printf '\nbuccina, before its update (sudo oath update --confirm --reboot):\n\n    %s\n' \
+    "$(sudo -n oath update 2>&1 | grep -v '^oath-tel' | tail -n 1)" >>"$report"
 
 # The report by mail (Resend; the key in ~/.config/oath/mail.env).
 set -a
@@ -198,8 +187,8 @@ printf 'header = "Authorization: Bearer %s"\n' "$RESEND_API_KEY" |
         https://api.resend.com/emails >>"$log" 2>&1
 echo >>"$log"
 
-if [ -s "$later" ] && [ -z "$late" ]; then
-    rm -f "$later"
-    sudo -n oath update --confirm --reboot >>"$log" 2>&1
-fi
+# It reboots only when something moved. An update that moves sshd's program waits
+# 180 s for `sudo oath keep` from a new SSH session and is undone without it.
+rm -f "$state/take-later"
+sudo -n oath update --confirm --reboot >>"$log" 2>&1
 exit "$rc"

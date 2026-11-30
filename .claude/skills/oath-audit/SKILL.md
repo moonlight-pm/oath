@@ -158,8 +158,8 @@ backport with the release or upstream's patch, and say so.
   week has passed its age. Move the pins and run `cargo make pkgs --fetch <names>`,
   commit nothing, write a draft report, write the names to `build/audit/long`, and
   stop. The runner then builds them and starts a second run, which finishes from
-  step 4. Do the day's other fixes in that same batch. If it ends after 07:00,
-  buccina takes that release at the next run's end.
+  step 4. Do the day's other fixes in that same batch. buccina takes the release
+  at that run's end, whatever the hour (Joshua, 2026-11-30).
 - **A fix that rebuilds the toolchain** (gcc, glibc, binutils, rust) is still a
   fix: do it the same way if it is known exploited or critical; otherwise report it
   under "Waiting on Joshua" with what it would rebuild.
@@ -255,6 +255,23 @@ Act on these, and do not ask them again:
 - **OpenSSL's Low CVEs:** no backport in CEF 158's batch. They wait for 4.0.4 (due
   12-01), which goes out with the first CEF rebuild after its week, not with a
   rebuild of its own, unless a later OpenSSL advisory is above Low.
+
+## Joshua's answers (2026-11-30)
+
+Act on these, and do not ask them again ("Go ahead and update everything else",
+after the 11-25 to 11-30 reports' "Waiting on Joshua"):
+
+- **blocky 0.37.0 and restic 0.20.0:** their five new Go modules are in
+  `pkgs/intake/approved.txt`. Pin both again, review every module that moved, and
+  they go out as heads.
+- **glibc rides the 12-03 CEF rebuild:** `release/2.44/master` at its newest commit
+  that day, for CVE-2026-126765, CVE-2026-124024 and CVE-2026-121757.
+- **flex may move past 2.6.4**, under the week rule and the review as any pin. If it
+  rebuilds the toolchain or CEF, it rides the 12-03 rebuild.
+- **buccina stays up to date and reboots at will:** the runner ends every run with
+  buccina's update. Report an update that was undone in the next run's first lines.
+
+Still his to answer: the kernel's move from 7.3.y to 7.4.y.
 
 ## Never
 

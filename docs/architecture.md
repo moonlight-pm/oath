@@ -286,9 +286,9 @@ cargo make audit [--offline] [--name <pkg>] [--upstream]
   check/audit/settings.json in check/audit/box (R77: build/audit/repo holds
   its .git, build/audit/claude its Claude state, ~/.config/oath/claude-token
   its login), then lands its commits, pushes and publishes outside it (lock
-  and take-later in ~/.local/share/oath-audit); the report mailed through Resend
-  (~/.config/oath/mail.env), then oath update --confirm --reboot when it
-  published
+  in ~/.local/share/oath-audit); the report mailed through Resend
+  (~/.config/oath/mail.env), then oath update --confirm --reboot at every
+  run's end
 cargo make check
   one QEMU per case in check/cases.toml (4 at a time), SSH as home with
   build/check/key; serves the fetch canary and a one-pack origin
