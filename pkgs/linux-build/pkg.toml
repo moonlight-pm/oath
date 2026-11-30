@@ -1,19 +1,19 @@
 # The kernel's build tree for modules built outside it (R34: NVIDIA's).
 # Same source and patches as pkg:linux (patches/ is pkgs/linux's), with
 # pkg:linux's own config and Module.symvers. Bump with pkgs/linux.
-version = "7.3.5"
+version = "7.3.6"
 license = "GPL-2.0-only WITH Linux-syscall-note"
 description = "pkg:linux's build tree under build/: its config, exported symbols, prepared headers, scripts and objtool, for modules built outside the kernel."
 home = "https://www.kernel.org/"
 category = "kernel"
-purl = "pkg:generic/linux@7.3.5"
+purl = "pkg:generic/linux@7.3.6"
 build = ["linux", "m4", "flex", "bison", "perl", "pkgconf", "zlib", "elfutils", "bc"]
 run = ["elfutils"]
 
 [[source]]
-url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.5.tar.xz"
-sha256 = "8f293f83d54f0b7b9be56863ebc5e4ea79d73e530b4ae55c572be97ef39f0990"
+url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.6.tar.xz"
+sha256 = "8183d475a76a0faffa92d6cd500af421f589dfd0300a0f1060bb875e11d45723"
 # kernel.org signs the uncompressed tar.
-sig = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.5.tar.sign"
+sig = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.6.tar.sign"
 key = "linux"
 decompress = "xz"
