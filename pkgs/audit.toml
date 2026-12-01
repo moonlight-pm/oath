@@ -307,6 +307,7 @@ tag_dir = "expat"
 "CVE-2026-128241" = "xmlwf alone, whose -d output mode follows symlinks (cve.org's record): pkgs/expat/build.sh configures --without-xmlwf, for expat and expat-i386"
 "CVE-2026-134703" = "XML_UNICODE builds alone (VulnCheck's record): xmltok.c's UTF-16-to-UTF-16 converters run only through XmlUtf16Convert, which xmlparse.c uses only #ifdef XML_UNICODE (R_2_10_0, lines 182-194); pkgs/expat/build.sh builds the default UTF-8 library, for expat and expat-i386"
 "CVE-2026-137951" = "builds with XML_GE=0 and XML_UNICODE together alone (VulnCheck's record; upstream's fix e263ba02, PR #1534, names that configuration): pkgs/expat/build.sh runs configure, whose configure.ac defines XML_GE as 1 with no option to change it (R_2_10_0, line 410), and XML_UNICODE comes only from CPPFLAGS or CFLAGS, which name neither, for expat and expat-i386"
+"CVE-2026-139881" = "writeRandomBytes_dev_urandom() alone (VulnCheck's record, upstream's PR #1542): xmlparse.c's generate_hash_secret_salt takes arc4random_buf when HAVE_ARC4RANDOM_BUF and returns, and reaches /dev/urandom only in its #else (R_2_10_0, lines 1146-1172); configure finds arc4random_buf in glibc 2.44 and reports '/dev/urandom: false' in both builds (the expat and expat-i386 logs)"
 
 [extra-cmake-modules]
 skip = "CMake modules, no compiled code"
