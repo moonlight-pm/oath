@@ -80,11 +80,11 @@
     ]
   },
   "blocky": {
-    "version": "0.35.0",
+    "version": "0.37.0",
     "license": "Apache-2.0 AND AGPL-3.0-only AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND CC0-1.0",
     "by": "plan",
-    "plan": "sha256-be70f2f4038c5bcf53896e75968d5e893638788451c8521dce6d37ecf54d4137",
-    "product": "sha256-e0b72073611c1ea4c57a067d9ca619a5909f9ccac124e239a634ebc6cea50b10",
+    "plan": "sha256-9d6cd4c3d22a7a3190e1330f2ffa9b033a7b27ff9449c1a4c23662622fc98ac2",
+    "product": "sha256-acfac9de273a14aca29cf06f4682da8fd26f5ccc51a2e9c1ab27353a465b6104",
     "run": [
       "certs"
     ]
@@ -257,11 +257,11 @@
     "run": []
   },
   "codex": {
-    "version": "0.171.0",
+    "version": "0.172.0",
     "license": "Apache-2.0 AND (Unlicense OR MIT) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause AND Zlib",
     "by": "plan",
-    "plan": "sha256-d19e1d035b783004c8a5eeaea88a516bb75c60fd1097c442b9bc4ae799b246c7",
-    "product": "sha256-ebbd51b70e48c5367ce0adbed4ac9b71af5d88c7bb5b49dad7deb70239d8a022",
+    "plan": "sha256-16888f133a44e84248d30c0f302232303c3f416557b4d6a70a5b75a4837cf105",
+    "product": "sha256-9ed74cc9a2b1a4b912d7a1f9deac84eccb7167824d1b8ef4d95d67f333eefd25",
     "run": []
   },
   "coreutils": {
@@ -509,11 +509,11 @@
     ]
   },
   "geos": {
-    "version": "3.15.0",
+    "version": "3.15.1",
     "license": "LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-ee992ef72e73505b66f12c8647dfc691061ea1b03eade31a5f22ca707f56cb3c",
-    "product": "sha256-0cc6197c303386851574196e3182e6f03470843664c1a2b533ec3a8cc9e2369e",
+    "plan": "sha256-2074165d835165c93b3d3dbb31816dc6a1583cc4d0cc916d5b228c24d02ebcd0",
+    "product": "sha256-bbe2874d487c4f69fd89c0b92e2547e335bd9c18f07e77e681b592370a20001d",
     "run": [
       "gcc"
     ]
@@ -1570,8 +1570,8 @@
     "version": "3.7.0",
     "license": "GPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-d49a1f53167c783e851896e1968fb2eb78f94c45440754eefecc32dd23511eaf",
-    "product": "sha256-294500ac9dc79a618e47aa306a19e06bc6cd00d8bc84802bfba656590fb8b738",
+    "plan": "sha256-2a59e25bb1c193c24db78e35a6a9583417140354e1b572b9a8738da9f510bb22",
+    "product": "sha256-737f11f47ba3720f45436fc48cc1d7bfdc9b2a6ecbd447cf5b2a54d24751afa9",
     "run": [
       "postgresql",
       "gcc",
@@ -1786,8 +1786,8 @@
     "version": "0.19.1",
     "license": "BSD-2-Clause AND MIT AND BSD-3-Clause AND Apache-2.0 AND MPL-2.0",
     "by": "plan",
-    "plan": "sha256-90beefe19b441fb522f5d8e04ff4254bd67e35294193c71f01b0d937641bc3bc",
-    "product": "sha256-9f6a18b1bf3cfa0e6a118abe4a66c8921316c11a0f5ef7a8e807e1dcff13ba7d",
+    "plan": "sha256-c0aa6fad14a13cbcd1a891ca1745293bff046822c042adb2a2f24abfc0a2125d",
+    "product": "sha256-de328e9812936beb396f941f30d4dd2c20aa3ee1bedc16b767ee750d83092132",
     "run": [
       "certs"
     ]

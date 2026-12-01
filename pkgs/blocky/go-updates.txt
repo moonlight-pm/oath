@@ -1,5 +1,0 @@
-# Modules blocky 0.35.0 pins behind their fixes: the lowest version with the fix
-# that is a week old (R57).
-github.com/go-chi/chi/v5 v5.4.0 # CVE-2026-114437
-golang.org/x/net v0.62.0        # CVE-2026-78659 and six more, HTTP/2 and HTML; it
-                                # needs x/crypto and x/mod past their fixes too

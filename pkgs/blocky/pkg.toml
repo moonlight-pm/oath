@@ -1,36 +1,37 @@
 # Blocky, the DNS proxy with ad blocking. No signature to check: a tag's
 # archive, whose go.sum names every module below (R49). Built without cgo, as
-# its own releases are. It embeds a CA list of its own (breml/rootcerts) as
-# Go's fallback, which Go reads only when it finds no roots, and pkg:certs,
-# in `run`, is what it finds. Blocky is Apache-2.0, but it links ThinkChaos's
+# its own releases are. It embeds a CA list of its own (breml/rootcerts), whose
+# init() puts it in place of Go's system roots (a go:linkname to
+# crypto/x509.systemRoots) only when Go finds none, or GO_ROOTCERTS_ENABLE=1
+# asks; pkg:certs, in `run`, is what Go finds. Blocky is Apache-2.0, but it links ThinkChaos's
 # parcour, a query-list parser, which is AGPL-3.0: the program as shipped
 # carries that licence's terms. Re-pin with: pkgs/go-modules.sh blocky .
-version = "0.35.0"
+version = "0.37.0"
 license = "Apache-2.0 AND AGPL-3.0-only AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND CC0-1.0"
 description = "Blocky: a DNS proxy and ad blocker for the local network."
 home = "https://0xerr0r.github.io/blocky/"
 category = "server"
-purl = "pkg:golang/github.com/0xERR0R/blocky@0.35.0"
+purl = "pkg:golang/github.com/0xERR0R/blocky@0.37.0"
 build = ["go"]
 run = ["certs"]
 unsigned = "Blocky signs neither tags nor releases; its modules come from proxy.golang.org, and the go command checks each against go.sum in the build"
 
 [[source]]
-url = "https://github.com/0xERR0R/blocky/archive/refs/tags/v0.35.0.tar.gz"
-sha256 = "c5874e2790aa21def45dd0ed9bd932ef2666ad412839f307c93c6a1bd94c20f5"
-file = "blocky-0.35.0.tar.gz"
+url = "https://github.com/0xERR0R/blocky/archive/refs/tags/v0.37.0.tar.gz"
+sha256 = "1bdd2269625880233a554f4043aba6640c48683662aab62ab58d3e2ad4483eb6"
+file = "blocky-0.37.0.tar.gz"
 
 # Modules, from pkgs/go-modules.sh:
 
 [[source]]
-url = "https://proxy.golang.org/filippo.io/edwards25519/@v/v1.1.1.mod"
-sha256 = "099556fc4d7e6f5cb135efdd8b6bb4c0932e38ea058c53fc5fa5ce285572fb61"
-file = "gomod/filippo.io/edwards25519/@v/v1.1.1.mod"
+url = "https://proxy.golang.org/filippo.io/edwards25519/@v/v1.2.0.mod"
+sha256 = "7492c767dc361b86e96933ca1790d492c2f7c368c3ec0e00e1050eddad7baa7d"
+file = "gomod/filippo.io/edwards25519/@v/v1.2.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/filippo.io/edwards25519/@v/v1.1.1.zip"
-sha256 = "7e620dc84053ca8bf68180bbeada20ff586b1b9ebd8398039a5f7d5da17d3bb3"
-file = "gomod/filippo.io/edwards25519/@v/v1.1.1.zip"
+url = "https://proxy.golang.org/filippo.io/edwards25519/@v/v1.2.0.zip"
+sha256 = "98f2d3ca9b88daa031b0fb2fb521b7ea386af1fed61b6f445a20bef7fa381c17"
+file = "gomod/filippo.io/edwards25519/@v/v1.2.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/!masterminds/semver/v3/@v/v3.4.0.mod"
@@ -83,14 +84,14 @@ sha256 = "0e8ab021f130e01d5f5bfd2d370355c9027604d2f174df9b99c1f6346438d232"
 file = "gomod/github.com/asaskevich/!event!bus/@v/v0.0.0-20200907212545-49d423059eef.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/avast/retry-go/v4/@v/v4.7.0.mod"
-sha256 = "27113a0c0138005cdb8543886c412ec43f9c11a55109d999982bd971126767a7"
-file = "gomod/github.com/avast/retry-go/v4/@v/v4.7.0.mod"
+url = "https://proxy.golang.org/github.com/avast/retry-go/v5/@v/v5.1.1.mod"
+sha256 = "454632590402092ba813f7203ba5e488dd8fc6125a2bfc61f9d4f14fd51d3856"
+file = "gomod/github.com/avast/retry-go/v5/@v/v5.1.1.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/avast/retry-go/v4/@v/v4.7.0.zip"
-sha256 = "544af671ee58b99e62d126e0afdd49281d2bb12a4d0c6c1947e82bb0a19e8ec1"
-file = "gomod/github.com/avast/retry-go/v4/@v/v4.7.0.zip"
+url = "https://proxy.golang.org/github.com/avast/retry-go/v5/@v/v5.1.1.zip"
+sha256 = "955ce0259e2739509fb700e31b337e2f2b223378834c0039e260ea11954d54a0"
+file = "gomod/github.com/avast/retry-go/v5/@v/v5.1.1.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/beorn7/perks/@v/v1.0.1.mod"
@@ -103,14 +104,14 @@ sha256 = "25bd9e2d94aca770e6dbc1f53725f84f6af4432f631d35dd2c46f96ef0512f1a"
 file = "gomod/github.com/beorn7/perks/@v/v1.0.1.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/breml/rootcerts/@v/v0.3.7.mod"
+url = "https://proxy.golang.org/github.com/breml/rootcerts/@v/v0.3.8.mod"
 sha256 = "00664184ac7bfb96371e49d788d725f91f9be9e455d8b1e69e56c52ea82cd51e"
-file = "gomod/github.com/breml/rootcerts/@v/v0.3.7.mod"
+file = "gomod/github.com/breml/rootcerts/@v/v0.3.8.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/breml/rootcerts/@v/v0.3.7.zip"
-sha256 = "5b17705f8b1864a3d610fc47bb748b43a46c6b4a6ba7c0786a849c4e307dff82"
-file = "gomod/github.com/breml/rootcerts/@v/v0.3.7.zip"
+url = "https://proxy.golang.org/github.com/breml/rootcerts/@v/v0.3.8.zip"
+sha256 = "e01d64b52c61ea0ae979c405a436f26f38198ace040ecc626f1e5eb28fffc348"
+file = "gomod/github.com/breml/rootcerts/@v/v0.3.8.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.3.0.mod"
@@ -123,24 +124,14 @@ sha256 = "145a26cdc7c49db566017b807c4989ee7f7ddeb569423e9cb99f995fac3621d3"
 file = "gomod/github.com/cespare/xxhash/v2/@v/v2.3.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/creasty/defaults/@v/v1.8.0.mod"
-sha256 = "c7fdf992f55954de5f206701d847bbefa8640c6f02eb7ebb5c7c3140070d91ce"
-file = "gomod/github.com/creasty/defaults/@v/v1.8.0.mod"
+url = "https://proxy.golang.org/github.com/creasty/defaults/@v/v1.11.0.mod"
+sha256 = "63ccb2709d062af12c63a82324f348ff172882a00bf5cec1361ce868add491fc"
+file = "gomod/github.com/creasty/defaults/@v/v1.11.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/creasty/defaults/@v/v1.8.0.zip"
-sha256 = "d9984bcd4b7326a6066f58bc94b46fe8657e50e1ba0a3ef6eb592b0ff96e6712"
-file = "gomod/github.com/creasty/defaults/@v/v1.8.0.zip"
-
-[[source]]
-url = "https://proxy.golang.org/github.com/dgryski/go-rendezvous/@v/v0.0.0-20200823014737-9f7001d12a5f.mod"
-sha256 = "85de434ab06ce7a4470a647a7b26db88c6b54ec6080c9482a12abc26d2b71baf"
-file = "gomod/github.com/dgryski/go-rendezvous/@v/v0.0.0-20200823014737-9f7001d12a5f.mod"
-
-[[source]]
-url = "https://proxy.golang.org/github.com/dgryski/go-rendezvous/@v/v0.0.0-20200823014737-9f7001d12a5f.zip"
-sha256 = "d222258b607d5fcacf09e84069607d8f18fba48b25ad191ec78d380d078e694f"
-file = "gomod/github.com/dgryski/go-rendezvous/@v/v0.0.0-20200823014737-9f7001d12a5f.zip"
+url = "https://proxy.golang.org/github.com/creasty/defaults/@v/v1.11.0.zip"
+sha256 = "c56cd539c4bb41a28bcafe7f6f4636931d7c96bee1dbc2bb9de0c2ee95ad2b82"
+file = "gomod/github.com/creasty/defaults/@v/v1.11.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/dnstap/golang-dnstap/@v/v0.4.0.mod"
@@ -193,44 +184,34 @@ sha256 = "a9484a369604d735f51a19c03b441cf2f2095dc55eff2f43cf3799f15c4fcd9a"
 file = "gomod/github.com/glebarez/sqlite/@v/v1.11.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.4.0.mod"
+url = "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.5.0.mod"
 sha256 = "7eb620f0fce870d93eaba87bf6f8c36284db786108030ca229a5016461797090"
-file = "gomod/github.com/go-chi/chi/v5/@v/v5.4.0.mod"
+file = "gomod/github.com/go-chi/chi/v5/@v/v5.5.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.4.0.zip"
-sha256 = "9ad4c02fc179b71081c86a7166bc871e0a816d5a803da5053ea9ed4cfd97422f"
-file = "gomod/github.com/go-chi/chi/v5/@v/v5.4.0.zip"
+url = "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.5.0.zip"
+sha256 = "39f8416f36d5b177b0ce5d48cf21b3f460df9260feafab1fb8c1410fde0901dc"
+file = "gomod/github.com/go-chi/chi/v5/@v/v5.5.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.3.mod"
+url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.4.mod"
 sha256 = "c496f30d700f02b49a1b50bc2486a27c2f74df3dce75d9db6d2d43975b381727"
-file = "gomod/github.com/go-logr/logr/@v/v1.4.3.mod"
+file = "gomod/github.com/go-logr/logr/@v/v1.4.4.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.3.zip"
-sha256 = "523d7a3587fe73f61ef41c8bc627f7d7f38de8104d46278154b307e60770ad70"
-file = "gomod/github.com/go-logr/logr/@v/v1.4.3.zip"
+url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.4.zip"
+sha256 = "3ab107c1d280ce798eaa744efd595982fa709d4023f3f38d24189827483c1710"
+file = "gomod/github.com/go-logr/logr/@v/v1.4.4.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/go-redis/redis/v8/@v/v8.11.5.mod"
-sha256 = "90267e58f5419da0618779e4eeaa69b02eee1fb738b3a0143b5f4f100e18f2fe"
-file = "gomod/github.com/go-redis/redis/v8/@v/v8.11.5.mod"
+url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.10.1.mod"
+sha256 = "b85a46363463adce111354f9624b9c78477930d64375f8814886ed9ea596c7f2"
+file = "gomod/github.com/go-sql-driver/mysql/@v/v1.10.1.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/go-redis/redis/v8/@v/v8.11.5.zip"
-sha256 = "7b373b229f2ed912bd2fa3c91787e9280ff0d40a36e9e5c2783e8db24d44e22c"
-file = "gomod/github.com/go-redis/redis/v8/@v/v8.11.5.zip"
-
-[[source]]
-url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.9.3.mod"
-sha256 = "15b68a893428980bf5d64d97dee4da7c4d64941f0f84f906499d4e38d4ccacce"
-file = "gomod/github.com/go-sql-driver/mysql/@v/v1.9.3.mod"
-
-[[source]]
-url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.9.3.zip"
-sha256 = "fa0066aaca3f8932270d62c75dfdb291a0a1a38505464910de6c83a1332e161e"
-file = "gomod/github.com/go-sql-driver/mysql/@v/v1.9.3.zip"
+url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.10.1.zip"
+sha256 = "540ca42579d19f7e548cda1a47f39cd26e1231577def50078ff9ab4c65b6dd7e"
+file = "gomod/github.com/go-sql-driver/mysql/@v/v1.10.1.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/google/uuid/@v/v1.6.0.mod"
@@ -303,34 +284,34 @@ sha256 = "c9e31c91aebf96eb246bd410d1849cc7666d955a1e20ca2eba1c30b4eb89335f"
 file = "gomod/github.com/jackc/pgservicefile/@v/v0.0.0-20240606120523-5a60cdf6a761.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.10.0.mod"
-sha256 = "5bb85082d4aef07908c0ea914a1603ab40454968a95bf569cd89eb0c4df03d74"
-file = "gomod/github.com/jackc/pgx/v5/@v/v5.10.0.mod"
+url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.13.0.mod"
+sha256 = "87910b34ffe509e2bab3e82b717e3c4b1d3853831f9735c397b8b2ee61ff35f5"
+file = "gomod/github.com/jackc/pgx/v5/@v/v5.13.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.10.0.zip"
-sha256 = "bfc29f3326851fb4fc12bfa5678ea804e09ef01810948688e49dae3c62d23359"
-file = "gomod/github.com/jackc/pgx/v5/@v/v5.10.0.zip"
+url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.13.0.zip"
+sha256 = "b87acef7be8c955e52f2ce01d606f345102c6f1b631d6e23b32b9114e768618a"
+file = "gomod/github.com/jackc/pgx/v5/@v/v5.13.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/jackc/puddle/v2/@v/v2.2.2.mod"
+url = "https://proxy.golang.org/github.com/jackc/puddle/v2/@v/v2.2.3.mod"
 sha256 = "b2be8f437fdf5c550522c8bca62194c2c1afb221b29bbf984db0599d33c55224"
-file = "gomod/github.com/jackc/puddle/v2/@v/v2.2.2.mod"
+file = "gomod/github.com/jackc/puddle/v2/@v/v2.2.3.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/jackc/puddle/v2/@v/v2.2.2.zip"
-sha256 = "f1f0789098a0bcb5ff3c7024f9ee387a6748446e1bc6713b13a63d763a9fb11e"
-file = "gomod/github.com/jackc/puddle/v2/@v/v2.2.2.zip"
+url = "https://proxy.golang.org/github.com/jackc/puddle/v2/@v/v2.2.3.zip"
+sha256 = "f81a4ed00dd075d8d2952a424e82a34c417d3da9e82fa614f2da358fd3922aab"
+file = "gomod/github.com/jackc/puddle/v2/@v/v2.2.3.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/jedib0t/go-pretty/v6/@v/v6.8.3.mod"
-sha256 = "f0cabaafb49c91c0ba136880990cef7a69c017512c7118f6fc42714f3473c9fd"
-file = "gomod/github.com/jedib0t/go-pretty/v6/@v/v6.8.3.mod"
+url = "https://proxy.golang.org/github.com/jedib0t/go-pretty/v6/@v/v6.9.2.mod"
+sha256 = "7550e3406281794dec14f0c865c3a594f946e26cc374a209ae06d34f29607808"
+file = "gomod/github.com/jedib0t/go-pretty/v6/@v/v6.9.2.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/jedib0t/go-pretty/v6/@v/v6.8.3.zip"
-sha256 = "f6dfe2ff3f738dd91ba406aaffebdeb81a1b85edb240aec33f64306551373358"
-file = "gomod/github.com/jedib0t/go-pretty/v6/@v/v6.8.3.zip"
+url = "https://proxy.golang.org/github.com/jedib0t/go-pretty/v6/@v/v6.9.2.zip"
+sha256 = "4dcd6499b15520f1066a976e6c639c19da3a9dc9fa1f7fe1ddc652d4443ccfd5"
+file = "gomod/github.com/jedib0t/go-pretty/v6/@v/v6.9.2.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/jedisct1/go-dnsstamps/@v/v0.0.0-20260518121737-6579dc73e4a2.mod"
@@ -363,14 +344,14 @@ sha256 = "1223dc55db616f156c1f1467adc2c88f786905df3cc3cb4fd5161badd654c62b"
 file = "gomod/github.com/jinzhu/now/@v/v1.1.5.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.15.mod"
+url = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.16.mod"
 sha256 = "c199aee551968c8290b917524e0b232a862790a4831b0ed4cb43687e8c08aa18"
-file = "gomod/github.com/mattn/go-colorable/@v/v0.1.15.mod"
+file = "gomod/github.com/mattn/go-colorable/@v/v0.1.16.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.15.zip"
-sha256 = "221144f51cc5eeda0a72bd7b5832181b94240c1d760bde0b3428895e63e63339"
-file = "gomod/github.com/mattn/go-colorable/@v/v0.1.15.zip"
+url = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.16.zip"
+sha256 = "1b43236db9dc34e69edf02373e3ba86c058cc34c672f3e3610425cadcf6efd57"
+file = "gomod/github.com/mattn/go-colorable/@v/v0.1.16.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.20.mod"
@@ -423,74 +404,79 @@ sha256 = "3d7ce17916779890be02ea6b3dd6345c3c30c1df502ad9d8b5b9b310e636afd9"
 file = "gomod/github.com/munnerz/goautoneg/@v/v0.0.0-20191010083416-a7dc8b61c822.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/oapi-codegen/runtime/@v/v1.7.0.mod"
-sha256 = "e3e873f00d4852855ec8284cddb9550c92f9e9721320ff4304a5be92920a801e"
-file = "gomod/github.com/oapi-codegen/runtime/@v/v1.7.0.mod"
+url = "https://proxy.golang.org/github.com/oapi-codegen/runtime/@v/v1.9.0.mod"
+sha256 = "7884e839078e93de7c9f2a1218b158c9b65b9e0251523f595c8b74efb49a521a"
+file = "gomod/github.com/oapi-codegen/runtime/@v/v1.9.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/oapi-codegen/runtime/@v/v1.7.0.zip"
-sha256 = "cd296c9a4b9d6d8e47de57c3e07b4f192ce5188253f8c29581f380404f99bb4b"
-file = "gomod/github.com/oapi-codegen/runtime/@v/v1.7.0.zip"
+url = "https://proxy.golang.org/github.com/oapi-codegen/runtime/@v/v1.9.0.zip"
+sha256 = "6365ed163e87201b3de964689757cc285164b4d5121d237d095f3ffcd3b94d2d"
+file = "gomod/github.com/oapi-codegen/runtime/@v/v1.9.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/onsi/ginkgo/v2/@v/v2.32.1.mod"
+url = "https://proxy.golang.org/github.com/onsi/ginkgo/@v/v1.16.5.zip"
+sha256 = "e23fc33b0affa73a4f4c63410af931bf1f8d5b9db266b3461177036d725eacc5"
+file = "gomod/github.com/onsi/ginkgo/@v/v1.16.5.zip"
+
+[[source]]
+url = "https://proxy.golang.org/github.com/onsi/ginkgo/v2/@v/v2.34.0.mod"
 sha256 = "b4dfa28221978abd453802855249e8a72b63a3f198d192196916f5c5669fe9ee"
-file = "gomod/github.com/onsi/ginkgo/v2/@v/v2.32.1.mod"
+file = "gomod/github.com/onsi/ginkgo/v2/@v/v2.34.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/onsi/ginkgo/v2/@v/v2.32.1.zip"
-sha256 = "6f58207ca6d3bd461fcc27c3717c6134cb5557b29dcaa38cadcf26186e68bb9d"
-file = "gomod/github.com/onsi/ginkgo/v2/@v/v2.32.1.zip"
+url = "https://proxy.golang.org/github.com/onsi/ginkgo/v2/@v/v2.34.0.zip"
+sha256 = "3f8c700f2f558248227922514012205bc07d155f9f9b7908d7413f6c567a2af0"
+file = "gomod/github.com/onsi/ginkgo/v2/@v/v2.34.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.15.0.mod"
-sha256 = "25373a5701f1d91e8f1653e157660cb3011ad7a806fa1543fbc88acb422f7bc5"
-file = "gomod/github.com/pires/go-proxyproto/@v/v0.15.0.mod"
+url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.16.0.mod"
+sha256 = "0c346cdec539ae46422b99503589548c26a571f4ba0f9627abc9af1c0ac62873"
+file = "gomod/github.com/pires/go-proxyproto/@v/v0.16.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.15.0.zip"
-sha256 = "2237420b2bf86755a4ef462d7b9eff2d66f87756dc8d247bb7a47e0c8702094a"
-file = "gomod/github.com/pires/go-proxyproto/@v/v0.15.0.zip"
+url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.16.0.zip"
+sha256 = "f32871a7ca8d6a0d09f700962bc9489f98f410cb0c32581e6da7b67d2eaba309"
+file = "gomod/github.com/pires/go-proxyproto/@v/v0.16.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/client_golang/@v/v1.24.1.mod"
-sha256 = "7182f5b80fd56a1b0632595002cd9cb82b9ea2a8c27cdafbdabcc420fb2ee81d"
-file = "gomod/github.com/prometheus/client_golang/@v/v1.24.1.mod"
+url = "https://proxy.golang.org/github.com/prometheus/client_golang/@v/v1.25.0.mod"
+sha256 = "8ba732695f1aeefc88359d5fbf74b91abe989f7ba8ac4c5de2727e7ff96e46fd"
+file = "gomod/github.com/prometheus/client_golang/@v/v1.25.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/client_golang/@v/v1.24.1.zip"
-sha256 = "90b627e392d9936cf410ed23066d6198fecc11130bbab2e17dda627da3a86fc3"
-file = "gomod/github.com/prometheus/client_golang/@v/v1.24.1.zip"
+url = "https://proxy.golang.org/github.com/prometheus/client_golang/@v/v1.25.0.zip"
+sha256 = "677986b15218e6e5f740fd0801a6024726e71bf909ca1a504417eae281df4519"
+file = "gomod/github.com/prometheus/client_golang/@v/v1.25.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/client_model/@v/v0.6.2.mod"
-sha256 = "8a9728c4147247a572808ef22e997265fe9a7c5464a60d4eda48dc35f9dc2626"
-file = "gomod/github.com/prometheus/client_model/@v/v0.6.2.mod"
+url = "https://proxy.golang.org/github.com/prometheus/client_model/@v/v0.6.3.mod"
+sha256 = "c04d4e46b836c84588f8f619881d135653a157e233d3a87475940e15068b70a3"
+file = "gomod/github.com/prometheus/client_model/@v/v0.6.3.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/client_model/@v/v0.6.2.zip"
-sha256 = "67017b19f220c6ab91ecfdd10a93824e2a8b09fcb6390054dbdc49df3354a9ca"
-file = "gomod/github.com/prometheus/client_model/@v/v0.6.2.zip"
+url = "https://proxy.golang.org/github.com/prometheus/client_model/@v/v0.6.3.zip"
+sha256 = "92f5d9a39b75bdc3f6733563934438148a3c3661420a8f742fea8cbf40d39abe"
+file = "gomod/github.com/prometheus/client_model/@v/v0.6.3.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/common/@v/v0.70.1.mod"
-sha256 = "ef9be0ac3982f25cf61f67085f50c14b580e629f866bc146c8256bca2b2f986f"
-file = "gomod/github.com/prometheus/common/@v/v0.70.1.mod"
+url = "https://proxy.golang.org/github.com/prometheus/common/@v/v0.72.0.mod"
+sha256 = "c325a56cc6d77a39b52b93026c9dff2306418cd2408fd96b4fc739b205a5e131"
+file = "gomod/github.com/prometheus/common/@v/v0.72.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/common/@v/v0.70.1.zip"
-sha256 = "587d6d0890642e7f9ef2ce6a76cdf6dcbd71f70c59437282a2e19c98cf68c2b8"
-file = "gomod/github.com/prometheus/common/@v/v0.70.1.zip"
+url = "https://proxy.golang.org/github.com/prometheus/common/@v/v0.72.0.zip"
+sha256 = "7ba7a7e373c9c87626224e24526d664972848b24a00f36923b94e2e93a6fe182"
+file = "gomod/github.com/prometheus/common/@v/v0.72.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/procfs/@v/v0.21.1.mod"
-sha256 = "129232c45b86548cedb3cd2ae1aa6cc1fb46826847ce0ab24be7a3cee2191d23"
-file = "gomod/github.com/prometheus/procfs/@v/v0.21.1.mod"
+url = "https://proxy.golang.org/github.com/prometheus/procfs/@v/v0.22.0.mod"
+sha256 = "8bed7b850b4253f90160954ac0d277a02ebbbf3ab9c7c9fb5fc21562d964e73b"
+file = "gomod/github.com/prometheus/procfs/@v/v0.22.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/prometheus/procfs/@v/v0.21.1.zip"
-sha256 = "b417ab3081ad334ce4c6b367b2d5e74dea49e2eb3b5431c1dd5a65e1256736f9"
-file = "gomod/github.com/prometheus/procfs/@v/v0.21.1.zip"
+url = "https://proxy.golang.org/github.com/prometheus/procfs/@v/v0.22.0.zip"
+sha256 = "e13d43da4a9773cecdfa8b86e745bbd8efda07b005402c673a1e882b6dbb6804"
+file = "gomod/github.com/prometheus/procfs/@v/v0.22.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/quic-go/qpack/@v/v0.6.0.mod"
@@ -503,14 +489,14 @@ sha256 = "3ac037cd1747420bc00bd6a793b4b197a2359fc354de12dc2187477417564914"
 file = "gomod/github.com/quic-go/qpack/@v/v0.6.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/quic-go/quic-go/@v/v0.62.0.mod"
+url = "https://proxy.golang.org/github.com/quic-go/quic-go/@v/v0.65.0.mod"
 sha256 = "93c5c1f3f837ecdc220b8bba0a91cf3e00662cb54ac8e3d152eb5a648baff145"
-file = "gomod/github.com/quic-go/quic-go/@v/v0.62.0.mod"
+file = "gomod/github.com/quic-go/quic-go/@v/v0.65.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/github.com/quic-go/quic-go/@v/v0.62.0.zip"
-sha256 = "92beca3d3ef957b4d9de3b11d28acb7e6fdb98603111ca4a74139ae7e2a618f3"
-file = "gomod/github.com/quic-go/quic-go/@v/v0.62.0.zip"
+url = "https://proxy.golang.org/github.com/quic-go/quic-go/@v/v0.65.0.zip"
+sha256 = "12e761f45788a5d0c1485930d899f1d0ccdf616ba861a4f3e70dca465ac625c5"
+file = "gomod/github.com/quic-go/quic-go/@v/v0.65.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/ramr/go-reaper/@v/v0.3.1.mod"
@@ -521,6 +507,16 @@ file = "gomod/github.com/ramr/go-reaper/@v/v0.3.1.mod"
 url = "https://proxy.golang.org/github.com/ramr/go-reaper/@v/v0.3.1.zip"
 sha256 = "c5845288a637db586d50d53dba07bcc551c058ee8172845fd0cc6fbec14daaa1"
 file = "gomod/github.com/ramr/go-reaper/@v/v0.3.1.zip"
+
+[[source]]
+url = "https://proxy.golang.org/github.com/redis/go-redis/v9/@v/v9.23.0.mod"
+sha256 = "42696e8ca12f06cbf1d87eb3bc39bbf9cc7221d169ab03c70205be8b28b32543"
+file = "gomod/github.com/redis/go-redis/v9/@v/v9.23.0.mod"
+
+[[source]]
+url = "https://proxy.golang.org/github.com/redis/go-redis/v9/@v/v9.23.0.zip"
+sha256 = "cf664fa3175005751b50bff2e50c799c9b12c2b2f11182b951f24a8986398ac0"
+file = "gomod/github.com/redis/go-redis/v9/@v/v9.23.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/github.com/remyoudompheng/bigfft/@v/v0.0.0-20230129092748-24d4a6f8daec.mod"
@@ -623,6 +619,16 @@ sha256 = "00719eeb4f9eadb9431dd9f763fa4013dc52b37a8803a973c6d0c1ce8281e14b"
 file = "gomod/github.com/x-cray/logrus-prefixed-formatter/@v/v0.5.2.zip"
 
 [[source]]
+url = "https://proxy.golang.org/go.uber.org/atomic/@v/v1.12.0.mod"
+sha256 = "bcda2c19d0f903b4c32689e358fb28ab977a87f3b759c324b4158cf36c717384"
+file = "gomod/go.uber.org/atomic/@v/v1.12.0.mod"
+
+[[source]]
+url = "https://proxy.golang.org/go.uber.org/atomic/@v/v1.12.0.zip"
+sha256 = "993fa319d6152c2d99791b4ea68124da52b3e3045435709a31fb85aa65e82d73"
+file = "gomod/go.uber.org/atomic/@v/v1.12.0.zip"
+
+[[source]]
 url = "https://proxy.golang.org/go.yaml.in/yaml/v3/@v/v3.0.5.mod"
 sha256 = "4bf9de8891d4d71507d92568022f8241fb828d8d0a6c9204c130bf030f3e3b2f"
 file = "gomod/go.yaml.in/yaml/v3/@v/v3.0.5.mod"
@@ -673,14 +679,14 @@ sha256 = "ca3fcf3ea8259e75891f7947e1a816a5b89402c542d45d8bbbd9e061b0c58019"
 file = "gomod/golang.org/x/sync/@v/v0.24.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/sys/@v/v0.49.0.mod"
+url = "https://proxy.golang.org/golang.org/x/sys/@v/v0.50.0.mod"
 sha256 = "9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831"
-file = "gomod/golang.org/x/sys/@v/v0.49.0.mod"
+file = "gomod/golang.org/x/sys/@v/v0.50.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/sys/@v/v0.49.0.zip"
-sha256 = "e73a06591ca0d7016ce3ccb45c36a8ed7128468aecc1a357f94d815c760c6b31"
-file = "gomod/golang.org/x/sys/@v/v0.49.0.zip"
+url = "https://proxy.golang.org/golang.org/x/sys/@v/v0.50.0.zip"
+sha256 = "b115e8a144a7c9d1df3ffb8af20b283e162844b5b624a97ee342955cca69b9e6"
+file = "gomod/golang.org/x/sys/@v/v0.50.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/golang.org/x/term/@v/v0.47.0.mod"
@@ -703,14 +709,14 @@ sha256 = "b75131f628f6e2e4892fd638d33127e952a5027775e0162b94ba069cb4e13863"
 file = "gomod/golang.org/x/text/@v/v0.43.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/time/@v/v0.15.0.mod"
-sha256 = "6149b2491c92f67545fc5da0083a791e369b3f99670d30f52bde0604c48c9e69"
-file = "gomod/golang.org/x/time/@v/v0.15.0.mod"
+url = "https://proxy.golang.org/golang.org/x/time/@v/v0.16.0.mod"
+sha256 = "da66f925904a97b705fe18dde79496d718dca9af2a755bd31da151a9b1a0eaaa"
+file = "gomod/golang.org/x/time/@v/v0.16.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/time/@v/v0.15.0.zip"
-sha256 = "8cfb20e915fa5d6c3fd264304233f8d71a3385e48a37819239c532ad9da27f84"
-file = "gomod/golang.org/x/time/@v/v0.15.0.zip"
+url = "https://proxy.golang.org/golang.org/x/time/@v/v0.16.0.zip"
+sha256 = "ac27777be8088859ba3b1bea3648064dc95ff8bac3023b1b059d1ab126dc729e"
+file = "gomod/golang.org/x/time/@v/v0.16.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/golang.org/x/tools/@v/v0.51.0.mod"
@@ -763,14 +769,14 @@ sha256 = "ebf8bba844bd19e5546dbbfacdc25c0fff7cda94dcb4e1a9f4af20095d0f1168"
 file = "gomod/gorm.io/driver/mysql/@v/v1.6.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/gorm.io/driver/postgres/@v/v1.6.2.mod"
+url = "https://proxy.golang.org/gorm.io/driver/postgres/@v/v1.6.3.mod"
 sha256 = "927d7ff9ea2a35f581f8f507a197e33d3facd84a6284e45343783becba0c71d2"
-file = "gomod/gorm.io/driver/postgres/@v/v1.6.2.mod"
+file = "gomod/gorm.io/driver/postgres/@v/v1.6.3.mod"
 
 [[source]]
-url = "https://proxy.golang.org/gorm.io/driver/postgres/@v/v1.6.2.zip"
-sha256 = "7da0bec1ef0b7b48c364d53eca9e331a7fdf3df4dc74548152d78eb6281249fb"
-file = "gomod/gorm.io/driver/postgres/@v/v1.6.2.zip"
+url = "https://proxy.golang.org/gorm.io/driver/postgres/@v/v1.6.3.zip"
+sha256 = "95ec279ac0e346916c81d92e0ad6402393d553811310f95638a224cbbfafdca4"
+file = "gomod/gorm.io/driver/postgres/@v/v1.6.3.zip"
 
 [[source]]
 url = "https://proxy.golang.org/gorm.io/gorm/@v/v1.31.2.mod"

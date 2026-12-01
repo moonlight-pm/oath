@@ -5,7 +5,8 @@ export HOME=/tmp/home GOCACHE=/tmp/gocache GOPATH=/tmp/gopath GOMODCACHE=/tmp/go
 mkdir -p "$HOME" /tmp/blocky /out/bin /out/share/doc/blocky
 cd /tmp/blocky
 tar -xzf "$SRC/blocky-$VERSION.tar.gz" --no-same-owner --strip-components=1
-cp "$FILES/go.mod" "$FILES/go.sum" .
+# A go.mod and go.sum kept here (pkgs/go-modules.sh, from go-updates.txt) replace the release's.
+[ ! -f "$FILES/go.mod" ] || cp "$FILES/go.mod" "$FILES/go.sum" .
 go build -ldflags "-s -w \
 	-X github.com/0xERR0R/blocky/util.Version=v$VERSION \
 	-X github.com/0xERR0R/blocky/util.BuildTime=00000000-000000 \
