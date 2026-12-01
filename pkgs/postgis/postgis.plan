@@ -33,7 +33,7 @@
     },
     {
       "id": "pkg:geos",
-      "hash": "sha256-0cc6197c303386851574196e3182e6f03470843664c1a2b533ec3a8cc9e2369e"
+      "hash": "sha256-bbe2874d487c4f69fd89c0b92e2547e335bd9c18f07e77e681b592370a20001d"
     },
     {
       "id": "pkg:glibc",
@@ -143,7 +143,7 @@
     },
     {
       "id": "pkg:geos",
-      "hash": "sha256-0cc6197c303386851574196e3182e6f03470843664c1a2b533ec3a8cc9e2369e"
+      "hash": "sha256-bbe2874d487c4f69fd89c0b92e2547e335bd9c18f07e77e681b592370a20001d"
     },
     {
       "id": "pkg:json-c",
