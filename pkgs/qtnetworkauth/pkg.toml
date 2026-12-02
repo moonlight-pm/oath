@@ -2,16 +2,16 @@
 # Microsoft sign-in, with a code typed on another device or a reply to a
 # local port). Built against pkg:qtbase into its own pack. Qt publishes md5
 # sums, not signatures; the tarball is set against its git tag.
-version = "6.11.3"
+version = "6.12.1"
 license = "GPL-3.0-only"
 description = "Qt 6's OAuth 2 module."
 home = "https://www.qt.io/"
 category = "desk"
-purl = "pkg:generic/qtnetworkauth@6.11.3"
+purl = "pkg:generic/qtnetworkauth@6.12.1"
 build = ["cmake", "ninja", "pkgconf", "qtbase", "zlib", "libglvnd", "libxkbcommon", "wayland"]
 run = ["qtbase", "gcc"]
 
 [[source]]
-url = "https://download.qt.io/official_releases/qt/6.11/6.11.3/submodules/qtnetworkauth-everywhere-src-6.11.3.tar.xz"
-sha256 = "a41e2f82158269a4e646da92da052ba9b259d7c9542a0e4e39f1e70649fb6dc3"
+url = "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtnetworkauth-everywhere-src-6.12.1.tar.xz"
+sha256 = "796fce05afe25a7100e74192567f90ac08f677a02abedbfd436b52efdaed7487"
 unsigned = "Qt publishes md5 sums (md5sums.txt) over HTTPS, not a signature"
