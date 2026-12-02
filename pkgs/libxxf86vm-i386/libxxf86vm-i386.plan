@@ -33,11 +33,11 @@
     },
     {
       "id": "pkg:glibc",
-      "hash": "sha256-1ed9796249816174728d25ac7214b9068124eec87cd129272b31073e8b34f31a"
+      "hash": "sha256-6b409c83c0d4a2290ff44653e5f53832dbab6e3955b269b827ce8e93dfcb8966"
     },
     {
       "id": "pkg:glibc-i386",
-      "hash": "sha256-286ce3a80e844b093245b77d13ad327ff25971e6b8496810c9c69f660e562066"
+      "hash": "sha256-ff9770c416f58fb8ef2323c934c4cb1c0b840b31c1dcc0a9f0fc1d1b45f172b7"
     },
     {
       "id": "pkg:gmp",

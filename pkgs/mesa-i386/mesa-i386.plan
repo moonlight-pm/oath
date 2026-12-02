@@ -29,11 +29,11 @@
     },
     {
       "id": "pkg:expat",
-      "hash": "sha256-d88f1edfc278ca9947f5dd64a4816758d6a8f468857d1af6c46b1fc2df6a9ebf"
+      "hash": "sha256-644148c98aa057f00a000391135b5b452105aabe546f8a3d1d2955d622a03035"
     },
     {
       "id": "pkg:expat-i386",
-      "hash": "sha256-c6e6ee949b2e3ac99b5e1384f967eff987a80937cacf4c2f4e5a4f7d6b94a228"
+      "hash": "sha256-b0f16b81187d87b8d9e156ae1779749a397514f14976aa6ba8765b5a95848451"
     },
     {
       "id": "pkg:findutils",
@@ -53,11 +53,11 @@
     },
     {
       "id": "pkg:glibc",
-      "hash": "sha256-1ed9796249816174728d25ac7214b9068124eec87cd129272b31073e8b34f31a"
+      "hash": "sha256-6b409c83c0d4a2290ff44653e5f53832dbab6e3955b269b827ce8e93dfcb8966"
     },
     {
       "id": "pkg:glibc-i386",
-      "hash": "sha256-286ce3a80e844b093245b77d13ad327ff25971e6b8496810c9c69f660e562066"
+      "hash": "sha256-ff9770c416f58fb8ef2323c934c4cb1c0b840b31c1dcc0a9f0fc1d1b45f172b7"
     },
     {
       "id": "pkg:glslang",
@@ -149,7 +149,7 @@
     },
     {
       "id": "pkg:openssl",
-      "hash": "sha256-422281b69047b884063bec0c4be9e61f8bb9002814edc29105cab39c0c095fd9"
+      "hash": "sha256-8e250d9f119a1201b1d81fd0cf60e3fcecb706e3eae24ad9af5b636c8d7b3fad"
     },
     {
       "id": "pkg:patch",
@@ -161,7 +161,7 @@
     },
     {
       "id": "pkg:python",
-      "hash": "sha256-50ed40c4f8df419896048862c55e1907ae686404320ae2462a41ff4836d62745"
+      "hash": "sha256-d652b0a104594726ba27fc6dcdc69b9013d9afdcdf2a5944c4b1af64003fb44c"
     },
     {
       "id": "pkg:python-mako",
@@ -217,11 +217,11 @@
     },
     {
       "id": "pkg:zstd",
-      "hash": "sha256-5bf91c19d01771beccc4dd6c715f577d57ee823e5d7e1a15f733e9d1f664fffa"
+      "hash": "sha256-b3ae171193fe50cf89694d93545864d50626afa80490b6002a7986e6365503b2"
     },
     {
       "id": "pkg:zstd-i386",
-      "hash": "sha256-659e595dbcf9a9205c3ef5135cffb5984e8c5ff5b2b4715de8fb31732cb94d93"
+      "hash": "sha256-79f523147d678fb22ffe0fca4bc9676735d152a1c2fc5ef6fa05c486a8ae45fe"
     }
   ],
   "run_needs": [
@@ -231,7 +231,7 @@
     },
     {
       "id": "pkg:expat-i386",
-      "hash": "sha256-c6e6ee949b2e3ac99b5e1384f967eff987a80937cacf4c2f4e5a4f7d6b94a228"
+      "hash": "sha256-b0f16b81187d87b8d9e156ae1779749a397514f14976aa6ba8765b5a95848451"
     },
     {
       "id": "pkg:gcc",
@@ -275,7 +275,7 @@
     },
     {
       "id": "pkg:zstd-i386",
-      "hash": "sha256-659e595dbcf9a9205c3ef5135cffb5984e8c5ff5b2b4715de8fb31732cb94d93"
+      "hash": "sha256-79f523147d678fb22ffe0fca4bc9676735d152a1c2fc5ef6fa05c486a8ae45fe"
     }
   ]
 }

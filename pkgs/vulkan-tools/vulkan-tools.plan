@@ -25,7 +25,7 @@
     },
     {
       "id": "pkg:expat",
-      "hash": "sha256-d88f1edfc278ca9947f5dd64a4816758d6a8f468857d1af6c46b1fc2df6a9ebf"
+      "hash": "sha256-644148c98aa057f00a000391135b5b452105aabe546f8a3d1d2955d622a03035"
     },
     {
       "id": "pkg:findutils",
@@ -41,7 +41,7 @@
     },
     {
       "id": "pkg:glibc",
-      "hash": "sha256-1ed9796249816174728d25ac7214b9068124eec87cd129272b31073e8b34f31a"
+      "hash": "sha256-6b409c83c0d4a2290ff44653e5f53832dbab6e3955b269b827ce8e93dfcb8966"
     },
     {
       "id": "pkg:gmp",

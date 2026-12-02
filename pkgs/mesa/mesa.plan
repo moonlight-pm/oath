@@ -29,7 +29,7 @@
     },
     {
       "id": "pkg:expat",
-      "hash": "sha256-d88f1edfc278ca9947f5dd64a4816758d6a8f468857d1af6c46b1fc2df6a9ebf"
+      "hash": "sha256-644148c98aa057f00a000391135b5b452105aabe546f8a3d1d2955d622a03035"
     },
     {
       "id": "pkg:findutils",
@@ -49,7 +49,7 @@
     },
     {
       "id": "pkg:glibc",
-      "hash": "sha256-1ed9796249816174728d25ac7214b9068124eec87cd129272b31073e8b34f31a"
+      "hash": "sha256-6b409c83c0d4a2290ff44653e5f53832dbab6e3955b269b827ce8e93dfcb8966"
     },
     {
       "id": "pkg:glslang",
@@ -133,7 +133,7 @@
     },
     {
       "id": "pkg:openssl",
-      "hash": "sha256-422281b69047b884063bec0c4be9e61f8bb9002814edc29105cab39c0c095fd9"
+      "hash": "sha256-8e250d9f119a1201b1d81fd0cf60e3fcecb706e3eae24ad9af5b636c8d7b3fad"
     },
     {
       "id": "pkg:patch",
@@ -145,7 +145,7 @@
     },
     {
       "id": "pkg:python",
-      "hash": "sha256-50ed40c4f8df419896048862c55e1907ae686404320ae2462a41ff4836d62745"
+      "hash": "sha256-d652b0a104594726ba27fc6dcdc69b9013d9afdcdf2a5944c4b1af64003fb44c"
     },
     {
       "id": "pkg:python-mako",
@@ -193,7 +193,7 @@
     },
     {
       "id": "pkg:zstd",
-      "hash": "sha256-5bf91c19d01771beccc4dd6c715f577d57ee823e5d7e1a15f733e9d1f664fffa"
+      "hash": "sha256-b3ae171193fe50cf89694d93545864d50626afa80490b6002a7986e6365503b2"
     }
   ],
   "run_needs": [
@@ -203,7 +203,7 @@
     },
     {
       "id": "pkg:expat",
-      "hash": "sha256-d88f1edfc278ca9947f5dd64a4816758d6a8f468857d1af6c46b1fc2df6a9ebf"
+      "hash": "sha256-644148c98aa057f00a000391135b5b452105aabe546f8a3d1d2955d622a03035"
     },
     {
       "id": "pkg:gcc",
@@ -247,7 +247,7 @@
     },
     {
       "id": "pkg:zstd",
-      "hash": "sha256-5bf91c19d01771beccc4dd6c715f577d57ee823e5d7e1a15f733e9d1f664fffa"
+      "hash": "sha256-b3ae171193fe50cf89694d93545864d50626afa80490b6002a7986e6365503b2"
     }
   ]
 }
