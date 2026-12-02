@@ -1,4 +1,4 @@
-version = "1.5.7"
+version = "1.6.0"
 license = "BSD-3-Clause OR GPL-2.0-only"
 description = "Zstandard: libzstd, shared, and zstd."
 home = "https://facebook.github.io/zstd/"
@@ -7,7 +7,7 @@ build = []
 run = ["xz"]
 
 [[source]]
-url = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
-sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
-sig = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz.sig"
+url = "https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz"
+sha256 = "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
+sig = "https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz.sig"
 key = "zstd"
