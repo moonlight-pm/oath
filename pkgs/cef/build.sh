@@ -9,14 +9,13 @@
 # and libgcc, and /lib's loader for what the build runs; libraries come from
 # pkg-config and /lib. libcef.so carries Chromium's libc++, as the vendor's does.
 # patches/: CEF reads its version from git, which a tarball lacks, so git_util
-# answers from CEF_TARBALL_COMMIT (the hash and commit number of CEF's 158.0.3);
+# answers from CEF_TARBALL_COMMIT (the hash and commit number of CEF's 158.0.6);
 # Oath's Python has no POSIX semaphores (its configure found no /dev/shm), so
 # the mojom parser and Blink's bindings generator run in one process; fontconfig
-# and ANGLE link libuuid and libXi, which they never call and Oath does not ship;
-# CEF's views_widget.patch loses its hunk for Windows' occlusion tracker, which
-# Chromium 158.0.8127.36 rewrote after the .18 CEF patched and which a Linux
-# build does not compile (CEF's patcher fails the build on a hunk that does not
-# apply).
+# and ANGLE link libuuid and libXi, which they never call and Oath does not ship.
+# CEF's patcher fails the build on a hunk that does not apply; 158.0.6 refitted
+# its patches to Chromium 158.0.8127.89, Windows' occlusion tracker among them,
+# which Oath's own patch had dropped for .36.
 #
 # The layout is the vendor's minimal distribution's: cef/Release (libcef.so,
 # SwiftShader, the V8 snapshot) and cef/Resources, whose files are also linked
@@ -27,8 +26,8 @@
 # hold no manifests here, and a program with Release in its RUNPATH would load
 # it instead of /lib's (pkg:vulkan-loader), which finds Mesa's; SwiftShader's
 # manifest stays and works through that.
-CEF_COMMIT=8c29be240971eebee960ac92114d3efccb5780ff
-CEF_NUMBER=3745
+CEF_COMMIT=23f1736e2d5e65155607a588e09ab3efd254dd38
+CEF_NUMBER=3748
 CHROMIUM=${VERSION##*chromium-}
 CEF_PATCH=${VERSION%%+*}
 CEF_PATCH=${CEF_PATCH##*.}

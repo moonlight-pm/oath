@@ -1,4 +1,4 @@
 # Written by `cargo make pkgs --fetch` (R57): when each package was published.
-pin 45d32ec7c0a6dc28b03507d8ee106de9177eeb0015748d402957544970fbdde5
-checked 2026-11-21
-source 2026-11-11T13:01:38-08:00
+pin 60abbd791869446c7d95231d24e8fc770e33a56a23e0352af1720ecdceef0844
+checked 2026-12-02
+source 2026-11-30T15:13:45-08:00

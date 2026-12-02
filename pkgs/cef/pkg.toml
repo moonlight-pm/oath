@@ -1,18 +1,19 @@
 # CEF, the Chromium Embedded Framework that Sola's browser is built
 # against, built from Chromium's and CEF's source with Chrome's codecs
 # (H.264 and AAC in MP4; Joshua, 2026-10-28), which the vendor's binary
-# leaves out. The same commit as the vendor's 158.0.3, so a program
+# leaves out. The same commit as the vendor's 158.0.6, so a program
 # built against its headers loads this libcef.so. The vendor builds it on
-# Chromium 158.0.8127.18; .36 is Chrome 158's stable release on the same
-# branch, with its security fixes, and the same DEPS toolchain. Chromium builds
+# Chromium 158.0.8127.89; .107 is Chrome 158's Linux stable release of
+# 2026-12-01 on the same branch, with its security fixes, and the same DEPS
+# toolchain (Clang, Rust and node as .89's). Chromium builds
 # only with its own Clang and Rust (R40): the toolchain packages its DEPS
 # pins, build inputs here and never on a machine.
-version = "158.0.3+g8c29be2+chromium-158.0.8127.36"
+version = "158.0.6+g23f1736+chromium-158.0.8127.107"
 license = "BSD-3-Clause AND LicenseRef-Chromium-Credits"
 description = "CEF, the Chromium Embedded Framework, with H.264 and AAC, for sola-browser."
 home = "https://github.com/chromiumembedded/cef"
 category = "browser"
-purl = "pkg:generic/cef@158.0.3+g8c29be2+chromium-158.0.8127.36"
+purl = "pkg:generic/cef@158.0.6+g23f1736+chromium-158.0.8127.107"
 build = [
 	"python", "ninja", "pkgconf", "patchelf", "libdrm", "libpulse", "harfbuzz", "fribidi",
 	"freetype", "fontconfig", "pixman", "xorgproto", "gperf",
@@ -31,15 +32,15 @@ run = [
 
 # Google's release tarball, with every DEPS source a build reads.
 [[source]]
-url = "https://commondatastorage.googleapis.com/chromium-browser-official/chromium-158.0.8127.36.tar.xz"
-sha256 = "000e7ce96ca59f48e278a652189e816c9c9686b80479d13693c2957e349b0cec"
+url = "https://commondatastorage.googleapis.com/chromium-browser-official/chromium-158.0.8127.107.tar.xz"
+sha256 = "63a5dcf07e1966bc357fccd8d49ff71b84b011ad7e532614920e8fbc2e0b8efe"
 unsigned = "Google publishes Chromium's release tarballs with an unsigned .hashes file only"
 
-# CEF's tree at the commit of its 158.0.3 (branch 8127).
+# CEF's tree at the commit of its 158.0.6 (branch 8127).
 [[source]]
-url = "https://github.com/chromiumembedded/cef/archive/8c29be240971eebee960ac92114d3efccb5780ff.tar.gz"
-sha256 = "153a8af6ec1a31808f6b2296b74928629a44719c395427abf7a680989c92c958"
-file = "cef-8c29be240971eebee960ac92114d3efccb5780ff.tar.gz"
+url = "https://github.com/chromiumembedded/cef/archive/23f1736e2d5e65155607a588e09ab3efd254dd38.tar.gz"
+sha256 = "4b070f8962e83d3b87c06467e3b8d1a2d3022f1c13892e485368e7073b491570"
+file = "cef-23f1736e2d5e65155607a588e09ab3efd254dd38.tar.gz"
 unsigned = "a GitHub commit archive; CEF signs neither its commits nor its tags"
 
 # What Chromium's DEPS fetches from Google's storage for a Linux build,

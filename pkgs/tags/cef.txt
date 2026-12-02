@@ -1,9 +1,9 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source chromium-158.0.8127.36.tar.xz 000e7ce96ca59f48e278a652189e816c9c9686b80479d13693c2957e349b0cec
-tag 158.0.8127.36 commit 14d6f648e8cd7ad750a4044200ce94d3321be260 tree f05bccb5f11d0ab60b521e358f18cf1262da9cfb
+source chromium-158.0.8127.107.tar.xz 63a5dcf07e1966bc357fccd8d49ff71b84b011ad7e532614920e8fbc2e0b8efe
+tag 158.0.8127.107 commit 03768130ff041b65ae5b9ec12e4f1902756ffb44 tree ad2af0bc0d24f10ef100e7c0b308461b039fb8c1
 signed no
-same 291215
-only-in-tag 217794
+same 291238
+only-in-tag 217824
 submodule agents/internal 0
 submodule agents/shared 50
 submodule chrome/app/theme/default_100_percent/google_chrome 0
@@ -118,7 +118,7 @@ submodule third_party/cros_system_api 253
 submodule third_party/crossbench 1407
 submodule third_party/crossbench-web-tests 741
 submodule third_party/dav1d/libdav1d 360
-submodule third_party/dawn 49762
+submodule third_party/dawn 49783
 submodule third_party/depot_tools 4245
 submodule third_party/devtools-frontend/src 25620
 submodule third_party/disarm/src 43
@@ -154,7 +154,7 @@ submodule third_party/gvdb/src 0
 submodule third_party/harfbuzz/src 795
 submodule third_party/highway/src 278
 submodule third_party/hunspell_dictionaries 236
-submodule third_party/icu 6872
+submodule third_party/icu 6873
 submodule third_party/ink/src 588
 submodule third_party/instrumented_libs 0
 submodule third_party/javalang/src 0
@@ -229,7 +229,7 @@ submodule third_party/search_engines_data/resources 2
 submodule third_party/search_engines_data/resources_internal 0
 submodule third_party/securemessage/src 43
 submodule third_party/sframe/src 39
-submodule third_party/skia 12460
+submodule third_party/skia 12465
 submodule third_party/smhasher/src 47
 submodule third_party/snappy/src 52
 submodule third_party/speedometer/main 2754
