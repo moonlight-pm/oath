@@ -1,8 +1,8 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source fontconfig-2.18.3.tar.xz 4f7b554a38cdf78c033f666c8871f3749e14a094f65a07f630c91ed0b43d35e3
-tag 2.18.3 commit 0f236723a3c26bd9745e32ba2b3ee21e5f809295 tree 0d294db970499280dc9a8c6c067d5d09f0452d61
+source fontconfig-2.18.4.tar.xz 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3
+tag 2.18.4 commit fbe1d59967aabb7b05e785c7a86704a1ece8fa6f tree f5c3a2f5f9230596626bc15d709003447239fe7b
 signed pgp ECFFBC3A6B365E721E5BD79830757AA21971A672
-same 712
+same 722
 only-in-tag 36
 from automake 2
 from gettext 17
