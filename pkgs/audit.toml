@@ -1084,6 +1084,9 @@ cpe = "cpe:2.3:a:openssl:openssl"
 repo = "https://github.com/openssl/openssl"
 tag = "openssl-{version}"
 
+[openssl.age_because]
+source = "4.0.4 (2026-12-01) is the 4.0 line's only release with the fixes of OpenSSL's advisory of 2026-12-01, three of them Moderate: CVE-2026-120665 (ECH server name verification bypass after HelloRetryRequest), CVE-2026-120667 (heap buffer overflow re-encoding cached ASN.1 items above INT_MAX) and CVE-2026-123780 (unbounded ECH transcript growth), with CVE-2026-120666 (Low) and 11-24's four Lows; by Joshua's word of 2026-11-18 (above Low, it waits for no CEF rebuild) and the 2026-11-25 report's plan, to which he answered on 11-30 'go ahead and update everything else': it rides the CEF rebuild of 2026-12-02, which rebuilds every package for glibc"
+
 [openssl.not_affected]
 "CVE-2019-0190" = "Apache httpd's mod_ssl renegotiation loop with OpenSSL 1.1.1 (the record): an httpd bug; Oath builds OpenSSL 4 and no httpd"
 
