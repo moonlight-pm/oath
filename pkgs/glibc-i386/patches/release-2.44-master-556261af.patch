@@ -162,10 +162,10 @@ index 6bef57ec..be51154b 100644
  	-rm -f $(addprefix $(common-objpfx),$(common-generated))
  	-rm -f $(gen-as-const-headers:%.sym=$(common-objpfx)%.h)
 diff --git a/NEWS b/NEWS
-index ee28fadf..c0c2fb7e 100644
+index ee28fadf..7fd856ee 100644
 --- a/NEWS
 +++ b/NEWS
-@@ -5,6 +5,96 @@ See the end for copying conditions.
+@@ -5,6 +5,105 @@ See the end for copying conditions.
  Please send GNU C library bug reports via <https://sourceware.org/bugzilla/>
  using `glibc' in the "product" field.
  
@@ -180,6 +180,7 @@ index ee28fadf..c0c2fb7e 100644
 +
 +  [17142] locale: LANGUAGE environment variable processing and directory
 +    traversal
++  [27458] nptl: pthread_mutex_trylock ENOTRECOVERABLE
 +  [31026] network: Reachable assertion in resolv_conf.c:570:
 +    update_from_conf: Assertion `resolv_conf_matches (resp, conf)'
 +  [31877] libc: elf/tst-shstk-legacy-1g test failure on znver4
@@ -210,6 +211,7 @@ index ee28fadf..c0c2fb7e 100644
 +    (CVE-2026-19499)
 +  [34530] libc: Regression in POWER fortified longjmp with pointer guard
 +    rotation
++  [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
 +  [34556] locale: SHIFT_JISX0213 converter hang in shift_jisx0213.c
 +    (CVE-2026-77117)
 +  [34568] locale: EUC_JISX0213 converter hang in euc-jisx0213.c
@@ -241,6 +243,9 @@ index ee28fadf..c0c2fb7e 100644
 +  [34875] string: 2.44 regression: Hygon non-temporal threshold can be
 +    zero
 +  [34890] malloc: free may change errno under some conditions
++  [34914] locale: iconv: IBM1390/IBM1399 encoders read up to 3 bytes
++    past the input buffer when the last complete character is a
++    combining base (CVE-2026-124024)
 +  [34920] math: Bug in SVE pow and powf with mixed positive and negative
 +    base lanes with integer exponent
 +  [34921] math: Bug in SVE pow and powf with mixed subnormal and
@@ -258,6 +263,10 @@ index ee28fadf..c0c2fb7e 100644
 +    past the destination (CVE-2026-115819)
 +  [34991] regex: regex: double free after partial realloc failure
 +    (CVE-2026-100290)
++  [34993] glob: double free in prefix_array after a memory allocation
++    failure (CVE-2026-126765)
++  [35052] math: erfc raises spurious underflow
++  [35053] math: math: lgammaf@GLIBC_2.23 writes to signgam since 2.43
 +
  Version 2.44
  
@@ -279,9 +288,30 @@ index 71495028..cfdbb459 100644
  endif
  
 diff --git a/SHARED-FILES b/SHARED-FILES
-index cf2a19c0..9f17c6bf 100644
+index cf2a19c0..8b0b031a 100644
 --- a/SHARED-FILES
 +++ b/SHARED-FILES
+@@ -268,9 +268,9 @@ core-math:
+   sysdeps/ieee754/dbl-64/e_atanh.c
+   # src/binary64/cosh/cosh.c, revision 5d0c89d5
+   sysdeps/ieee754/dbl-64/e_cosh.c
+-  # src/binary64/tgamma/tgamma.c, revision 0f185e23
++  # src/binary64/tgamma/tgamma.c, revision c537979a
+   sysdeps/ieee754/dbl-64/e_gamma_r.c
+-  # src/binary64/lgamma/lgamma.c, revision 0413bb7e
++  # src/binary64/lgamma/lgamma.c, revision c537979a
+   sysdeps/ieee754/dbl-64/e_lgamma_r.c
+   # src/binary64/sinh/sinh.c, revision 8127b7ac
+   sysdeps/ieee754/dbl-64/e_sinh.c
+@@ -278,7 +278,7 @@ core-math:
+   sysdeps/ieee754/dbl-64/s_asinh.c
+   # src/binary64/erf/erf.c, revision 384ed01d
+   sysdeps/ieee754/dbl-64/s_erf.c
+-  # src/binary64/erfc/erfc.c, revision 55e9869e
++  # src/binary64/erfc/erfc.c, revision ac1993d8
+   sysdeps/ieee754/dbl-64/s_erfc.c
+   # src/binary64/tanh/tanh.c, revision cf237fa0
+   sysdeps/ieee754/dbl-64/s_tanh.c
 @@ -532,7 +532,7 @@ arm-optimized-routines:
    sysdeps/aarch64/fpu/sve/log10p1f.c
    # math/aarch64/sve/log1p.c, revision 1aad38d
@@ -1639,6 +1669,25 @@ index 94c5b7e6..d3a8c485 100644
 +$(objpfx)tst-origin-secure.out: $(objpfx)tst-origin-secure-victim \
 +			       $(objpfx)libtst-origin-secure-mod.so \
 +			       $(objpfx)tst-origin-secure-evilmod.so
+diff --git a/elf/dl-exception.c b/elf/dl-exception.c
+index 392c7b4b..d7034e71 100644
+--- a/elf/dl-exception.c
++++ b/elf/dl-exception.c
+@@ -130,12 +130,14 @@ _dl_exception_create_format (struct dl_exception *exception, const char *objname
+ 	    case 'z':
+ 	      if (p[1] == 'x')
+ 		{
++		  va_arg (ap, unsigned long int);
+ 		  length += LONG_WIDTH / 4;
+ 		  ++p;
+ 		  break;
+ 		}
+ 	      [[fallthrough]];
+ 	    case 'x':
++	      va_arg (ap, unsigned int);
+ 	      length += INT_WIDTH / 4;
+ 	      break;
+             default:
 diff --git a/elf/dl-load.c b/elf/dl-load.c
 index 95404ada..47147864 100644
 --- a/elf/dl-load.c
@@ -2203,6 +2252,22 @@ index 00000000..8d7f3720
 +{
 +  return ORIGIN_SECURE_ID_TRUSTED;
 +}
+diff --git a/elf/tst-create_format1.c b/elf/tst-create_format1.c
+index 3190c7b5..14ce8ea5 100644
+--- a/elf/tst-create_format1.c
++++ b/elf/tst-create_format1.c
+@@ -90,6 +90,11 @@ do_test (void)
+   TEST_LONG ("fffffffe",      "test", "%zx",      (size_t)~1ul);
+   TEST_LONG ("fffffffe-test", "test", "%zx-test", (size_t)~1ul);
+ 
++  TEST ("0000007b-test",       NULL, "%x-%s",       123, "test");
++  TEST ("0000007b-test-000001c8", NULL, "%x-%s-%x", 123, "test", 456);
++  TEST_LONG ("fffffffd-test",  NULL, "%lx-%s",      (long int)~2ul, "test");
++  TEST_LONG ("fffffffe-test",  NULL, "%zx-%s",      (size_t)~1ul, "test");
++
+   struct support_capture_subprocess result;
+   result = support_capture_subprocess (do_test_invalid_conversion, NULL);
+   support_capture_subprocess_check (&result, "dl-exception",
 diff --git a/elf/tst-dl-cache-old-format.c b/elf/tst-dl-cache-old-format.c
 new file mode 100644
 index 00000000..985aed99
@@ -2965,7 +3030,7 @@ diff --git a/elf/tst-origin-secure.root/postclean.req b/elf/tst-origin-secure.ro
 new file mode 100644
 index 00000000..e69de29b
 diff --git a/iconvdata/Makefile b/iconvdata/Makefile
-index fbb00673..ba2eec2b 100644
+index fbb00673..f05dfe10 100644
 --- a/iconvdata/Makefile
 +++ b/iconvdata/Makefile
 @@ -76,7 +76,8 @@ tests = bug-iconv1 bug-iconv2 tst-loading tst-e2big tst-iconv4 bug-iconv4 \
@@ -2973,17 +3038,19 @@ index fbb00673..ba2eec2b 100644
  	bug-iconv10 bug-iconv11 bug-iconv12 tst-iconv-big5-hkscs-to-2ucs4 \
  	bug-iconv13 bug-iconv14 bug-iconv15 \
 -	tst-iconv-iso-2022-cn-ext tst-bug33980
-+	tst-iconv-iso-2022-cn-ext tst-bug33980 \
++	tst-iconv-ibm1390 tst-iconv-iso-2022-cn-ext tst-bug33980 \
 +	tst-jisx0213-progress
  ifeq ($(have-thread-library),yes)
  tests += bug-iconv3
  endif
-@@ -335,6 +336,8 @@ $(objpfx)tst-iconv-iso-2022-cn-ext.out: $(addprefix $(objpfx), $(gconv-modules))
+@@ -335,6 +336,10 @@ $(objpfx)tst-iconv-iso-2022-cn-ext.out: $(addprefix $(objpfx), $(gconv-modules))
  					$(addprefix $(objpfx),$(modules.so))
  $(objpfx)tst-bug33980.out: $(addprefix $(objpfx), $(gconv-modules)) \
  			   $(addprefix $(objpfx),$(modules.so))
 +$(objpfx)tst-jisx0213-progress.out: \
 +  $(addprefix $(objpfx), $(gconv-modules)) $(addprefix $(objpfx),$(modules.so))
++$(objpfx)tst-iconv-ibm1390.out: $(addprefix $(objpfx), $(gconv-modules)) \
++				$(addprefix $(objpfx),$(modules.so))
  
  $(objpfx)iconv-test.out: run-iconv-test.sh \
  			 $(addprefix $(objpfx), $(gconv-modules)) \
@@ -3001,6 +3068,19 @@ index 5572bbdb..61c22231 100644
  									      \
      put32 (outptr, ch);							      \
      outptr += 4;							      \
+diff --git a/iconvdata/ibm1364.c b/iconvdata/ibm1364.c
+index 8df66ea0..6b99d3b0 100644
+--- a/iconvdata/ibm1364.c
++++ b/iconvdata/ibm1364.c
+@@ -286,7 +286,7 @@ enum
+     while (cmbp->res1 < ch)						      \
+       ++cmbp;								      \
+     /* XXX if last char is beginning of combining store in state */	      \
+-    if (cmbp->res1 == ch && inptr + 4 < inend)				      \
++    if (cmbp->res1 == ch && inend - inptr >= 8)				      \
+       {									      \
+ 	/* See if input is part of a combined character.  */		      \
+ 	uint32_t ch_next = get32 (inptr + 4);				      \
 diff --git a/iconvdata/iso-2022-cn-ext.c b/iconvdata/iso-2022-cn-ext.c
 index d0b1083f..cc8349a0 100644
 --- a/iconvdata/iso-2022-cn-ext.c
@@ -3043,6 +3123,77 @@ index 61c9c3ce..e9179f60 100644
  									      \
      put32 (outptr, ch);							      \
      outptr += 4;							      \
+diff --git a/iconvdata/tst-iconv-ibm1390.c b/iconvdata/tst-iconv-ibm1390.c
+new file mode 100644
+index 00000000..939588df
+--- /dev/null
++++ b/iconvdata/tst-iconv-ibm1390.c
+@@ -0,0 +1,65 @@
++/* Verify IBM1390/IBM1399 do not read past the input bounds.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <string.h>
++#include <errno.h>
++#include <iconv.h>
++
++#include <support/check.h>
++#include <support/next_to_fault.h>
++#include <support/support.h>
++
++static void
++test_ibm139x (const char *coding)
++{
++  /* Use WCHAR_T as input encoding so that the encoder reads directly from
++     the input buffer.  */
++  iconv_t cd = iconv_open (coding, "WCHAR_T");
++  TEST_VERIFY_EXIT (cd != (iconv_t) -1);
++
++  /* Place a combining base one byte before the end of the buffer, to
++     check that the encoder does not read past the end of it.  */
++  struct support_next_to_fault ntf = support_next_to_fault_allocate (9);
++  memcpy (ntf.buffer, L"a\x00E6", 8);
++  ntf.buffer[8] = 0;
++
++  char *inp = ntf.buffer;
++  size_t inleft = 9;
++
++  char outbuf[32];
++  char *outp = outbuf;
++  size_t outleft = sizeof (outbuf);
++
++  TEST_COMPARE (iconv (cd, &inp, &inleft, &outp, &outleft), (size_t) -1);
++  TEST_COMPARE (errno, EINVAL);
++  TEST_COMPARE (inleft, 1);
++  TEST_VERIFY (inp == ntf.buffer + 8);
++  TEST_COMPARE (iconv_close (cd), 0);
++  support_next_to_fault_free (&ntf);
++}
++
++static int
++do_test (void)
++{
++  test_ibm139x ("IBM1390");
++  test_ibm139x ("IBM1399");
++
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/iconvdata/tst-iconv-iso-2022-cn-ext.c b/iconvdata/tst-iconv-iso-2022-cn-ext.c
 index 5559fcee..39c34009 100644
 --- a/iconvdata/tst-iconv-iso-2022-cn-ext.c
@@ -5008,11 +5159,36 @@ index 8fe8b183..92129178 100644
        munmap_chunk (oldp);
        return newmem;
      }
+diff --git a/math/Makefile b/math/Makefile
+index 5b48e533..47be479e 100644
+--- a/math/Makefile
++++ b/math/Makefile
+@@ -607,6 +607,7 @@ ifeq ($(have-GLIBC_2.26)$(build-shared),yesyes)
+ tests += \
+   test-matherr \
+   test-matherr-2 \
++  test-signgam-compat \
+   # tests
+ tests-2.0 += \
+   test-matherr-2 \
 diff --git a/math/auto-libm-test-in b/math/auto-libm-test-in
-index ca670768..5c4d486a 100644
+index ca670768..cd08fa5a 100644
 --- a/math/auto-libm-test-in
 +++ b/math/auto-libm-test-in
-@@ -9661,6 +9661,14 @@ sinh 0x2.c5d37700c6bb03a6c24b6c9b494cp+12
+@@ -5806,6 +5806,12 @@ erfc 0x1.a8f7bfbd15495p+4
+ # the next value generates larger error bounds on x86_64 (binary64)
+ erfc 0x1.3ffcbf39febb4p+0
+ 
++erfc 0x1.9d9af563b360dp+4
++erfc 0x1.9d9af563b360ep+4
++erfc 0x1.9da0115479bf1p+4
++erfc 0x1.9da8686f7a64cp+4
++erfc 0x1.9db1bb14cd932p+4
++
+ exp 0
+ exp -0
+ exp 1
+@@ -9661,6 +9667,14 @@ sinh 0x2.c5d37700c6bb03a6c24b6c9b494cp+12
  sinh 0x2.c5d37700c6bb03a6c24b6c9b494ep+12
  # the next value generates larger error bounds on x86_64 (binary64)
  sinh -0x1.633c62890fa14p+9
@@ -5027,6 +5203,359 @@ index ca670768..5c4d486a 100644
  
  sinpi 0
  sinpi -0
+diff --git a/math/auto-libm-test-out-erfc b/math/auto-libm-test-out-erfc
+index c9572194..f5446560 100644
+--- a/math/auto-libm-test-out-erfc
++++ b/math/auto-libm-test-out-erfc
+@@ -4582,3 +4582,348 @@ erfc 0x1.3ffcbf39febb4p+0
+ = erfc tonearest ibm128 0x1.3ffcbf39febb4p+0 : 0x1.3bd962ebb773644beafd5d55b38p-4 : inexact-ok
+ = erfc towardzero ibm128 0x1.3ffcbf39febb4p+0 : 0x1.3bd962ebb773644beafd5d55b3p-4 : inexact-ok
+ = erfc upward ibm128 0x1.3ffcbf39febb4p+0 : 0x1.3bd962ebb773644beafd5d55b38p-4 : inexact-ok
++erfc 0x1.9d9af563b360dp+4
++= erfc downward binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af6p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7378p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f68p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af4p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5175p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558fp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558f4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558fp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558f4p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a8p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690ad8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690adcp-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690ad8p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690adcp-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b16908p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690cp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b16908p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690cp-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9d9af563b360ep+4
++= erfc downward binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af6p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7378p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f68p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af4p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5175p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547bp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547b4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547bp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547b4p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b3348p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b3348p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f84p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f8p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f84p-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392cp-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2393p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392cp-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2393p-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9da0115479bf1p+4
++= erfc downward binary32 0x1.9da012p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da012p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da012p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da012p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da012p+4 : 0x4.fff52a9d596d4p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da012p+4 : 0x4.fff52a9d596d4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da012p+4 : 0x4.fff52a9d596d4p-972 : inexact-ok
++= erfc upward binary64 0x1.9da012p+4 : 0x4.fff52a9d596d8p-972 : inexact-ok
++= erfc downward intel96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc upward intel96 0x1.9da012p+4 : 0x4.fff52a9d596d416p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d416p-972 : inexact-ok
++= erfc downward binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b0936p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b0936p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b0936p-972 : inexact-ok
++= erfc upward binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b09364p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b09p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b094p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b09p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b094p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9da01p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da01p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da01p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da01p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da01p+4 : 0x5.0015816f414b8p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da01p+4 : 0x5.0015816f414bcp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da01p+4 : 0x5.0015816f414b8p-972 : inexact-ok
++= erfc upward binary64 0x1.9da01p+4 : 0x5.0015816f414bcp-972 : inexact-ok
++= erfc downward intel96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc upward intel96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc upward m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc downward binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4868cp-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4869p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4868cp-972 : inexact-ok
++= erfc upward binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4869p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a484p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a488p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a484p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a488p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff778p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff778p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff778p-972 : inexact-ok
++= erfc upward binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff77cp-972 : inexact-ok
++= erfc downward intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc upward intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796dp-972 : inexact-ok
++= erfc downward m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796dp-972 : inexact-ok
++= erfc downward binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc183p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc1834p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc183p-972 : inexact-ok
++= erfc upward binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc1834p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc18p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc18p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc18p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc1cp-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9da8686f7a64cp+4
++= erfc downward binary32 0x1.9da86ap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da86ap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da86ap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da86ap+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c5p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c54p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c5p-972 : inexact-ok
++= erfc upward binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c54p-972 : inexact-ok
++= erfc downward intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc upward intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc upward m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc downward binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b4p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b8p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b4p-972 : inexact-ok
++= erfc upward binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b8p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f4p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f4p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f4p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f8p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9da868p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da868p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da868p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da868p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da868p+4 : 0x4.8006566a9131p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da868p+4 : 0x4.8006566a9131p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da868p+4 : 0x4.8006566a9131p-972 : inexact-ok
++= erfc upward binary64 0x1.9da868p+4 : 0x4.8006566a91314p-972 : inexact-ok
++= erfc downward intel96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc upward intel96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc downward m68k96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc downward binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd18p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd18p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd18p-972 : inexact-ok
++= erfc upward binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd1cp-972 : inexact-ok
++= erfc downward ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddcp-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddcp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddcp-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245dep-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4p-972 : inexact-ok
++= erfc upward binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a8p-972 : inexact-ok
++= erfc downward intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc upward intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4268p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4268p-972 : inexact-ok
++= erfc downward binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84bp-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84b4p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84bp-972 : inexact-ok
++= erfc upward binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84b4p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b88p-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9db1bb14cd932p+4
++= erfc downward binary32 0x1.9db1bcp+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9db1bcp+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9db1bcp+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9db1bcp+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38984p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38986p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38984p-972 : inexact-ok
++= erfc upward binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38986p-972 : inexact-ok
++= erfc downward intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc upward intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858ecp-972 : inexact-ok
++= erfc downward m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858ecp-972 : inexact-ok
++= erfc downward binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947ada8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947ada8p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947ada8p-972 : inexact-ok
++= erfc upward binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947adaap-972 : inexact-ok
++= erfc downward ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947acp-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947acp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947acp-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947bp-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9db1bap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9db1bap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9db1bap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9db1bap+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9db1bap+4 : 0x4.000dfe432dc68p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9db1bap+4 : 0x4.000dfe432dc6cp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9db1bap+4 : 0x4.000dfe432dc68p-972 : inexact-ok
++= erfc upward binary64 0x1.9db1bap+4 : 0x4.000dfe432dc6cp-972 : inexact-ok
++= erfc downward intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc upward intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aeep-972 : inexact-ok
++= erfc downward m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aeep-972 : inexact-ok
++= erfc downward binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c47p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c474p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c47p-972 : inexact-ok
++= erfc upward binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c474p-972 : inexact-ok
++= erfc downward ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c4p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c4p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c4p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c8p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff488p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff488p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff488p-972 : inexact-ok
++= erfc upward binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff48cp-972 : inexact-ok
++= erfc downward intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc upward intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc upward m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc downward binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1f8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1f8p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1f8p-972 : inexact-ok
++= erfc upward binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1fcp-972 : inexact-ok
++= erfc downward ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1ap-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1ap-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1ap-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a4p-972 : inexact-ok underflow errno-erange-ok
 diff --git a/math/auto-libm-test-out-sinh b/math/auto-libm-test-out-sinh
 index f96252b9..91ab5c19 100644
 --- a/math/auto-libm-test-out-sinh
@@ -5587,6 +6116,69 @@ index f96252b9..91ab5c19 100644
 += sinh tonearest ibm128 -0x1.92a5c27afbe82p+4 : -0x9.e40fcd1239298000000000002p+32 : inexact-ok
 += sinh towardzero ibm128 -0x1.92a5c27afbe82p+4 : -0x9.e40fcd1239298000000000002p+32 : inexact-ok
 += sinh upward ibm128 -0x1.92a5c27afbe82p+4 : -0x9.e40fcd1239298000000000002p+32 : inexact-ok
+diff --git a/math/lgamma-compat.h b/math/lgamma-compat.h
+index e5481275..4e880fb2 100644
+--- a/math/lgamma-compat.h
++++ b/math/lgamma-compat.h
+@@ -70,7 +70,7 @@
+   ({							\
+     TYPE lgamma_tmp;					\
+     int local_signgam;					\
+-    if (USE_AS_COMPAT)					\
++    if (USE_AS_COMPAT == 1)				\
+       {							\
+ 	lgamma_tmp = FUNC ((ARG), &local_signgam);	\
+ 	if (_LIB_VERSION != _ISOC_)			\
+diff --git a/math/test-signgam-compat.c b/math/test-signgam-compat.c
+new file mode 100644
+index 00000000..749c715d
+--- /dev/null
++++ b/math/test-signgam-compat.c
+@@ -0,0 +1,44 @@
++/* Test that lgammaf@GLIBC_2.23 does not set signgam (BZ 35053).
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <shlib-compat.h>
++#include <support/check.h>
++
++float lgammaf (float);
++compat_symbol_reference (libm, lgammaf, lgammaf, GLIBC_2_23);
++
++int signgam = 123;
++
++static void
++check (float x, float expected)
++{
++  volatile float vx = x;
++  volatile float y = lgammaf (vx);
++  TEST_VERIFY (y == expected);
++  TEST_COMPARE (signgam, 123);
++}
++
++static int
++do_test (void)
++{
++  check (0.5f, 0x1.250d04p-1f);
++  check (-0.5f, 0x1.43f89ap+0f);
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/misc/tsearch.c b/misc/tsearch.c
 index 9b2eb34b..e517dfa7 100644
 --- a/misc/tsearch.c
@@ -5665,6 +6257,18 @@ index 9b2eb34b..e517dfa7 100644
  		  nodestack[sp++] = pp = RIGHTPTR(q);
  		  q = LEFT(p);
  		}
+diff --git a/nptl/Makefile b/nptl/Makefile
+index 97a0fb7f..1481517e 100644
+--- a/nptl/Makefile
++++ b/nptl/Makefile
+@@ -326,6 +326,7 @@ tests = \
+   tst-pthread_exit-nothreads-static \
+   tst-pthread_gettid_np \
+   tst-robust-fork \
++  tst-robust-trylock-notrecoverable \
+   tst-robustpi1 \
+   tst-robustpi2 \
+   tst-robustpi3 \
 diff --git a/nptl/cancellation.c b/nptl/cancellation.c
 index 4368cb72..63f09840 100644
 --- a/nptl/cancellation.c
@@ -5749,6 +6353,19 @@ index fc6b11c8..07f1462a 100644
  #include <time.h>
  #include <futex-internal.h>
  #include <kernel-features.h>
+diff --git a/nptl/pthread_mutex_trylock.c b/nptl/pthread_mutex_trylock.c
+index 236b3228..e289cfc4 100644
+--- a/nptl/pthread_mutex_trylock.c
++++ b/nptl/pthread_mutex_trylock.c
+@@ -170,7 +170,7 @@ ___pthread_mutex_trylock (pthread_mutex_t *mutex)
+ 	    {
+ 	      /* This mutex is now not recoverable.  */
+ 	      mutex->__data.__count = 0;
+-	      if (oldval == id)
++	      if (oldval == 0)
+ 		lll_unlock (mutex->__data.__lock,
+ 			    PTHREAD_ROBUST_MUTEX_PSHARED (mutex));
+ 	      /* FIXME This violates the mutex destruction requirements.  See
 diff --git a/nptl/sem_waitcommon.c b/nptl/sem_waitcommon.c
 index b0cbe5ce..82c686f0 100644
 --- a/nptl/sem_waitcommon.c
@@ -5762,6 +6379,120 @@ index b0cbe5ce..82c686f0 100644
  #include <futex-internal.h>
  #include <internaltypes.h>
  #include <semaphore.h>
+diff --git a/nptl/tst-robust-trylock-notrecoverable.c b/nptl/tst-robust-trylock-notrecoverable.c
+new file mode 100644
+index 00000000..efc2e780
+--- /dev/null
++++ b/nptl/tst-robust-trylock-notrecoverable.c
+@@ -0,0 +1,108 @@
++/* Test that pthread_mutex_trylock releases an unrecoverable robust mutex.
++   Copyright The GNU Toolchain Authors.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <array_length.h>
++#include <errno.h>
++#include <pthread.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <support/check.h>
++#include <support/timespec.h>
++#include <support/xthread.h>
++#include <support/xtime.h>
++
++static pthread_mutex_t mutex;
++
++static void *
++lock_and_exit (void *arg)
++{
++  TEST_COMPARE (pthread_mutex_lock (&mutex), 0);
++  return NULL;
++}
++
++static void *
++trylock_in_thread (void *arg)
++{
++  int *result = arg;
++  *result = pthread_mutex_trylock (&mutex);
++  return NULL;
++}
++
++static void
++run_test (bool pshared, bool pi, int type)
++{
++  printf ("info: pshared=%d pi=%d type=%d\n", pshared, pi, type);
++
++  pthread_mutexattr_t attr;
++  xpthread_mutexattr_init (&attr);
++  xpthread_mutexattr_setrobust (&attr, PTHREAD_MUTEX_ROBUST);
++  xpthread_mutexattr_settype (&attr, type);
++  if (pshared)
++    xpthread_mutexattr_setpshared (&attr, PTHREAD_PROCESS_SHARED);
++  if (pi)
++    xpthread_mutexattr_setprotocol (&attr, PTHREAD_PRIO_INHERIT);
++
++  int init_result = pthread_mutex_init (&mutex, &attr);
++  xpthread_mutexattr_destroy (&attr);
++  if (pi && init_result == ENOTSUP)
++    {
++      puts ("info: PI robust mutexes not supported; skipping this combination");
++      return;
++    }
++  TEST_COMPARE (init_result, 0);
++  if (init_result != 0)
++    return;
++
++  /* The owner dies, and its successor unlocks without making the mutex
++     consistent.  All subsequent lock attempts must fail.  */
++  xpthread_join (xpthread_create (NULL, lock_and_exit, NULL));
++  TEST_COMPARE (pthread_mutex_lock (&mutex), EOWNERDEAD);
++  TEST_COMPARE (pthread_mutex_unlock (&mutex), 0);
++
++  TEST_COMPARE (pthread_mutex_lock (&mutex), ENOTRECOVERABLE);
++  TEST_COMPARE (pthread_mutex_trylock (&mutex), ENOTRECOVERABLE);
++  /* With a recursive mutex, an incorrectly retained lock can return 0
++     rather than EBUSY on a second trylock by the same thread.  */
++  TEST_COMPARE (pthread_mutex_trylock (&mutex), ENOTRECOVERABLE);
++
++  int result = -1;
++  xpthread_join (xpthread_create (NULL, trylock_in_thread, &result));
++  TEST_COMPARE (result, ENOTRECOVERABLE);
++
++  /* A bounded lock attempt detects a lock word retained by trylock.  */
++  struct timespec timeout = timespec_add (xclock_now (CLOCK_REALTIME),
++					  make_timespec (1, 0));
++  TEST_COMPARE (pthread_mutex_timedlock (&mutex, &timeout), ENOTRECOVERABLE);
++  TEST_COMPARE (pthread_mutex_destroy (&mutex), 0);
++}
++
++static int
++do_test (void)
++{
++  static const int types[] = {
++    PTHREAD_MUTEX_NORMAL, PTHREAD_MUTEX_RECURSIVE, PTHREAD_MUTEX_ERRORCHECK
++  };
++
++  for (size_t index = 0; index < array_length (types); ++index)
++    for (int pshared = 0; pshared < 2; ++pshared)
++      for (int pi = 0; pi < 2; ++pi)
++	run_test (pshared, pi, types[index]);
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/nscd/aicache.c b/nscd/aicache.c
 index ef15c373..d87e7e96 100644
 --- a/nscd/aicache.c
@@ -5985,10 +6716,18 @@ index fe918186..44ef80be 100644
  
    if (__builtin_expect (!all_written, 0) && debug_level > 0)
 diff --git a/posix/Makefile b/posix/Makefile
-index 10d70ae0..e3a24c6a 100644
+index 10d70ae0..b672f5ca 100644
 --- a/posix/Makefile
 +++ b/posix/Makefile
-@@ -316,7 +316,6 @@ tests := \
+@@ -291,6 +291,7 @@ tests := \
+   tst-gai_strerror \
+   tst-getopt_long1 \
+   tst-glob-bz30635 \
++  tst-glob-nospace \
+   tst-glob-tilde \
+   tst-glob_symlinks \
+   tst-gnuglob \
+@@ -316,7 +317,6 @@ tests := \
    tst-rxspencer-no-utf8 \
    tst-sched_getaffinity \
    tst-spawn-chdir \
@@ -5996,7 +6735,7 @@ index 10d70ae0..e3a24c6a 100644
    tst-spawn4 \
    tst-spawn5 \
    tst-spawn6 \
-@@ -567,6 +566,7 @@ $(objpfx)tst-regexloc.out: $(gen-locales)
+@@ -567,6 +567,7 @@ $(objpfx)tst-regexloc.out: $(gen-locales)
  $(objpfx)tst-rxspencer.out: $(gen-locales)
  $(objpfx)tst-rxspencer-no-utf8.out: $(gen-locales)
  $(objpfx)tst-regcomp-truncated.out: $(gen-locales)
@@ -6004,6 +6743,51 @@ index 10d70ae0..e3a24c6a 100644
  endif
  
  # If we will use the generic uname implementation, we must figure out what
+diff --git a/posix/glob.c b/posix/glob.c
+index 17b8b90c..7594d41c 100644
+--- a/posix/glob.c
++++ b/posix/glob.c
+@@ -1227,7 +1227,10 @@ collated_compare (const void *a, const void *b)
+ /* Prepend DIRNAME to each of N members of ARRAY, replacing ARRAY's
+    elements in place.  Return nonzero if out of memory, zero if successful.
+    A slash is inserted between DIRNAME and each elt of ARRAY,
+-   unless DIRNAME is just "/".  Each old element of ARRAY is freed.  */
++   unless DIRNAME is just "/".  Each old element of ARRAY is freed.
++   If out of memory, ARRAY keeps the elements already replaced and the
++   original ones after them, so the caller can free all of them with
++   globfree.  */
+ static int
+ prefix_array (const char *dirname, char **array, size_t n)
+ {
+@@ -1259,20 +1262,16 @@ prefix_array (const char *dirname, char **array, size_t n)
+     {
+       size_t eltlen = strlen (array[i]) + 1;
+       char *new = malloc (dirlen + 1 + eltlen);
+-      if (new == NULL)
++      if (new != NULL)
+         {
+-          while (i > 0)
+-            free (array[--i]);
+-          return 1;
++          char *endp = mempcpy (new, dirname, dirlen);
++          *endp++ = dirsep_char;
++          mempcpy (endp, array[i], eltlen);
++          free (array[i]);
++          array[i] = new;
+         }
+-
+-      {
+-        char *endp = mempcpy (new, dirname, dirlen);
+-        *endp++ = dirsep_char;
+-        mempcpy (endp, array[i], eltlen);
+-      }
+-      free (array[i]);
+-      array[i] = new;
++      else
++        return 1;
+     }
+ 
+   return 0;
 diff --git a/posix/regcomp.c b/posix/regcomp.c
 index 22b4d32d..ff0b8f3d 100644
 --- a/posix/regcomp.c
@@ -6139,6 +6923,137 @@ index 0aabf5eb..5e68752a 100644
  #ifdef __USE_MISC
  /* Add an action changing the directory to PATH during spawn.  This
     affects the subsequent file actions.  */
+diff --git a/posix/tst-glob-nospace.c b/posix/tst-glob-nospace.c
+new file mode 100644
+index 00000000..1768f4f7
+--- /dev/null
++++ b/posix/tst-glob-nospace.c
+@@ -0,0 +1,125 @@
++/* Test glob with injected allocation failures (BZ 34993).
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <errno.h>
++#include <fcntl.h>
++#include <glob.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <support/check.h>
++#include <support/namespace.h>
++#include <support/support.h>
++#include <support/temp_file.h>
++#include <support/xunistd.h>
++
++struct shared_data
++{
++  /* Number of malloc calls performed so far.  */
++  volatile unsigned int allocation_count;
++
++  /* If this number is reached, one allocation fails.  */
++  volatile unsigned int failing_allocation;
++};
++
++static struct shared_data *shared;
++
++void *
++malloc (size_t size)
++{
++  if (shared != NULL)
++    {
++      unsigned int count = shared->allocation_count;
++      shared->allocation_count = count + 1;
++      if (count == shared->failing_allocation)
++	{
++	  errno = ENOMEM;
++	  return NULL;
++	}
++    }
++  extern __typeof (malloc) __libc_malloc;
++  return __libc_malloc (size);
++}
++
++/* The pattern, which do_prepare creates.  */
++static char *pattern;
++
++static void
++run_glob (void *ignored)
++{
++  glob_t g;
++  int ret = glob (pattern, 0, NULL, &g);
++  if (shared->failing_allocation == ~0U)
++    {
++      TEST_COMPARE (ret, 0);
++      TEST_COMPARE (g.gl_pathc, 4);
++    }
++  else
++    /* glob skips a directory that opendir fails to allocate memory for,
++       as for any other error opening it.  */
++    TEST_VERIFY (ret == 0 || ret == GLOB_NOSPACE || ret == GLOB_NOMATCH);
++  globfree (&g);
++}
++
++static void
++do_prepare (int argc, char *argv[])
++{
++  /* Two directories with two files each.  */
++  char *dir = support_create_temp_directory ("tst-glob-nospace-");
++  for (char d = 'a'; d <= 'b'; d++)
++    {
++      char *sub = xasprintf ("%s/%c", dir, d);
++      xmkdir (sub, 0700);
++      add_temp_file (sub);
++      for (char f = 'a'; f <= 'b'; f++)
++	{
++	  char *file = xasprintf ("%s/%c", sub, f);
++	  xclose (xopen (file, O_WRONLY | O_CREAT, 0600));
++	  add_temp_file (file);
++	  free (file);
++	}
++      free (sub);
++    }
++  pattern = xasprintf ("%s/*/*", dir);
++  free (dir);
++}
++
++static int
++do_test (void)
++{
++  shared = support_shared_allocate (sizeof (*shared));
++  shared->failing_allocation = ~0U;
++
++  shared->allocation_count = 0;
++  support_isolate_in_subprocess (run_glob, NULL);
++  unsigned int count = shared->allocation_count;
++  printf ("info: successful call performs %u allocations\n", count);
++
++  for (unsigned int i = 0; i < count; i++)
++    {
++      shared->allocation_count = 0;
++      shared->failing_allocation = i;
++      support_isolate_in_subprocess (run_glob, NULL);
++    }
++  shared->failing_allocation = ~0U;
++
++  support_shared_free (shared);
++  return 0;
++}
++
++#define PREPARE do_prepare
++#include <support/test-driver.c>
 diff --git a/posix/tst-regcomp-bracket-free.c b/posix/tst-regcomp-bracket-free.c
 index 209b8802..f69c2292 100644
 --- a/posix/tst-regcomp-bracket-free.c
@@ -7770,6 +8685,94 @@ index 972ab32b..b1de2454 100644
    if (cache->extension_offset == 0)
      /* No extensions present.  This is not a format error.  */
      return true;
+diff --git a/sysdeps/ieee754/dbl-64/e_gamma_r.c b/sysdeps/ieee754/dbl-64/e_gamma_r.c
+index 997c63a7..a94381ce 100644
+--- a/sysdeps/ieee754/dbl-64/e_gamma_r.c
++++ b/sysdeps/ieee754/dbl-64/e_gamma_r.c
+@@ -3,7 +3,7 @@
+ Copyright (c) 2024-2025 Alexei Sibidanov <sibid@uvic.ca>.
+ 
+ The original version of this file was copied from the CORE-MATH
+-project (file src/binary64/tgamma/tgamma.c, revision 0f185e23).
++project (file src/binary64/tgamma/tgamma.c, revision c537979a).
+ 
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+@@ -772,13 +772,14 @@ __ieee754_gamma_r (double x, int *signgamp)
+   double fx = floor (x);
+   /* compute k only after the overflow check, otherwise the cast to integer
+      might overflow */
+-  int64_t k = fx;
++  int64_t k;
+   if (__glibc_unlikely (fx == x))
+     { /* x is integer */
+-      if (x == 0.0f)
++      if (x == 0.0)
+ 	return __math_divzero (0);
+-      if (x < 0.0f)
++      if (x < 0.0)
+ 	return __math_invalid (0);
++      k = fx;
+       double t0h = 1, t0l = 0, x0 = 1;
+       for (int i = 1; i < k; i++, x0 += 1.0)
+ 	t0h = mulddd2 (x0, t0h, t0l, &t0l);
+@@ -789,6 +790,7 @@ __ieee754_gamma_r (double x, int *signgamp)
+     { /* negative non-integer */
+       /* For x <= -184, x non-integer, |gamma(x)| < 2^-1078.  */
+       static const double sgn[2] = { 0x1p-1022, -0x1p-1022 };
++      k = fx < (double) INT64_MIN ? INT64_MIN : fx;
+       return __math_erange (0x1p-1022 * sgn[k & 1]);
+     }
+ 
+@@ -810,7 +812,7 @@ __ieee754_gamma_r (double x, int *signgamp)
+ 	  rh = -rh;
+ 	  rl = -rl;
+ 	}
+-      double eps = rh * (0x1.eb2049057bc61p-68 - x * 0x1.61019f74442b7p-73);
++      double eps = rh * (0x1.48ad3caefe28p-67 - x * 0x1.61019f74442b7p-73);
+       uint64_t th;
+       if (__glibc_likely (ip >= -170))
+ 	{
+@@ -855,7 +857,7 @@ __ieee754_gamma_r (double x, int *signgamp)
+       double ll = 0, lh = as_lgamma_asym (x, &ll);
+       int e;
+       lh = as_expd (lh, &ll, &e);
+-      double eps = lh * (0x1.2e3b40a0e9b4fp-69 + x * 0x1.6aad80c11872cp-73);
++      double eps = lh * (0x1.2e3b40a0e9b4fp-69 + x * 0x1.bce27bce24d11p-73);
+       double ub = lh + (ll + eps), lb = lh + (ll - eps);
+       if (ub != lb)
+ 	return as_tgamma_accurate (x);
+diff --git a/sysdeps/ieee754/dbl-64/e_lgamma_r.c b/sysdeps/ieee754/dbl-64/e_lgamma_r.c
+index aab7b4d1..ce184f04 100644
+--- a/sysdeps/ieee754/dbl-64/e_lgamma_r.c
++++ b/sysdeps/ieee754/dbl-64/e_lgamma_r.c
+@@ -4,7 +4,7 @@ value.
+ Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+ 
+ The original version of this file was copied from the CORE-MATH
+-project (file src/binary64/lgamma/lgamma.c, revision 0413bb7e).
++project (file src/binary64/lgamma/lgamma.c, revision c537979a).
+ 
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+@@ -1349,7 +1349,7 @@ __ieee754_lgamma_r (double x, int *signgamp)
+ 	      z = ax - 2;
+ 	      fh = mulddd2 (z, fh, fl, &fl);
+ 	    }
+-	  eps = fabs (fh) * 8.3e-20 + 1e-24;
++	  eps = fabs (fh) * 8.7e-20 + 1e-24;
+ 	}
+       if (t >> 63)
+ 	{ // x<0 so use reflection formula
+@@ -1359,7 +1359,7 @@ __ieee754_lgamma_r (double x, int *signgamp)
+ 	  ll += sl / sh;
+ 	  fh = -sumdd (fh, fl, lh, ll, &fl);
+ 	  fl = -fl;
+-	  eps += fabs (lh) * 4e-22;
++	  eps += fabs (lh) * 8e-22;
+ 	  int64_t k = fx;
+ 	  *signgamp = 1 - 2 * (k & 1);
+ 	}
 diff --git a/sysdeps/ieee754/dbl-64/e_sinh.c b/sysdeps/ieee754/dbl-64/e_sinh.c
 index 1643f3f5..638e3d6a 100644
 --- a/sysdeps/ieee754/dbl-64/e_sinh.c
@@ -7823,6 +8826,59 @@ index 16f7e0da..c34848fd 100644
  #define DB __sinh_data_db
  
  #endif
+diff --git a/sysdeps/ieee754/dbl-64/s_erfc.c b/sysdeps/ieee754/dbl-64/s_erfc.c
+index d240263c..0fc60af1 100644
+--- a/sysdeps/ieee754/dbl-64/s_erfc.c
++++ b/sysdeps/ieee754/dbl-64/s_erfc.c
+@@ -1,10 +1,10 @@
+ /* Correctly-rounded complementary error function for the binary64 format
+ 
+-Copyright (c) 2022-2025 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
++Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
+ Claude-Pierre Jeannerod.
+ 
+ The original version of this file was copied from the CORE-MATH
+-project (file src/binary64/erfc/erfc.c, revision 55e9869e).
++project (file src/binary64/erfc/erfc.c, revision ac1993d8).
+ 
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+@@ -43,6 +43,7 @@ SOFTWARE.
+ */
+ 
+ #include <array_length.h>
++#include <fenv.h>
+ #include <math.h>
+ #include <stdint.h>
+ #include <errno.h>
+@@ -266,6 +267,11 @@ erfc_asympt_fast (double *h, double *l, double x)
+       return 1.0;
+     }
+ 
++#ifdef FE_UNDERFLOW
++  /* is underflow raised at input */
++  int underflow = __fetestexcept (FE_UNDERFLOW);
++#endif
++
+   /* first approximate exp(-x^2): */
+   double eh, el, uh, ul;
+   a_mul (&uh, &ul, x, x);
+@@ -370,6 +376,15 @@ erfc_asympt_fast (double *h, double *l, double x)
+      (1+2^-71.804)*(1+2^-74.139)*(1+2^-97.9)*(1+2^-67.184)*(1+2^-80)-1
+      < 2^-67.115
+   */
++
++#ifdef FE_UNDERFLOW
++  /* we have underflow iff x >= 0x1.a8b12fc6e4892p+4, whatever the rounding
++     mode, so since x < 0x1.9db1bb14e15cap+4 here any underflow raised by
++     the computation above is spurious */
++  if (underflow == 0 && __fetestexcept (FE_UNDERFLOW))
++    __feclearexcept (FE_UNDERFLOW);
++#endif
++
+   // avoid a spurious underflow in 0x1.d9p-68 * h
+   if (*h >= 0x1.151b9a3fdd5c9p-955)
+     return 0x1.d9p-68 * *h; /* 2^-67.115 < 0x1.d9p-68 */
 diff --git a/sysdeps/ieee754/dbl-64/s_tanh.c b/sysdeps/ieee754/dbl-64/s_tanh.c
 index 2029de8f..ef80b9ed 100644
 --- a/sysdeps/ieee754/dbl-64/s_tanh.c
@@ -8050,6 +9106,94 @@ index fda28cd9..cc39118d 100644
  ld.so: _hurd_intr_rpc_mach_msg
  ld.so: __errno_location
  ld.so: _dl_init_first
+diff --git a/sysdeps/powerpc/Makefile b/sysdeps/powerpc/Makefile
+index 5cdb64f2..ba786379 100644
+--- a/sysdeps/powerpc/Makefile
++++ b/sysdeps/powerpc/Makefile
+@@ -4,7 +4,7 @@ endif
+ 
+ ifeq ($(subdir),elf)
+ # extra shared linker files to link into dl-allobjs.so and libc
+-sysdep-dl-routines += dl-machine hwcapinfo
++sysdep-dl-routines += dl-machine dl-reloc_overflow hwcapinfo
+ sysdep_routines += dl-machine hwcapinfo
+ # extra shared linker files to link only into dl-allobjs.so
+ sysdep-rtld-routines += dl-machine hwcapinfo
+@@ -14,6 +14,11 @@ mod-tlsopt-powerpc.so-no-z-defs = yes
+ tests += tst-tlsopt-powerpc
+ $(objpfx)tst-tlsopt-powerpc: $(objpfx)mod-tlsopt-powerpc.so
+ 
++tests += tst-reloc-overflow
++modules-names += tst-reloc-overflow-mod tst-reloc-overflow-lib
++$(objpfx)tst-reloc-overflow.out: $(objpfx)tst-reloc-overflow-mod.so
++$(objpfx)tst-reloc-overflow-mod.so: $(objpfx)tst-reloc-overflow-lib.so
++
+ tests-static += tst-cache-ppc-static
+ tests-internal += tst-cache-ppc-static
+ 
+diff --git a/sysdeps/powerpc/dl-reloc_overflow.c b/sysdeps/powerpc/dl-reloc_overflow.c
+new file mode 100644
+index 00000000..bf6355a4
+--- /dev/null
++++ b/sysdeps/powerpc/dl-reloc_overflow.c
+@@ -0,0 +1,40 @@
++/* Relocation overflow reporting for POWER.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Library General Public License as
++   published by the Free Software Foundation; either version 2 of the
++   License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Library General Public License for more details.
++
++   You should have received a copy of the GNU Library General Public
++   License along with the GNU C Library; see the file COPYING.LIB.  If
++   not, see <https://www.gnu.org/licenses/>.  */
++
++#include <ldsodefs.h>
++
++void
++_dl_reloc_overflow (struct link_map *map, const char *name,
++		    ElfW(Addr) *const reloc_addr, const ElfW(Sym) *refsym)
++{
++  struct dl_exception exc;
++
++  if (refsym != NULL)
++    {
++      const char *strtab = (const void *) D_PTR (map, l_info[DT_STRTAB]);
++      _dl_exception_create_format
++	(&exc, map->l_name, "%s reloc at 0x%lx for symbol `%s' out of range",
++	 name, (unsigned long int) reloc_addr, strtab + refsym->st_name);
++    }
++  else
++    _dl_exception_create_format
++      (&exc, map->l_name, "%s reloc at 0x%lx out of range",
++       name, (unsigned long int) reloc_addr);
++
++  _dl_signal_exception (0, &exc, NULL);
++}
+diff --git a/sysdeps/powerpc/ldsodefs.h b/sysdeps/powerpc/ldsodefs.h
+index 0803b9f8..9fee2141 100644
+--- a/sysdeps/powerpc/ldsodefs.h
++++ b/sysdeps/powerpc/ldsodefs.h
+@@ -66,4 +66,12 @@ struct La_ppc64v2_retval;
+ 
+ #include_next <ldsodefs.h>
+ 
++/* Signal an error for the relocation NAME at RELOC_ADDR in MAP, whose
++   resolved value does not fit the relocated field.  REFSYM is the
++   referenced symbol, or NULL.  */
++extern void _dl_reloc_overflow (struct link_map *map, const char *name,
++				ElfW(Addr) *const reloc_addr,
++				const ElfW(Sym) *refsym)
++     attribute_hidden __attribute__ ((__noreturn__));
++
+ #endif
 diff --git a/sysdeps/powerpc/powerpc32/__longjmp-common.S b/sysdeps/powerpc/powerpc32/__longjmp-common.S
 index eb228bf4..f1da9337 100644
 --- a/sysdeps/powerpc/powerpc32/__longjmp-common.S
@@ -8082,6 +9226,66 @@ index eb228bf4..f1da9337 100644
  	PTR_DEMANGLE2 (r0, r25)
  #endif
  	/* longjmp/longjmp_target probe expects longjmp first argument (4@3),
+diff --git a/sysdeps/powerpc/powerpc32/dl-machine.c b/sysdeps/powerpc/powerpc32/dl-machine.c
+index 7127ebc3..91cc0eeb 100644
+--- a/sysdeps/powerpc/powerpc32/dl-machine.c
++++ b/sysdeps/powerpc/powerpc32/dl-machine.c
+@@ -23,7 +23,6 @@
+ #include <ldsodefs.h>
+ #include <elf/dynamic-link.h>
+ #include <dl-machine.h>
+-#include <_itoa.h>
+ 
+ /* Stuff for the PLT.  */
+ #define PLT_INITIAL_ENTRY_WORDS 18
+@@ -377,30 +376,6 @@ __elf_machine_fixup_plt (struct link_map *map,
+   return finaladdr;
+ }
+ 
+-void
+-_dl_reloc_overflow (struct link_map *map,
+-		    const char *name,
+-		    Elf32_Addr *const reloc_addr,
+-		    const Elf32_Sym *refsym)
+-{
+-  char buffer[128];
+-  char *t;
+-  t = stpcpy (buffer, name);
+-  t = stpcpy (t, " relocation at 0x00000000");
+-  _itoa_word ((unsigned) reloc_addr, t, 16, 0);
+-  if (refsym)
+-    {
+-      const char *strtab;
+-
+-      strtab = (const void *) D_PTR (map, l_info[DT_STRTAB]);
+-      t = stpcpy (t, " for symbol `");
+-      t = stpcpy (t, strtab + refsym->st_name);
+-      t = stpcpy (t, "'");
+-    }
+-  t = stpcpy (t, " out of range");
+-  _dl_signal_error (0, map->l_name, NULL, buffer);
+-}
+-
+ void
+ __process_machine_rela (struct link_map *map,
+ 			const Elf32_Rela *reloc,
+diff --git a/sysdeps/powerpc/powerpc32/dl-machine.h b/sysdeps/powerpc/powerpc32/dl-machine.h
+index e07a44a5..75d50894 100644
+--- a/sysdeps/powerpc/powerpc32/dl-machine.h
++++ b/sysdeps/powerpc/powerpc32/dl-machine.h
+@@ -277,12 +277,6 @@ extern void __process_machine_rela (struct link_map *map,
+ 				    int rinfo, bool skip_ifunc)
+   attribute_hidden;
+ 
+-/* Call _dl_signal_error when a resolved value overflows a relocated area.  */
+-extern void _dl_reloc_overflow (struct link_map *map,
+-				const char *name,
+-				Elf32_Addr *const reloc_addr,
+-				const Elf32_Sym *refsym) attribute_hidden;
+-
+ /* Perform the relocation specified by RELOC and SYM (which is fully resolved).
+    LOADADDR is the load address of the object; INFO is an array indexed
+    by DT_* of the .dynamic section info.  */
 diff --git a/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S b/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S
 index c5acc161..8e383cc9 100644
 --- a/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S
@@ -8144,6 +9348,327 @@ index 99b27186..fe8488fc 100644
  #endif
  	ld r2,(JB_GPR2*8)(r3)
  	ld r0,(JB_LR*8)(r3)
+diff --git a/sysdeps/powerpc/powerpc64/dl-machine.c b/sysdeps/powerpc/powerpc64/dl-machine.c
+index 29fd15c8..ea454da4 100644
+--- a/sysdeps/powerpc/powerpc64/dl-machine.c
++++ b/sysdeps/powerpc/powerpc64/dl-machine.c
+@@ -16,51 +16,18 @@
+    License along with the GNU C Library; see the file COPYING.LIB.  If
+    not, see <https://www.gnu.org/licenses/>.  */
+ 
+-#include <string.h>
+-#include <unistd.h>
+ #include <ldsodefs.h>
+-#include <_itoa.h>
+ #include <dl-machine.h>
+ 
+-void
+-_dl_reloc_overflow (struct link_map *map,
+-		    const char *name,
+-		    Elf64_Addr *const reloc_addr,
+-		    const Elf64_Sym *refsym)
+-{
+-  char buffer[1024];
+-  char *t;
+-  t = stpcpy (buffer, name);
+-  /* Notice that _itoa_word() writes characters from the higher address to the
+-     lower address, requiring the destination string to reserve all the
+-     required size before the call.  */
+-  t = stpcpy (t, " reloc at 0x0000000000000000");
+-  _itoa_word ((unsigned long) reloc_addr, t, 16, 0);
+-  if (refsym)
+-    {
+-      const char *strtab;
+-
+-      strtab = (const void *) D_PTR (map, l_info[DT_STRTAB]);
+-      t = stpcpy (t, " for symbol `");
+-      t = stpcpy (t, strtab + refsym->st_name);
+-      t = stpcpy (t, "'");
+-    }
+-  t = stpcpy (t, " out of range");
+-  _dl_signal_error (0, map->l_name, NULL, buffer);
+-}
+-
+ #if _CALL_ELF == 2
+ void
+ _dl_error_localentry (struct link_map *map, const Elf64_Sym *refsym)
+ {
+-  char buffer[1024];
+-  char *t;
+-  const char *strtab;
++  const char *strtab = (const void *) D_PTR (map, l_info[DT_STRTAB]);
+ 
+-  strtab = (const void *) D_PTR (map, l_info[DT_STRTAB]);
+-  t = stpcpy (buffer, "expected localentry:0 `");
+-  t = stpcpy (t, strtab + refsym->st_name);
+-  t = stpcpy (t, "'");
+-  _dl_signal_error (0, map->l_name, NULL, buffer);
++  struct dl_exception exc;
++  _dl_exception_create_format (&exc, map->l_name, "expected localentry:0 `%s'",
++			       strtab + refsym->st_name);
++  _dl_signal_exception (0, &exc, NULL);
+ }
+ #endif
+diff --git a/sysdeps/powerpc/powerpc64/dl-machine.h b/sysdeps/powerpc/powerpc64/dl-machine.h
+index f1ce6398..32d790b8 100644
+--- a/sysdeps/powerpc/powerpc64/dl-machine.h
++++ b/sysdeps/powerpc/powerpc64/dl-machine.h
+@@ -443,7 +443,8 @@ elf_machine_runtime_setup (struct link_map *map, struct r_scope_elem *scope[],
+ 
+ #if _CALL_ELF == 2
+ extern void attribute_hidden _dl_error_localentry (struct link_map *map,
+-						   const Elf64_Sym *refsym);
++						   const Elf64_Sym *refsym)
++     __attribute__ ((__noreturn__));
+ 
+ /* If the PLT entry resolves to a function in the same object, return
+    the target function's local entry point offset if usable.  */
+@@ -606,11 +607,6 @@ ppc_init_fake_thread_pointer (void)
+ 
+ #define dont_expect(X) __builtin_expect ((X), 0)
+ 
+-extern void attribute_hidden _dl_reloc_overflow (struct link_map *map,
+-						 const char *name,
+-						 Elf64_Addr *const reloc_addr,
+-						 const Elf64_Sym *refsym);
+-
+ static inline void __attribute__ ((always_inline))
+ elf_machine_rela_relative (Elf64_Addr l_addr, const Elf64_Rela *reloc,
+ 			   void *const reloc_addr_arg)
+diff --git a/sysdeps/powerpc/powerpc64/le/Makefile b/sysdeps/powerpc/powerpc64/le/Makefile
+index b77775cf..5f6c8a0a 100644
+--- a/sysdeps/powerpc/powerpc64/le/Makefile
++++ b/sysdeps/powerpc/powerpc64/le/Makefile
+@@ -237,4 +237,20 @@ ifeq (no,$(build-hardcoded-path-in-tests))
+ tests-container += tst-glibc-hwcaps-cache
+ endif
+ 
++tests += tst-localentry
++modules-names += tst-localentry-mod tst-localentry-callee \
++		 tst-localentry-callee-v0
++
++# Both callees share a soname, so the module records a DT_NEEDED on
++# tst-localentry-callee.so while being linked against the v0 definition.
++LDFLAGS-tst-localentry-callee-v0.so += -Wl,-soname,tst-localentry-callee.so
++LDFLAGS-tst-localentry-mod.so += -Wl,--plt-localentry
++# ld only applies the localentry:0 optimization to TOC-based calls, so
++# PC-relative code (the default for power10) would not exercise the check.
++CFLAGS-tst-localentry-mod.c += -mno-pcrel
++
++$(objpfx)tst-localentry.out: $(objpfx)tst-localentry-mod.so \
++			     $(objpfx)tst-localentry-callee.so
++$(objpfx)tst-localentry-mod.so: $(objpfx)tst-localentry-callee-v0.so
++
+ endif # $(subdir) == elf
+diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-callee-v0.S b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee-v0.S
+new file mode 100644
+index 00000000..cafd8284
+--- /dev/null
++++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee-v0.S
+@@ -0,0 +1,36 @@
++/* Callee with a local entry point of zero, used at link time.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include "tst-localentry-name.h"
++
++/* The modules required st_other to have localentry:0, because that is what
++   makes ld optimize the module's call under --plt-localentry.
++
++   This is written in assembly to assure the code generation decision
++   regardless of compiler flags (like stack protection) which change how
++   the leaf function returns the value.  */
++
++	.abiversion 2
++	.section	".text"
++	.globl	LOCALENTRY_SYMBOL
++	.type	LOCALENTRY_SYMBOL, @function
++LOCALENTRY_SYMBOL:
++	.localentry	LOCALENTRY_SYMBOL, 0
++	li	3, 42
++	blr
++	.size	LOCALENTRY_SYMBOL, .-LOCALENTRY_SYMBOL
+diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-callee.S b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee.S
+new file mode 100644
+index 00000000..a1b8f6ff
+--- /dev/null
++++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee.S
+@@ -0,0 +1,35 @@
++/* Callee with a non-zero local entry point, substituted at run time.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include "tst-localentry-name.h"
++
++/* The same symbol with a global entry sequence that sets up r2, so st_other
++   says localentry:8.  Resolving the module's optimized call to this
++   definition is the ABI violation ld.so has to reject.  */
++
++	.abiversion 2
++	.section	".text"
++	.globl	LOCALENTRY_SYMBOL
++	.type	LOCALENTRY_SYMBOL, @function
++LOCALENTRY_SYMBOL:
++0:	addis	2, 12, .TOC.-0b@ha
++	addi	2, 2, .TOC.-0b@l
++	.localentry	LOCALENTRY_SYMBOL, .-LOCALENTRY_SYMBOL
++	li	3, 43
++	blr
++	.size	LOCALENTRY_SYMBOL, .-LOCALENTRY_SYMBOL
+diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-mod.c b/sysdeps/powerpc/powerpc64/le/tst-localentry-mod.c
+new file mode 100644
+index 00000000..497070f9
+--- /dev/null
++++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-mod.c
+@@ -0,0 +1,27 @@
++/* Module whose PLT call was optimized for a localentry:0 callee.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include "tst-localentry-name.h"
++
++extern int LOCALENTRY_SYMBOL (void);
++
++int
++call_it (void)
++{
++  return LOCALENTRY_SYMBOL ();
++}
+diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-name.h b/sysdeps/powerpc/powerpc64/le/tst-localentry-name.h
+new file mode 100644
+index 00000000..0587f914
+--- /dev/null
++++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-name.h
+@@ -0,0 +1,41 @@
++/* Overly long symbol name shared by the local entry point test.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#ifndef _TST_LOCALENTRY_NAME_H
++#define _TST_LOCALENTRY_NAME_H 1
++
++#define CAT_(a, b) a##b
++#define CAT(a, b) CAT_(a, b)
++
++#define N16   xxxxxxxxxxxxxxxx
++#define N32   CAT (N16, N16)
++#define N64   CAT (N32, N32)
++#define N128  CAT (N64, N64)
++#define N256  CAT (N128, N128)
++#define N512  CAT (N256, N256)
++#define N1024 CAT (N512, N512)
++#define N2048 CAT (N1024, N1024)
++#define N4096 CAT (N2048, N2048)
++#define N8192 CAT (N4096, N4096)
++
++#define LOCALENTRY_SYMBOL CAT (tst_localentry_symbol_, N8192)
++
++#define STR_(x) #x
++#define STR(x) STR_(x)
++
++#endif
+diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry.c b/sysdeps/powerpc/powerpc64/le/tst-localentry.c
+new file mode 100644
+index 00000000..f3619ead
+--- /dev/null
++++ b/sysdeps/powerpc/powerpc64/le/tst-localentry.c
+@@ -0,0 +1,40 @@
++/* Check the message for a local entry point mismatch (bug 34541).
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <dlfcn.h>
++#include <string.h>
++#include <support/check.h>
++
++#include "tst-localentry-name.h"
++
++static int
++do_test (void)
++{
++  void *h = dlopen ("tst-localentry-mod.so", RTLD_NOW);
++  TEST_VERIFY (h == NULL);
++
++  const char *msg = dlerror ();
++  TEST_VERIFY_EXIT (msg != NULL);
++
++  TEST_VERIFY (strstr (msg, STR (LOCALENTRY_SYMBOL)) != NULL);
++  TEST_VERIFY (strstr (msg, "expected localentry:0") != NULL);
++
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/sysdeps/powerpc/powerpc64/power8/strcasecmp.S b/sysdeps/powerpc/powerpc64/power8/strcasecmp.S
 index 3c45e9ea..8de75fb7 100644
 --- a/sysdeps/powerpc/powerpc64/power8/strcasecmp.S
@@ -8207,6 +9732,161 @@ index 3c45e9ea..8de75fb7 100644
  #endif
  L(done):
  	subf	r0, rLWR2, rLWR1
+diff --git a/sysdeps/powerpc/tst-reloc-overflow-lib.c b/sysdeps/powerpc/tst-reloc-overflow-lib.c
+new file mode 100644
+index 00000000..217e5bb5
+--- /dev/null
++++ b/sysdeps/powerpc/tst-reloc-overflow-lib.c
+@@ -0,0 +1,21 @@
++/* Definition of the symbol the relocation overflow test refers to.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include "tst-reloc-overflow-name.h"
++
++int OVERFLOW_SYMBOL = 42;
+diff --git a/sysdeps/powerpc/tst-reloc-overflow-mod.S b/sysdeps/powerpc/tst-reloc-overflow-mod.S
+new file mode 100644
+index 00000000..5595ac20
+--- /dev/null
++++ b/sysdeps/powerpc/tst-reloc-overflow-mod.S
+@@ -0,0 +1,29 @@
++/* Module with an out of range R_PPC*_ADDR16 relocation.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include "tst-reloc-overflow-name.h"
++
++/* _dl_reloc_overflow is only reached for relocation types that store an
++   address into a field narrower than a pointer.  */
++
++	.data
++	.globl	refword
++	.type	refword, @object
++refword:
++	.short	OVERFLOW_SYMBOL
++	.size	refword, 2
+diff --git a/sysdeps/powerpc/tst-reloc-overflow-name.h b/sysdeps/powerpc/tst-reloc-overflow-name.h
+new file mode 100644
+index 00000000..7eb010f7
+--- /dev/null
++++ b/sysdeps/powerpc/tst-reloc-overflow-name.h
+@@ -0,0 +1,41 @@
++/* Overly long symbol name shared by the relocation overflow test.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#ifndef _TST_RELOC_OVERFLOW_NAME_H
++#define _TST_RELOC_OVERFLOW_NAME_H 1
++
++#define CAT_(a, b) a##b
++#define CAT(a, b) CAT_(a, b)
++
++#define N16   xxxxxxxxxxxxxxxx
++#define N32   CAT (N16, N16)
++#define N64   CAT (N32, N32)
++#define N128  CAT (N64, N64)
++#define N256  CAT (N128, N128)
++#define N512  CAT (N256, N256)
++#define N1024 CAT (N512, N512)
++#define N2048 CAT (N1024, N1024)
++#define N4096 CAT (N2048, N2048)
++#define N8192 CAT (N4096, N4096)
++
++#define OVERFLOW_SYMBOL CAT (tst_reloc_overflow_symbol_, N8192)
++
++#define STR_(x) #x
++#define STR(x) STR_(x)
++
++#endif
+diff --git a/sysdeps/powerpc/tst-reloc-overflow.c b/sysdeps/powerpc/tst-reloc-overflow.c
+new file mode 100644
+index 00000000..99d32893
+--- /dev/null
++++ b/sysdeps/powerpc/tst-reloc-overflow.c
+@@ -0,0 +1,40 @@
++/* Check the message for an out of range relocation (bug 34541).
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <dlfcn.h>
++#include <string.h>
++#include <support/check.h>
++
++#include "tst-reloc-overflow-name.h"
++
++static int
++do_test (void)
++{
++  void *h = dlopen ("tst-reloc-overflow-mod.so", RTLD_NOW);
++  TEST_VERIFY (h == NULL);
++
++  const char *msg = dlerror ();
++  TEST_VERIFY_EXIT (msg != NULL);
++
++  TEST_VERIFY (strstr (msg, STR (OVERFLOW_SYMBOL)) != NULL);
++  TEST_VERIFY (strstr (msg, "out of range") != NULL);
++
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/sysdeps/unix/sysdep.h b/sysdeps/unix/sysdep.h
 index a6ce5348..f0f271ec 100644
 --- a/sysdeps/unix/sysdep.h
