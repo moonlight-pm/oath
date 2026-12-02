@@ -158,9 +158,9 @@ sha256 = "5766328bb67d7f294647e346950b17370717816ac61f014e97305865a1ca8fe4"
 file = "npm/workerd-1.20261023.1.tgz"
 
 [[source]]
-url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz"
-sha256 = "d08b726b3aae3a0fed5218a0d9a4b2ac8d75d4ad453a9271db55fe38e94eb4cf"
-file = "npm/ws-8.21.0.tgz"
+url = "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz"
+sha256 = "b8bd105a274ae9ca114f8c6ce4d9dbb0c764fe5118ba633c557e1703e297c587"
+file = "npm/ws-8.23.0.tgz"
 
 [[source]]
 url = "https://registry.npmjs.org/youch/-/youch-4.1.0-beta.10.tgz"
