@@ -65,7 +65,7 @@
     },
     {
       "id": "pkg:libffi",
-      "hash": "sha256-c3b804c8087d2086a81f36ea16879791e540f87e0eb6b88d59d048d6bdb180ab"
+      "hash": "sha256-8cec60711a52ee696298f0deeb840659bc96d0f1ae1659b14a7adfc81f73ef1b"
     },
     {
       "id": "pkg:make",
