@@ -1,8 +1,8 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source libffi-3.8.1.tar.gz 81e879c094cc5ec3186c48510c6385ac6b3e866192e8bc71a35245703757ee40
-tag v3.8.1 commit de7afe7aa9e8ab7ac36429428a7222caae1e7988 tree b22efa33ec863ffde00b00f3024bf19ebb34688e
+source libffi-3.8.2.tar.gz a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92
+tag v3.8.2 commit ddd2fe13ee32da9b41fbcc68e03bf2854b25d1c5 tree 42a93021bbf258de1b537ab2d60dfe1b85e3d700
 signed pgp 2FE877C62789281A9FFE08DA146B940EEB360EBA
-same 473
+same 490
 only-in-tag 36
 from automake 1
 from gettext 1
@@ -11,7 +11,6 @@ from libtool 3
 differs README.md
 differs config.guess
 differs config.sub
-differs doc/version.texi
 adds ChangeLog
 adds Makefile.in
 adds aclocal.m4
