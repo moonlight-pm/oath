@@ -870,6 +870,9 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
+[linux.age_because]
+source = "7.3.7 (kernel.org, 2026-11-30) is the only 7.3 release with the fixes for the 453 kernel CNA records of 2026-12-03 against 7.3.6, none in KEV, among them CVE-2026-143173 (aio: exit_aio() returns while a completion still writes to its stack frame, from an unprivileged user with io_setup() and an exit), CVE-2026-143348 (ipv6 route dump use-after-free, reachable from a user namespace), CVE-2026-143138 (GRO parsing spliced fragments userspace can still write) and CVE-2026-143219 (SO_CNX_ADVICE use-after-free); taken before its week by Joshua's word of 2026-12-03 ('do any updates')"
+
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -925,6 +928,9 @@ compare_tag = "v{version}"
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
+
+[linux-build.age_because]
+source = "7.3.7, which moves with pkg:linux: linux.age_because"
 
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"
