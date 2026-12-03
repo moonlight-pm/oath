@@ -502,6 +502,7 @@ compare_tag = "glibc-{version}"
 "CVE-2026-115819" = "wide scanf's extra NUL (BZ 34989): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34989 with this CVE in its NEWS for 2.44.1"
 "CVE-2026-121758" = "ISO-2022-CN-EXT's over-read (BZ 34774): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34774 with this CVE in its NEWS for 2.44.1 and changes iconvdata/iso-2022-cn-ext.c"
 "CVE-2026-126765" = "glob's double free after an allocation failure (BZ 34993): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34993 with this CVE in its NEWS for 2.44.1 and changes posix/glob.c's prefix_array (809fd717 on release/2.44/master)"
+"CVE-2026-124024" = "IBM1390's and IBM1399's over-read from UCS-4 (BZ 34914): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34914 with this CVE in its NEWS for 2.44.1, changes iconvdata/ibm1364.c (both encoders' code) and adds tst-iconv-ibm1390; the record, updated 2026-12-03, names 2.3.3 to 2.44 by release, not the branch"
 
 [glibc-i386]
 cpe = "cpe:2.3:a:gnu:glibc"
@@ -529,6 +530,7 @@ compare_tag = "glibc-{version}"
 "CVE-2026-115819" = "wide scanf's extra NUL (BZ 34989): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34989 with this CVE in its NEWS for 2.44.1"
 "CVE-2026-121758" = "ISO-2022-CN-EXT's over-read (BZ 34774): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34774 with this CVE in its NEWS for 2.44.1"
 "CVE-2026-126765" = "glob's double free after an allocation failure (BZ 34993): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34993 with this CVE in its NEWS for 2.44.1"
+"CVE-2026-124024" = "IBM1390's and IBM1399's over-read from UCS-4 (BZ 34914): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34914 with this CVE in its NEWS for 2.44.1 and changes iconvdata/ibm1364.c; the record, updated 2026-12-03, names 2.3.3 to 2.44 by release, not the branch"
 
 [glslang]
 cpe = "cpe:2.3:a:khronos:glslang"
