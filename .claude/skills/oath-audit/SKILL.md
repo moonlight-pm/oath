@@ -215,8 +215,19 @@ Then, each section only if it has something:
 - **Fixed and published**: package, old -> new, the CVEs, how (upstream
   release, upstream patch, Oath backport), the output id you named.
 - **Backports in place**: each, and whether upstream has fixed it yet.
-- **Waiting on Joshua**: new signing keys, big rebuilds, unknowns that
-  need judgment, a failed check, a source that was down.
+- **Waiting on Joshua**: only what his word alone settles (Joshua, 2026-12-03:
+  "every day there's a bunch of stuff that is 'waiting on joshua' ... usually none
+  of this stuff really requires anything from me"): a new name for
+  `pkgs/intake/approved.txt`, a signer upstream does not name, a pin stopped on new
+  reach, a choice between policies. Each is one question he can answer yes or no,
+  with what you would do and the line to add. An item he has not answered is one
+  line on later nights, not the whole case again.
+- **For a session**: what is not his to do and not yours: an edit in `check/`,
+  `crates/` or `.claude/`, a file to read with a tool the box lacks, a failed check.
+  Say the file, the line and the change.
+- What only waits for a date or for upstream (a release's week, an open PR, the next
+  CEF rebuild, a source that was down) is not waiting on anyone: it goes under
+  **Seen** or **Coming up**.
 - **Not affected**: what you added to `pkgs/audit.toml` and why.
 - **Seen**: the counts the scan reported, by package; each `newer` you did
   not act on, and why; each `upstream_unread`.
@@ -272,6 +283,26 @@ after the 11-25 to 11-30 reports' "Waiting on Joshua"):
   buccina's update. Report an update that was undone in the next run's first lines.
 
 Still his to answer: the kernel's move from 7.3.y to 7.4.y.
+
+## From a session (2026-12-03)
+
+Joshua that day, of the 12-01 to 12-03 reports: "check the latest audit and do any
+updates … let's just try to keep buccina up to date. do that now."
+
+- **OpenSSL 4.0.4 comes back at the next run.** `check/cases.toml`'s
+  `native-userland` now expects `"DiG 9.20."`, `"OpenSSL 4.0."` and `"zsh 5.9"`, a
+  series and not a patch release. Revert `3381b6d7`; by his 11-18 word (an advisory
+  above Low) it waits for no later CEF rebuild.
+- **Linux 7.3.7 goes at the next run, before its week**, for the 453 records of
+  12-03: name CVE-2026-143173 in `age_because`.
+- **libffi 3.8.2 rides that rebuild.** Its `config.guess` and `config.sub` were read
+  on novus: they are byte for byte 3.8.1's (sha256 `e3d14813…ddcc2f` and
+  `11c54f55…0d16d8`, from the release tarball `a699fda2…a47f92`), which are GNU
+  config's own of 2024-07-27 and 2024-05-27. Say so in `differs_because`.
+- **flex** rides CEF 159's rebuild, as the 12-03 report planned.
+- **Not answered, each one line under "Waiting on Joshua":** gh 2.106.0's
+  `go.opentelemetry.io/otel/log`; restic 0.20.0's minio-go 7.4.1; harfbuzz 15.2.0's
+  signer.
 
 ## Never
 
