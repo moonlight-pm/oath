@@ -34,13 +34,16 @@ Overwrite this file when facts change; do not append a diary.
 - **By hand, 2026-11-09, in no profile (R82):** `pkg:aws` `sha256-df1507709e80…` (generation 185), `pkg:mysql` `sha256-bd37c1e35e2c…` (generation 181), `pkg:postgresql` `sha256-1025492e6e7e…` with `pkg:icu` and `pkg:libxml2` (generation 179), each from `aws-cli@d2e61b0` with its uncommitted work, since merged to master. Neither database has a server running.
 - **Heads it took (R72):** `/oath/heads.json` was first written 2026-11-09 by `oath update --record --confirm` (from master's build): the 155 heads it runs; 21 packages run another pin.
 - **Heads it publishes (R72):** generation 175 (2026-11-08) applied the 13 packages Minecraft runs with (`prismlauncher`, `jre-21`, the Qt modules, `certs` and the small libraries), from master `24ca3bb` and `57dc661`, because `oath publish` publishes this machine's pin. buccina runs none of them.
-- **Running now** (read 2026-12-03): output `3b83f0b7c66a` (the 2026-12-03 audit's
-  `desk`: CEF 158.0.6, glibc `556261af`, Qt 6.12.1, zstd 1.6.0, OpenSSL back at
-  4.0.3), taken at that run's end: generation 208, 55 packages, Linux 7.3.6, every
-  package with a head at it, in sync. openssh's pack did not move, so nothing went
-  on probation. Before it `700cc1af0210` (generation 207, 12-01) and `0884d7aa3781`
-  (generation 206, 11-30, by hand and kept from novus, after generations 201 to 205
-  were undone: each moved sshd's program and nobody ran `sudo oath keep`).
+- **Running now** (read 2026-12-03): output `bcd0394c1ee0` (the 2026-12-03 audit's
+  second `desk`, from a run started by hand: OpenSSL 4.0.4, Linux 7.3.7, libffi
+  3.8.2 over the midnight release's CEF 158.0.6, glibc `556261af` and Qt 6.12.1),
+  taken at that run's end: generation 209, 20 packages, every package with a head
+  at it (181), in sync. openssh's pack moved, so it went on probation at 23:31Z and
+  was kept from novus 12 s later. Before it `3b83f0b7c66a` (generation 208,
+  midnight 12-03, no probation), `700cc1af0210` (generation 207, 12-01) and
+  `0884d7aa3781` (generation 206, 11-30, by hand and kept from novus, after
+  generations 201 to 205 were undone: each moved sshd's program and nobody ran
+  `sudo oath keep`).
 - **Kept up to date** (Joshua, 2026-11-30: "keep buccina, at least, always up to
   date. Allow it to reboot at will"): `check/audit/run` ends every run with
   `sudo oath update --confirm --reboot`, whatever the hour. An update that moves

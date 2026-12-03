@@ -289,16 +289,11 @@ Still his to answer: the kernel's move from 7.3.y to 7.4.y.
 Joshua that day, of the 12-01 to 12-03 reports: "check the latest audit and do any
 updates … let's just try to keep buccina up to date. do that now."
 
-- **OpenSSL 4.0.4 comes back at the next run.** `check/cases.toml`'s
-  `native-userland` now expects `"DiG 9.20."`, `"OpenSSL 4.0."` and `"zsh 5.9"`, a
-  series and not a patch release. Revert `3381b6d7`; by his 11-18 word (an advisory
-  above Low) it waits for no later CEF rebuild.
-- **Linux 7.3.7 goes at the next run, before its week**, for the 453 records of
-  12-03: name CVE-2026-143173 in `age_because`.
-- **libffi 3.8.2 rides that rebuild.** Its `config.guess` and `config.sub` were read
-  on novus: they are byte for byte 3.8.1's (sha256 `e3d14813…ddcc2f` and
-  `11c54f55…0d16d8`, from the release tarball `a699fda2…a47f92`), which are GNU
-  config's own of 2024-07-27 and 2024-05-27. Say so in `differs_because`.
+- **Done in `bcd0394c1ee0`, that day's second run:** OpenSSL 4.0.4 again
+  (`check/cases.toml`'s `native-userland` expects `"DiG 9.20."`, `"OpenSSL 4.0."`
+  and `"zsh 5.9"`, a series and not a patch release, so a patch release no longer
+  fails it), Linux 7.3.7 before its week (`linux.age_because`) and libffi 3.8.2
+  (`libffi.differs_because`). His word covered that kernel release, not later ones.
 - **flex** rides CEF 159's rebuild, as the 12-03 report planned.
 - **Not answered, each one line under "Waiting on Joshua":** gh 2.106.0's
   `go.opentelemetry.io/otel/log`; restic 0.20.0's minio-go 7.4.1; harfbuzz 15.2.0's
