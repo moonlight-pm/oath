@@ -49,7 +49,7 @@
     },
     {
       "id": "pkg:glib",
-      "hash": "sha256-3ab7c3552ed138bcfef35597707b11f6495390f9b13acbbe4af72d917fec413e"
+      "hash": "sha256-59c4740fc6e27f2669c9566a0fc6449267943ea776c0179edf6f2b57f8a4c9e2"
     },
     {
       "id": "pkg:glibc",
@@ -117,7 +117,7 @@
     },
     {
       "id": "pkg:openssl",
-      "hash": "sha256-8e250d9f119a1201b1d81fd0cf60e3fcecb706e3eae24ad9af5b636c8d7b3fad"
+      "hash": "sha256-422281b69047b884063bec0c4be9e61f8bb9002814edc29105cab39c0c095fd9"
     },
     {
       "id": "pkg:patch",
@@ -195,7 +195,7 @@
     },
     {
       "id": "pkg:openssl",
-      "hash": "sha256-8e250d9f119a1201b1d81fd0cf60e3fcecb706e3eae24ad9af5b636c8d7b3fad"
+      "hash": "sha256-422281b69047b884063bec0c4be9e61f8bb9002814edc29105cab39c0c095fd9"
     },
     {
       "id": "pkg:wayland",

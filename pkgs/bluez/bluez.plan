@@ -45,7 +45,7 @@
     },
     {
       "id": "pkg:glib",
-      "hash": "sha256-3ab7c3552ed138bcfef35597707b11f6495390f9b13acbbe4af72d917fec413e"
+      "hash": "sha256-59c4740fc6e27f2669c9566a0fc6449267943ea776c0179edf6f2b57f8a4c9e2"
     },
     {
       "id": "pkg:glibc",
@@ -123,7 +123,7 @@
     },
     {
       "id": "pkg:glib",
-      "hash": "sha256-3ab7c3552ed138bcfef35597707b11f6495390f9b13acbbe4af72d917fec413e"
+      "hash": "sha256-59c4740fc6e27f2669c9566a0fc6449267943ea776c0179edf6f2b57f8a4c9e2"
     },
     {
       "id": "pkg:ncurses",
