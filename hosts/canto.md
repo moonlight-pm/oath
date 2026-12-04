@@ -113,7 +113,7 @@ Overwrite this file when facts change; do not append a diary.
 - **Blender (R94):** `pkg:blender` `sha256-b343a94d0a1fd625a687109d15c80849acf1330135c58771e75848c2c7befb2f`
   from master@834646d6, an overlay until a release publishes it: the pack
   built on buccina, put here with `oath store` and applied on 2026-12-04
-  (generation 493) with its needs at this machine's pins; `pkg:libxi`, which
+  (generation 493; its source record set to that commit in 494) with its needs at this machine's pins; `pkg:libxi`, which
   it needs and the desk lacks, came from its head by `sudo oath add libxi`
   (492). On 2026-12-04 it opened a window on `wayland-1` with no X display
   named, drew through Vulkan on RADV (PITCAIRN, Mesa 26.2.5) and rendered the
