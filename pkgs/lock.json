@@ -721,6 +721,17 @@
     "product": "sha256-76342915861e539f7b75aa7aa05e93ece5d3d5a82a20f0ad15e4e0fcfe770f50",
     "run": []
   },
+  "keyring": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "by": "plan",
+    "plan": "sha256-e683340c1d9cfdb68b6167b01eca970e4ec799142294fb74e6f1ec74273da85e",
+    "product": "sha256-ee93ed1aead92d08598a0f5a8f919b054246dd7ce08b770e75c5914b6ba7cf98",
+    "run": [
+      "glib",
+      "openssl"
+    ]
+  },
   "less": {
     "version": "710",
     "license": "GPL-3.0-or-later OR BSD-2-Clause",
