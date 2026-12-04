@@ -8,7 +8,7 @@ tar -xzf "$SRC/restic-$VERSION.tar.gz" --no-same-owner --strip-components=1
 for p in "$FILES"/patches/*.patch; do
 	patch -p1 -i "$p"
 done
-cp "$FILES/go.mod" "$FILES/go.sum" .
+[ ! -f "$FILES/go.mod" ] || cp "$FILES/go.mod" "$FILES/go.sum" .
 go build -ldflags "-s -w -X main.version=$VERSION" -o /out/bin/restic ./cmd/restic
 cp LICENSE /out/share/doc/restic/
 (cd "$GOMODCACHE" && find . \( -path ./cache -o -name testdata \) -prune -o -type f \( -iname 'LICEN[CS]E*' -o -iname 'NOTICE*' \) \

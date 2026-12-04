@@ -519,11 +519,11 @@
     ]
   },
   "gh": {
-    "version": "2.103.3",
+    "version": "2.106.0",
     "license": "MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND MPL-2.0 AND ISC",
     "by": "plan",
-    "plan": "sha256-81e5c17e1e3464ae13450d0352e8949a98a90cadf063eec1998ccb3150e5830a",
-    "product": "sha256-8562b7ce6cd5d3258f9036971a710dbcf3c6b45de7baf2b66879aa097d361a01",
+    "plan": "sha256-26bce2c5b3ad4f7ce787f85e47c740ffa63ef2fccb03064927ae728f5b6f5d95",
+    "product": "sha256-74f08b6582f5b04808d30800ead482d4a59b15d3da48567253af1ede4686ed40",
     "run": [
       "certs"
     ]
@@ -1783,11 +1783,11 @@
     ]
   },
   "restic": {
-    "version": "0.19.1",
+    "version": "0.20.0",
     "license": "BSD-2-Clause AND MIT AND BSD-3-Clause AND Apache-2.0 AND MPL-2.0",
     "by": "plan",
-    "plan": "sha256-066a667b25eb972f5fb611842a1dc102c56f26cdd29c9b9d02b04473d74c1049",
-    "product": "sha256-de328e9812936beb396f941f30d4dd2c20aa3ee1bedc16b767ee750d83092132",
+    "plan": "sha256-e482e4a1826afa91f3cfc0b22e21f6db5cf7a1ba22c61204874fdbac94efc6d4",
+    "product": "sha256-4040dc15711794c83956bd553828ee603eebe39ac65e87f0583afd39f74fc031",
     "run": [
       "certs"
     ]
