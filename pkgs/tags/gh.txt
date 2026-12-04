@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source gh-2.103.3.tar.gz bb148138a3a2fe023e57c78042fe3b42fc09171c0e8fff4cf983b227b7a2eade
-tag v2.103.3 commit 63837fb778d6a39f02be0ce76ff89f2bc8d74bdc tree bda6d94df1932516804907a320cb70e1524339b6
+source gh-2.106.0.tar.gz ffbaa7f4ba49ca7755ad29c4c92ae28046a969c47476a2218e3ae30183f81346
+tag v2.106.0 commit 529111a21612ff1e29dc45e567a157df24e0e243 tree 2b889de20ab290d518c6c06fe4dc58e0d4d768d4
 signed no
-same 1539
+same 1712
 only-in-tag 0
