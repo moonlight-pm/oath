@@ -61,6 +61,11 @@ pub struct PkgToml {
     /// Packs needed at runtime.
     #[serde(default)]
     pub run: Vec<String>,
+    /// Libraries a file of the product names that only some machines have
+    /// (a driver's), each with why: where one is missing that file does not
+    /// load, and the program goes on without it. No `run` pack need have them.
+    #[serde(default)]
+    pub optional: BTreeMap<String, String>,
     /// Why the sources without `sig` have no signature to check.
     #[serde(default)]
     pub unsigned: Option<String>,
@@ -1107,7 +1112,8 @@ PKG_CONFIG_PATH=\"$PKG_CONFIG_PATH${pc:+:$pc}\"
 /// which holds what is linked there (R17), or beside itself through an
 /// upstream `$ORIGIN` path (glibc's gconv modules). A library that only
 /// the build sandbox had (a base pack, a build pack) is an undeclared
-/// `run`.
+/// `run`. One the package calls `optional` may be in none; one it calls so
+/// that no file names is stale, and fails too.
 fn check_loads(
     repo: &Path,
     cat: &Path,
@@ -1140,6 +1146,8 @@ fn check_loads(
         }
         todo.extend(locked_run(repo, all, lock, &d));
     }
+    let optional = &all[name].optional;
+    let mut unused: BTreeSet<&str> = optional.keys().map(String::as_str).collect();
     let mut missing: BTreeMap<String, String> = BTreeMap::new();
     let mut files = vec![tree.clone()];
     while let Some(p) = files.pop() {
@@ -1169,11 +1177,18 @@ fn check_loads(
             })
         };
         for so in &needs.needed {
+            if optional.contains_key(so) {
+                unused.remove(so.as_str());
+                continue;
+            }
             if !have.contains(so) && !beside(so) {
                 let rel = p.strip_prefix(&tree).unwrap_or(&p).display().to_string();
                 missing.entry(so.clone()).or_insert(rel);
             }
         }
+    }
+    if let Some(so) = unused.first() {
+        bail!("pkg:{name}: `optional` names {so}, which no file of {product} loads: remove it");
     }
     if missing.is_empty() {
         return Ok(());
@@ -1188,7 +1203,9 @@ fn check_loads(
         let from = if from.is_empty() { "no locked pack".into() } else { from.join(", ") };
         msg.push_str(&format!("\n  {so} ({file}); in {from}"));
     }
-    msg.push_str(&format!("\nadd the pack to `run` in pkgs/{name}/pkg.toml"));
+    msg.push_str(&format!(
+        "\nadd the pack to `run` in pkgs/{name}/pkg.toml, or the library to `optional` with why"
+    ));
     bail!(msg)
 }
 

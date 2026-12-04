@@ -178,6 +178,9 @@ product's programs load (`DT_NEEDED`) must be in its own `lib/`,
 glibc's, or a `run` pack's (and what those run with); the build fails
 naming the pack that has it. A base pack counts: zstd links liblzma, so
 it runs with xz; C++ programs run with gcc (`libstdc++`, `libgcc_s`).
+A library only some machines have (a driver's) goes in `[optional]` with
+why, `"libcuda.so.1" = "…"`: the file that names it loads only there, and
+the package needs no pack for it (`blender`).
 Only `<pack>/lib/pkgconfig` is on `PKG_CONFIG_PATH`, so a data-only
 pack that installs its `.pc` in `share/pkgconfig` moves it
 (wayland-protocols). There is no `/usr`: a Python script meson would run by its
