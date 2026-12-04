@@ -1158,6 +1158,10 @@ cpe = "cpe:2.3:a:postgis:postgis"
 repo = "https://github.com/postgis/postgis"
 tag = "{version}"
 
+[postgis.not_affected]
+"CVE-2026-144604" = "ST_Reclass's range parsing in RASTER_reclass, raster/rt_pg/rtpg_mapalgebra.c (the record's reference; fixed by upstream's ab5b0255, which changes only that file): build.sh configures --without-raster, so the pack has no raster module or postgis_raster extension"
+"CVE-2026-144605" = "rtpg_chartrim in raster/rt_pg/rtpg_internal.c, reached through ST_Reclass (the record's reference; fixed by upstream's 54ee375b, which changes only that file): build.sh configures --without-raster, so the pack has no raster module or postgis_raster extension"
+
 [postgresql]
 cpe = "cpe:2.3:a:postgresql:postgresql"
 repo = "https://github.com/postgres/postgres"
