@@ -37,8 +37,8 @@ Overwrite this file when facts change; do not append a diary.
 - **Running now** (read 2026-12-03): output `bcd0394c1ee0` (the 2026-12-03 audit's
   second `desk`, from a run started by hand: OpenSSL 4.0.4, Linux 7.3.7, libffi
   3.8.2 over the midnight release's CEF 158.0.6, glibc `556261af` and Qt 6.12.1),
-  taken at that run's end: generation 209, 20 packages, every package with a head
-  at it (181), in sync. openssh's pack moved, so it went on probation at 23:31Z and
+  taken at that run's end: generation 209 (212 since the login-key change below),
+  20 packages, every package with a head at it (181), in sync. openssh's pack moved, so it went on probation at 23:31Z and
   was kept from novus 12 s later. Before it `3b83f0b7c66a` (generation 208,
   midnight 12-03, no probation), `700cc1af0210` (generation 207, 12-01) and
   `0884d7aa3781` (generation 206, 11-30, by hand and kept from novus, after
@@ -47,8 +47,11 @@ Overwrite this file when facts change; do not append a diary.
 - **Kept up to date** (Joshua, 2026-11-30: "keep buccina, at least, always up to
   date. Allow it to reboot at will"): `check/audit/run` ends every run with
   `sudo oath update --confirm --reboot`, whatever the hour. An update that moves
-  sshd's program is still undone unless someone keeps it; `ssh:local` does not
-  list `home@buccina`, so the runner cannot open a session to itself.
+  sshd's program goes on probation, and the runner keeps it itself over `ssh
+  home@127.0.0.1` (Joshua, 2026-12-03): `ssh:local` lists `home@buccina`
+  (`/home/.ssh/id_ed25519`, generation 210), and `~/.ssh/known_hosts` pins its own
+  host key as `127.0.0.1`. Tried that day by dropping a throwaway login key under
+  a 90 s probation: kept in 6 s (generation 212).
 - **Self-host:** `/home/Projects/Oath`, the working checkout (R39):
   `origin` is `git@github.com:moonlight-pm/oath.git` (novus pushed to
   it until 2026-10-28). Its GitHub key is `/home/.ssh/github_ed25519`

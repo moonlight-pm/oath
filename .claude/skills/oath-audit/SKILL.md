@@ -280,7 +280,8 @@ after the 11-25 to 11-30 reports' "Waiting on Joshua"):
 - **flex may move past 2.6.4**, under the week rule and the review as any pin. If it
   rebuilds the toolchain or CEF, it rides the 12-03 rebuild.
 - **buccina stays up to date and reboots at will:** the runner ends every run with
-  buccina's update. Report an update that was undone in the next run's first lines.
+  buccina's update, and since 12-03 keeps it when it goes on probation. Report an
+  update that was undone in the next run's first lines.
 
 Still his to answer: the kernel's move from 7.3.y to 7.4.y.
 
@@ -295,9 +296,22 @@ updates … let's just try to keep buccina up to date. do that now."
   fails it), Linux 7.3.7 before its week (`linux.age_because`) and libffi 3.8.2
   (`libffi.differs_because`). His word covered that kernel release, not later ones.
 - **flex** rides CEF 159's rebuild, as the 12-03 report planned.
-- **Not answered, each one line under "Waiting on Joshua":** gh 2.106.0's
-  `go.opentelemetry.io/otel/log`; restic 0.20.0's minio-go 7.4.1; harfbuzz 15.2.0's
-  signer.
+- **Joshua's answers that evening, to the second report's three questions:**
+  - **gh 2.106.0:** yes. `go.opentelemetry.io/otel/log` is in
+    `pkgs/intake/approved.txt`; pin it, review every module that moved, and send it
+    out as a head.
+  - **restic 0.20.0:** yes. He accepts minio-go 7.4.1's new credential sources (the
+    AWS config file, `credential_process`, the SSO cache); say so in its verdict in
+    `pkgs/reviews.txt` and take 0.20.0.
+  - **harfbuzz 15.2.0:** no. He does not vouch for the key `2277 650A … D353 1115`,
+    and harfbuzz stays at 15.1.0. Do not ask again for this key; a later release
+    signed by a key upstream names goes as usual, and one that fixes an advisory
+    while still signed this way is a new question.
+- **The runner keeps buccina's update itself** (his yes, the same evening):
+  `home@buccina` is in buccina's `ssh:local`, and `check/audit/run` runs
+  `sudo oath keep` over `ssh home@127.0.0.1` while the update is on probation. A
+  report no longer warns that an update moving sshd will be undone; it says what
+  the last run's log shows (`kept generation N`, or the undo).
 
 ## Never
 

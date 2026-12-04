@@ -187,8 +187,21 @@ printf 'header = "Authorization: Bearer %s"\n' "$RESEND_API_KEY" |
         https://api.resend.com/emails >>"$log" 2>&1
 echo >>"$log"
 
-# It reboots only when something moved. An update that moves sshd's program waits
-# 180 s for `sudo oath keep` from a new SSH session and is undone without it.
+# It reboots only when something moved. An update that moves sshd's program goes on
+# probation: unless a new SSH session runs `sudo oath keep` within 180 s, PID 1
+# undoes it. Nobody is here at night, so this logs in to itself and keeps it (Joshua,
+# 2026-12-03; `home@buccina` is in buccina's ssh:local). That login goes through the
+# new sshd, so one that lets nobody in keeps nothing and is undone.
 rm -f "$state/take-later"
+(
+    while kill -0 "$$" 2>/dev/null; do
+        if [ -e /oath/probation.json ]; then
+            ssh -n -o BatchMode=yes -o ConnectTimeout=10 home@127.0.0.1 sudo -n oath keep
+        fi
+        sleep 5
+    done
+) >>"$log" 2>&1 9>&- &
+keeper=$!
 sudo -n oath update --confirm --reboot >>"$log" 2>&1
+kill "$keeper" 2>/dev/null
 exit "$rc"

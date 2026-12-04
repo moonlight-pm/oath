@@ -40,3 +40,4 @@ go github.com/redis/go-redis/v9 Joshua, 2026-11-30
 go go.uber.org/atomic Joshua, 2026-11-30
 go github.com/onsi/ginkgo Joshua, 2026-11-30
 go gopkg.in/ini.v1 Joshua, 2026-11-30
+go go.opentelemetry.io/otel/log Joshua, 2026-12-03

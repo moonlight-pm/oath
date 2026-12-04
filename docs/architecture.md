@@ -288,7 +288,7 @@ cargo make audit [--offline] [--name <pkg>] [--upstream]
   its login), then lands its commits, pushes and publishes outside it (lock
   in ~/.local/share/oath-audit); the report mailed through Resend
   (~/.config/oath/mail.env), then oath update --confirm --reboot at every
-  run's end
+  run's end, kept over ssh home@127.0.0.1 when it goes on probation
 cargo make check
   one QEMU per case in check/cases.toml (4 at a time), SSH as home with
   build/check/key; serves the fetch canary and a one-pack origin
