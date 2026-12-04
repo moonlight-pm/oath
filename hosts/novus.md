@@ -138,6 +138,12 @@ Overwrite this file when facts change; do not append a diary.
   from master@ae1190c9 (built on buccina), by `oath store`, `oath new` and a plain apply
   (generation 165): a build pack for Sola's Signal spike, in no profile and with no head yet.
   `host:local.seat_hid` (R71) is `["3554:f510"]`, the LAMZU 4K receiver, at Joshua's word (generation 99, 2026-11-07): its vendor channel `/dev/hidraw5` is `root:home 0660`, its mouse and keyboard channels (`hidraw3`, `hidraw6`) stay root's. `pkg:lzo` removed by hand at Joshua's word (generation 67). `pkg:certs` `sha256-eea759cd350d` and `pkg:cloudflared` `sha256-b0e034a2f347`, from master@b099589, added by hand at Joshua's word (generation 68, 2026-11-03); neither is in the profile. `pkg:llama-cpp` b11960 (`sha256-0908155920628b60`, from master@cf2448e) and `pkg:writ` 0.1.0 (`sha256-0fcb55acfa02`, from master@5c4bce3, fetched from the origin, generation 88, 2026-11-05), overlays in no profile, added at Joshua's word; testing may use up to half the GPU (R66). No `svc:llama` and no server left running: `writ` is the session on a terminal (R69), which loads ISTA's Qwen3.8 27B `IQ3_XXS-mtp` with MTP drafting on (`--mtp`; Joshua's choice, 2026-11-05; sha256 `63f29a2189a6` as Hugging Face lists it), from `~/.local/share/writ/models`, the only model there, as `work` at a 40% share when a prompt needs it (R68; `~/.config/writ/local.json`), and `/llama stop` frees it. It holds 12.5 GiB; the first prompt after a load waits about 80–100 s, and then it answers at 20–25 tokens/s. The other trial files and Qwen3.5 9B, 65 GB, were deleted at Joshua's word the same day. No OpenRouter key yet (`writ key`).
+- **Blender (R94):** `pkg:blender` 5.3.0 (`sha256-b343a94d0a1f…`) from its head, by
+  `sudo oath add blender` on 2026-12-04 at Joshua's word (generation 216). That day it
+  opened a window on `wayland-1` with no X display named, drew through Vulkan on the
+  RTX 3090 Ti (NVIDIA 595.104.02), rendered the viewport and an EEVEE frame, and Cycles
+  rendered through both CUDA and OptiX. OpenImageDenoise's CUDA device finds
+  `libcuda.so.1` in `/lib`; denoising on the GPU was not timed against the CPU.
 - **Steam (R29):** Valve's 64-bit client (publicbeta, steamrt64) since
   2026-10-31, its webhelper on ANGLE over NVIDIA's GL 4.5; Joshua signs
   in; no game run yet. `pkg:nvidia` `b9d52386…` (DLSS's DLLs, the

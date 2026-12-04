@@ -111,7 +111,7 @@ Overwrite this file when facts change; do not append a diary.
   `f897ffcbda55`; on `b845739dac07`, `desk-sola` passes, Design
   included (the full run was not repeated).
 - **Blender (R94):** `pkg:blender` `sha256-b343a94d0a1fd625a687109d15c80849acf1330135c58771e75848c2c7befb2f`
-  from master@834646d6, an overlay until a release publishes it: the pack
+  from master@834646d6, its head since it was published on 2026-12-04; canto need not be supported for it (Joshua, that day): the pack
   built on buccina, put here with `oath store` and applied on 2026-12-04
   (generation 493; its source record set to that commit in 494) with its needs at this machine's pins; `pkg:libxi`, which
   it needs and the desk lacks, came from its head by `sudo oath add libxi`
