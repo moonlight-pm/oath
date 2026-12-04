@@ -489,7 +489,9 @@ Five outputs are kept, and the newest checked one.
 `cargo make check` boots an output's `oath.qcow2` (the latest, or
 `--output <id>`) once per case in headless
 QEMU (four at a time, 1 GiB each, a throwaway SSH key over fw_cfg),
-serves the fetch canary at the guest's 10.0.2.2:18765, and runs the
+serves the fetch canary at the guest's 10.0.2.2:18765 (and, as
+`/lock/<name>.tar`, the pack `pkgs/lock.json` records for a package, for a
+case about one that is in no profile), and runs the
 steps in `check/cases.toml` over SSH as `home`. A case makes the
 objects it needs with `oath new` (`svc:hold`, `pkg:fetchme`); the seed
 has none. A `reboot` step reboots through the catalog, `reboot -f`, or

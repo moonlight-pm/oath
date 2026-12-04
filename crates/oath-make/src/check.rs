@@ -13,7 +13,7 @@
 //! in-sync; a machine left otherwise stops the run. A case that `needs`
 //! hardware the machine lacks (a display, an AMD GPU) is skipped there.
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs;
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -36,6 +36,8 @@ use crate::util::{sha256_file, utc_rfc3339, utc_stamp, write_pretty};
 /// http://10.0.2.2:18765/fetchme, which QEMU's user net sends here, or
 /// pin it and list http://10.0.2.2:18765/origin in `host:local.origins`:
 /// an origin with `INDEX.md` and `pkg/fetchme/<hash>.tar` (apps/fetchme).
+/// `/lock/<name>.tar` is the pack `pkgs/lock.json` records for a package, from
+/// the build host's store: how a case installs one that is in no profile.
 const FETCH_PORT: u16 = 18765;
 const FIRST_SSH_PORT: u16 = 2300;
 pub(crate) const BOOT_WAIT: Duration = Duration::from_secs(90);
@@ -77,6 +79,12 @@ pub struct Case {
     /// keeps what was written across the case's reboots. QEMU only.
     #[serde(default)]
     pub scratch: u32,
+    /// QEMU's CPU model for the case's VMs (`max`: all the host has). By
+    /// default QEMU's own, which is x86-64 with nothing later (no SSE4.2):
+    /// what the system must run on, and less than some programs need.
+    /// QEMU only.
+    #[serde(default)]
+    pub cpu: Option<String>,
     pub steps: Vec<Step>,
 }
 
@@ -209,7 +217,7 @@ pub fn run_check(root: &Path, out: &Path, opts: Opts) -> Result<i32> {
     let dir = base.join(utc_stamp());
     fs::create_dir_all(&dir)?;
     let fetchme = fs::read(root.join("apps/fetchme/bin/fetchme")).context("apps/fetchme")?;
-    serve_fetchme(fetchme, fetchme_origin(root, &base)?)?;
+    serve_fetchme(fetchme, fetchme_origin(root, &base)?, locked_packs(root)?)?;
 
     eprintln!(
         "check: output {} ({profile}), {} cases, {} at a time, logs in {}",
@@ -401,6 +409,9 @@ pub fn parse_cases(text: &str) -> Result<Vec<Case>> {
         if c.scratch > 0 && c.metal {
             bail!("case `{}`: a scratch disk is QEMU's; a metal case has none", c.name);
         }
+        if c.cpu.is_some() && c.metal {
+            bail!("case `{}`: a CPU model is QEMU's; a metal case has the machine's", c.name);
+        }
         for (i, s) in c.steps.iter().enumerate() {
             match (&s.run, &s.reboot) {
                 (Some(_), None) | (None, Some(_)) => {}
@@ -516,8 +527,32 @@ fn fetchme_origin(root: &Path, base: &Path) -> Result<Vec<(String, Vec<u8>)>> {
     Ok(files)
 }
 
-/// HTTP for the fetch canary. Thread lives for the rest of the process.
-fn serve_fetchme(body: Vec<u8>, origin: Vec<(String, Vec<u8>)>) -> Result<()> {
+/// Each locked package whose product is in the build host's store, by name.
+fn locked_packs(root: &Path) -> Result<BTreeMap<String, PathBuf>> {
+    let store = crate::pack::host_store_cache(root).join("pkg");
+    Ok(crate::pkgs::read_lock(root)?
+        .into_iter()
+        .map(|(name, e)| {
+            let tree = store.join(&name).join(&e.product);
+            (name, tree)
+        })
+        .filter(|(_, tree)| tree.is_dir())
+        .collect())
+}
+
+/// The pack `/lock/<name>.tar` asks for, if the lock and the store have it.
+fn locked_pack<'a>(packs: &'a BTreeMap<String, PathBuf>, path: &str) -> Option<&'a PathBuf> {
+    packs.get(path.strip_prefix("/lock/")?.strip_suffix(".tar")?)
+}
+
+/// HTTP for the fetch canary and the locked packs. Thread lives for the rest
+/// of the process; a pack is sent as tar writes it, from a thread of its own,
+/// so a large one does not hold up the canary.
+fn serve_fetchme(
+    body: Vec<u8>,
+    origin: Vec<(String, Vec<u8>)>,
+    packs: BTreeMap<String, PathBuf>,
+) -> Result<()> {
     let listener = TcpListener::bind(("127.0.0.1", FETCH_PORT))
         .with_context(|| format!("127.0.0.1:{FETCH_PORT} is busy (the fetch canary needs it)"))?;
     thread::spawn(move || {
@@ -527,6 +562,24 @@ fn serve_fetchme(body: Vec<u8>, origin: Vec<(String, Vec<u8>)>) -> Result<()> {
             let n = conn.read(&mut buf).unwrap_or(0);
             let req = String::from_utf8_lossy(&buf[..n]);
             let path = req.split_whitespace().nth(1).unwrap_or("");
+            if let Some(tree) = locked_pack(&packs, path).cloned() {
+                thread::spawn(move || {
+                    let tar = Command::new("tar")
+                        .arg("-C")
+                        .arg(&tree)
+                        .args(["-cf", "-", "."])
+                        .stdin(Stdio::null())
+                        .stdout(Stdio::piped())
+                        .spawn();
+                    let Ok(mut tar) = tar else { return };
+                    let _ = conn.write_all(b"HTTP/1.0 200 OK\r\nConnection: close\r\n\r\n");
+                    if let Some(mut out) = tar.stdout.take() {
+                        let _ = std::io::copy(&mut out, &mut conn);
+                    }
+                    let _ = tar.wait();
+                });
+                continue;
+            }
             let found = if path == "/fetchme" {
                 Some(&body)
             } else {
@@ -561,6 +614,7 @@ impl Vm {
         port: u16,
         boot_no: u32,
         scratch: u32,
+        cpu: Option<&str>,
     ) -> Result<Self> {
         let overlay = qemu::overlay_disk(&ctx.tools, dir, &ctx.img.backing)?;
         let scratch = (scratch > 0).then(|| qemu::scratch_disk(dir, scratch)).transpose()?;
@@ -579,6 +633,7 @@ impl Vm {
                 ssh_port: port,
                 mem_mb: 1024,
                 scratch: scratch.as_deref(),
+                cpu,
             },
         );
         fs::write(dir.join("qemu.cmd"), args.join(" ") + "\n")?;
@@ -781,7 +836,7 @@ fn run_case(ctx: &Ctx, case: &Case, port: u16) -> Outcome {
     let result = (|| -> Result<(), String> {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let mut boot_no = 1;
-        let mut vm = Vm::boot(ctx, &dir, port, boot_no, case.scratch).map_err(|e| e.to_string())?;
+        let mut vm = Vm::boot(ctx, &dir, port, boot_no, case.scratch, case.cpu.as_deref()).map_err(|e| e.to_string())?;
         if !wait_ssh(&conn, BOOT_WAIT) {
             return Err("no SSH after boot".into());
         }
@@ -799,7 +854,7 @@ fn run_case(ctx: &Ctx, case: &Case, port: u16) -> Outcome {
                 return Err(format!("step {n}: the VM did not reboot ({how})"));
             }
             boot_no += 1;
-            vm = Vm::boot(ctx, &dir, port, boot_no, case.scratch).map_err(|e| e.to_string())?;
+            vm = Vm::boot(ctx, &dir, port, boot_no, case.scratch, case.cpu.as_deref()).map_err(|e| e.to_string())?;
             if !wait_ssh(&conn, BOOT_WAIT) {
                 return Err(format!("step {n}: no SSH after reboot"));
             }
@@ -1024,6 +1079,15 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn a_locked_pack_is_served_by_name_only() {
+        let packs = BTreeMap::from([("blender".to_string(), PathBuf::from("/store/pkg/blender/x"))]);
+        assert_eq!(locked_pack(&packs, "/lock/blender.tar"), Some(&PathBuf::from("/store/pkg/blender/x")));
+        for no in ["/lock/blender", "/lock/other.tar", "/lock/../blender.tar", "/blender.tar", "/fetchme"] {
+            assert_eq!(locked_pack(&packs, no), None, "{no}");
         }
     }
 

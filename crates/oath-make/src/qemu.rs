@@ -115,6 +115,8 @@ pub struct VmSpec<'a> {
     pub mem_mb: u32,
     /// A raw second disk (`/dev/vdb`), for check cases that format one.
     pub scratch: Option<&'a Path>,
+    /// `-cpu`'s model; QEMU's default when `None`.
+    pub cpu: Option<&'a str>,
 }
 
 pub fn qemu_args(tools: &Tools, img: &Image, vm: &VmSpec) -> Vec<String> {
@@ -122,6 +124,9 @@ pub fn qemu_args(tools: &Tools, img: &Image, vm: &VmSpec) -> Vec<String> {
     let mut a = vec![tools.qemu.display().to_string(), "-machine".into(), "q35".into()];
     if kvm() {
         a.push("-enable-kvm".into());
+    }
+    if let Some(cpu) = vm.cpu {
+        a.extend(["-cpu".into(), cpu.into()]);
     }
     a.extend([
         "-m".into(),
@@ -410,6 +415,7 @@ pub fn run_interactive(root: &Path, out: &Path) -> Result<i32> {
             ssh_port: ssh_port(),
             mem_mb: 4096,
             scratch: None,
+            cpu: None,
         },
     );
     fs::write(run.join("qemu.cmd"), args.join(" ") + "\n")?;
@@ -504,6 +510,7 @@ fn prepare_run(root: &Path, out: &Path, label: &str) -> Result<(Vec<String>, Pat
             ssh_port: ssh_port(),
             mem_mb: 4096,
             scratch: None,
+            cpu: None,
         },
     );
     fs::write(run.join("qemu.cmd"), args.join(" ") + "\n")?;

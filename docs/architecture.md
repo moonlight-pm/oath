@@ -292,8 +292,10 @@ cargo make audit [--offline] [--name <pkg>] [--upstream]
   run's end, kept over ssh home@127.0.0.1 when it goes on probation
 cargo make check
   one QEMU per case in check/cases.toml (4 at a time), SSH as home with
-  build/check/key; serves the fetch canary and a one-pack origin
-  (/origin/INDEX.md, /origin/pkg/fetchme/…) on 127.0.0.1:18765; cases
+  build/check/key; serves the fetch canary, a one-pack origin
+  (/origin/INDEX.md, /origin/pkg/fetchme/…) and any pack the lock records
+  (/lock/<name>.tar, from the host store) on 127.0.0.1:18765; a case
+  may ask for a second disk (`scratch`) or a CPU model (`cpu`); cases
   make their own fixtures (`oath new`); a clean run writes
   build/out/<id>/check-pass (kernel, initrd, image sha256)
 cargo make check --target home@<host>
