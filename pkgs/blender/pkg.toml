@@ -1,0 +1,42 @@
+# Blender: the Blender Foundation's own Linux release (R7), which carries the
+# 149 libraries its licence/license.md names (USD, OSL with LLVM, Embree,
+# OpenImageDenoise, OpenVDB, OpenImageIO, OpenColorIO, FFmpeg, its own Python
+# 3.13 and more) in its own tree, so it loads only glibc, libstdc++, X11,
+# xkbcommon, libglvnd and the Vulkan loader from /lib, and Wayland and sound
+# by dlopen. R57's other route was a build from source: those libraries as
+# packages, LLVM among them, which R17 dropped; it lost. The tree is in
+# libexec/blender/ and bin/blender links to its program. build.sh says what
+# is cut and why; nothing else is changed but three loader names, two unused
+# library names and one search path, and its Python's bytecode is added,
+# which the read-only store would never let it keep.
+#
+# The foundation signs nothing: no signature beside the release, and v5.3.0
+# is a lightweight tag on an unsigned commit. The pin is the sha256 that
+# blender-5.3.0.sha256 lists, and the program reports the tag's commit.
+#
+# NVIDIA's driver is not a need: Cycles finds CUDA and OptiX by dlopen, and
+# the one file that names libcuda.so.1 is optional (below). No box: it opens
+# and saves files anywhere in /home, as an editor does, and runs a .blend's
+# scripts only when its user allows it.
+version = "5.3.0"
+license = "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND 0BSD AND MIT AND MIT-Khronos-old AND Zlib AND BSL-1.0 AND bzip2-1.0.6 AND FTL AND libpng-2.0 AND libtiff AND NCSA AND Python-2.0 AND OFL-1.1 AND Bitstream-Vera AND LicenseRef-Arev-Fonts AND LicenseRef-TOST-1.0 AND LicenseRef-WC-Width AND LicenseRef-Public-Domain"
+description = "Blender: 3D modelling, animation, rendering (Cycles, EEVEE), compositing and video editing; blender.org's release."
+home = "https://www.blender.org/"
+category = "graphics"
+purl = "pkg:generic/blender@5.3.0"
+build = [
+	"patchelf", "libglvnd", "libx11", "libxext", "libxfixes", "libxi", "libxrender", "libxkbcommon",
+	"vulkan-loader", "util-linux",
+]
+run = [
+	"gcc", "libglvnd", "libx11", "libxext", "libxfixes", "libxi", "libxrender", "libxkbcommon",
+	"vulkan-loader", "util-linux", "wayland", "libpulse", "alsa-lib",
+]
+
+[optional]
+"libcuda.so.1" = "OpenImageDenoise's CUDA device (lib/libOpenImageDenoise_device_cuda.so), which denoises on an NVIDIA card where pkg:nvidia is; elsewhere it does not load and OpenImageDenoise uses the CPU"
+
+[[source]]
+url = "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+sha256 = "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05"
+unsigned = "the Blender Foundation signs neither its releases nor its tags; the pin is the sha256 that download.blender.org's blender-5.3.0.sha256 lists over HTTPS, and the program reports commit 02f0899d78e3, which v5.3.0 names in the foundation's repository"

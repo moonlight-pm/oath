@@ -505,6 +505,23 @@ ffmpeg -i talk.mkv -ss 1 -frames:v 1 thumb.png
 ffprobe https://example.com/clip.mp4
 ```
 
+`pkg:blender` is Blender as blender.org releases it (R94), 5.3.0: its program, its own
+Python 3.13 and the libraries it carries, all in `libexec/blender`, with `blender` in
+`/bin` and a desktop entry in `share/applications`. It is 1.3 GB and needs a CPU with SSE4.2 and a desk:
+it opens on the compositor's Wayland display and draws through Vulkan on the machine's
+GPU (`--gpu-backend opengl` asks for OpenGL). Cycles renders on the CPU on any machine;
+the release's devices for AMD's HIP and Intel's oneAPI are not in the pack, since Oath
+has neither runtime. `oath add` brings `pkg:libxi` with it, the one library it loads
+that a desk lacks. Settings, add-ons and extensions are the user's, in
+`~/.config/blender`; the pack is read-only and has no `pip`. `-b` runs it with no
+window, on a machine with no desk too, if it has the desk's libraries.
+
+```
+sudo oath add blender
+blender                                        # on the desk
+blender -b scene.blend -o //frame_#### -f 1    # render frame 1, no window
+```
+
 `pkg:python` puts no `pip` in `/bin`, and `python3 -m pip` fails until pip is
 installed. The pack carries pip's wheel: `python3 -m venv DIR` installs it in
 `DIR`, and `python3 -m ensurepip --user` installs it under `~/.local`, whose

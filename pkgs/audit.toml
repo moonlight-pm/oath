@@ -81,6 +81,15 @@ compare_repo = "https://git.savannah.gnu.org/git/bison.git"
 compare_tag = "v{version}"
 differs_because = "src/parse-gram.c and .h: bison 3.8.2 regenerated its own parser for the release, where the tree has 3.8.1's (read 2026-11-01)"
 
+# The foundation's own repository, whose tags name its releases. A fix in a
+# library the release carries comes with Blender's next release: the scan sees
+# the Python packages in it (components.json), not the 149 in license.md.
+[blender]
+cpe = "cpe:2.3:a:blender:blender"
+repo = "https://projects.blender.org/blender/blender"
+tag = "v{version}"
+no_compare = "the vendor's build, not its source: there is no tree to set it against"
+
 [blocky]
 cpe = "cpe:2.3:a:blocky_project:blocky"
 repo = "https://github.com/0xERR0R/blocky"

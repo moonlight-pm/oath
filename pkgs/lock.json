@@ -79,6 +79,28 @@
       "m4"
     ]
   },
+  "blender": {
+    "version": "5.3.0",
+    "license": "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND 0BSD AND MIT AND MIT-Khronos-old AND Zlib AND BSL-1.0 AND bzip2-1.0.6 AND FTL AND libpng-2.0 AND libtiff AND NCSA AND Python-2.0 AND OFL-1.1 AND Bitstream-Vera AND LicenseRef-Arev-Fonts AND LicenseRef-TOST-1.0 AND LicenseRef-WC-Width AND LicenseRef-Public-Domain",
+    "by": "plan",
+    "plan": "sha256-7ec9d43b6276fb041135f655efa30a91ab71c122c2e22ab44e6670f3a815b58d",
+    "product": "sha256-b343a94d0a1fd625a687109d15c80849acf1330135c58771e75848c2c7befb2f",
+    "run": [
+      "gcc",
+      "libglvnd",
+      "libx11",
+      "libxext",
+      "libxfixes",
+      "libxi",
+      "libxrender",
+      "libxkbcommon",
+      "vulkan-loader",
+      "util-linux",
+      "wayland",
+      "libpulse",
+      "alsa-lib"
+    ]
+  },
   "blocky": {
     "version": "0.37.0",
     "license": "Apache-2.0 AND AGPL-3.0-only AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND CC0-1.0",

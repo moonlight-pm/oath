@@ -18,6 +18,10 @@
 # profile (QEMU: the output's manifest; metal: the largest profile whose
 # objects the machine has). By default a case runs on every profile.
 #
+# `cpu` is QEMU's CPU model for a case that needs more than its default,
+# which is x86-64 alone (`max`: all the host has). `scratch` is MiB of a
+# blank second disk, `/dev/vdb`. Both are QEMU's.
+#
 # `gap` marks a known failure and names the phase that fixes it. A gap
 # that starts passing fails the run until the `gap` line is removed.
 #
@@ -1075,6 +1079,50 @@ steps = [
   { run = "stat -c '%a' /home/.local/share/keyring /home/.local/share/keyring/secrets.ini", expect = ["700\n600"] },
   { run = "keyring rm service=oath-check username=plain && keyring rm service=oath-check username=dh; keyring get service=oath-check username=plain >/dev/null 2>&1 || echo GONE", expect = ["GONE"] },
   { run = "oath logs svc:keyring -n 200", reject = ["oath-check-plain", "oath-check-dh-secret"] },
+]
+
+[[case]]
+name = "blender"
+about = "pkg:blender, which no profile has: blender.org's release and the one library it needs that the desk lacks (libXi), fetched from the build host's store, start through /lib's loader with every library found (Oath's Vulkan loader, not one of its own), its Python loads USD, and Cycles renders its opening scene on the CPU. QEMU has no GPU, so the window is a real desk's (blender-window). The pack is 1.3 GB, and twice that while it is fetched: a second disk joins the root. Blender needs SSE4.2, which QEMU's own CPU model lacks."
+profile = "desk"
+scratch = 4096
+cpu = "max"
+steps = [
+  { run = "sudo btrfs device add -f /dev/vdb / && for p in libxi blender; do sudo oath new pkg:$p --from-json \"{\\\"present\\\":true,\\\"url\\\":\\\"http://10.0.2.2:18765/lock/$p.tar\\\"}\" || exit 1; done && sudo oath apply pkg:libxi pkg:blender && blender --version", expect = ["Blender 5.", "build platform: Linux"], timeout = 900 },
+  { run = "p=/oath/store/pkg/blender/live/libexec/blender; for f in $p/blender $p/lib/libusd_ms.so $p/lib/libOpenImageDenoise_device_cuda.so.*; do ldd $f | grep 'not found' && echo MISSING $f; done; ldd $p/blender | grep -E 'ld-linux|libvulkan'", expect = ["/lib/ld-linux-x86-64.so.2", "libvulkan.so.1 => /lib/libvulkan.so.1"], reject = ["MISSING", "/lib64"] },
+  { run = '''blender -b --factory-startup --python-exit-code 1 --python-expr "import bpy; from pxr import Usd; s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 8; s.render.resolution_x, s.render.resolution_y = 160, 90; s.render.filepath = '/tmp/blender.png'; bpy.ops.render.render(write_still=True)" && head -c 4 /tmp/blender.png | tail -c 3''', expect = ["Saved: '/tmp/blender.png'", "PNG"], timeout = 300 },
+]
+
+[[case]]
+name = "blender-window"
+about = "On a desk that has pkg:blender, it opens a window on the compositor's Wayland display with no X server named, draws through Vulkan on the machine's GPU (Oath's loader and Mesa's or NVIDIA's driver, never a software one), and renders the viewport and its opening scene with EEVEE on that GPU. Its settings go to a directory of the case's own, not the owner's."
+metal = true
+qemu = false
+needs = { what = "pkg:blender (in no profile: sudo oath add blender) and a desk", run = "test -x /bin/blender && ls /run/user/1 | grep -q '^wayland-[0-9]*$'" }
+steps = [
+  { run = '''d=$(mktemp -d) && cat >$d/win.py <<'EOF'
+import bpy, gpu
+def go():
+    try:
+        w = bpy.context.window_manager.windows[0]
+        print('BACKEND', gpu.platform.backend_type_get(), '|', gpu.platform.renderer_get(), flush=True)
+        s = bpy.context.scene
+        s.render.resolution_x, s.render.resolution_y = 640, 360
+        area = [a for a in w.screen.areas if a.type == 'VIEW_3D'][0]
+        region = [r for r in area.regions if r.type == 'WINDOW'][0]
+        s.render.filepath = bpy.app.tempdir + 'viewport.png'
+        with bpy.context.temp_override(window=w, screen=w.screen, area=area, region=region):
+            bpy.ops.render.opengl(write_still=True)
+        s.render.engine = 'BLENDER_EEVEE'
+        s.render.filepath = bpy.app.tempdir + 'eevee.png'
+        bpy.ops.render.render(write_still=True)
+        print('WINDOW', w.width > 0 and w.height > 0, 'RENDERED', s.render.engine, flush=True)
+    except Exception as e:
+        print('FAILED', repr(e), flush=True)
+    bpy.ops.wm.quit_blender()
+bpy.app.timers.register(go, first_interval=3.0)
+EOF
+export HOME=$d TMPDIR=$d XDG_RUNTIME_DIR=/run/user/1 WAYLAND_DISPLAY=$(ls /run/user/1 | grep -m1 '^wayland-[0-9]*$'); unset DISPLAY XDG_CONFIG_HOME; timeout 150 blender --factory-startup -P $d/win.py 2>&1 | grep -E 'BACKEND|WINDOW|FAILED|Saved|rror'; rm -rf $d''', expect = ["BACKEND VULKAN", "viewport.png'", "eevee.png'", "WINDOW True RENDERED BLENDER_EEVEE"], reject = ["FAILED", "llvmpipe", "lavapipe"], timeout = 180 },
 ]
 
 # ---- Known gaps (acceptance tests for later phases) ------------------

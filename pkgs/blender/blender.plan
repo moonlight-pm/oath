@@ -1,0 +1,345 @@
+#!oath-plan
+{
+  "name": "blender",
+  "produces": "pkg:blender",
+  "build_needs": [
+    {
+      "id": "pkg:bash",
+      "hash": "sha256-80f160c2dd44f5d3801bd5627163e4203d513ea9bc1edf70cccb567a34f6c371"
+    },
+    {
+      "id": "pkg:blender-src",
+      "hash": "sha256-00434dc9841e5f07f92f8c4e373e2a900ff8b706596f869e6955826ad27de0fc"
+    },
+    {
+      "id": "pkg:bzip2",
+      "hash": "sha256-3e16469f204827a9164fdf7e23e7c001f2174df6bc135f84624d56c1d76bb288"
+    },
+    {
+      "id": "pkg:coreutils",
+      "hash": "sha256-8a793453f26206d3e84614b7ae9e09e29c882dfa103a28022a7772cc3b1fa2da"
+    },
+    {
+      "id": "pkg:diffutils",
+      "hash": "sha256-064d781760f48fb7ee12fa47f1de69b1c644c7cf72dbd83b476b89dad7149002"
+    },
+    {
+      "id": "pkg:findutils",
+      "hash": "sha256-0752f905b59e72a4bc41ae54d4f53629d49d82a129219a2eb4c4d2b67bb5fab7"
+    },
+    {
+      "id": "pkg:gawk",
+      "hash": "sha256-b671a3d6d7871b775c6026322a73b8288a5f889814437a92432fe0f745db118c"
+    },
+    {
+      "id": "pkg:gcc",
+      "hash": "sha256-037b1542457e292ba87df1f1e62e9881aaf3c0178605da1e0fef374811dee5a1"
+    },
+    {
+      "id": "pkg:glibc",
+      "hash": "sha256-6b409c83c0d4a2290ff44653e5f53832dbab6e3955b269b827ce8e93dfcb8966"
+    },
+    {
+      "id": "pkg:gmp",
+      "hash": "sha256-0b1e2a5849dec5d1ff60bcc036804fa5a2c42f13eb883b979de90ce60aa101d2"
+    },
+    {
+      "id": "pkg:grep",
+      "hash": "sha256-f4fa7ae2900d8fa5a5b390d16a5d2421a6ebd976a448947261f1c54a0118e8d5"
+    },
+    {
+      "id": "pkg:gzip",
+      "hash": "sha256-57d19745c08c6cd9c699f43c419efb8d17ccaa75513d52929c01cc1dcd550fb6"
+    },
+    {
+      "id": "pkg:libglvnd",
+      "hash": "sha256-2e2258ee2b411a8dbff5c6b35acac638707b9b99e19310804977be5836f45b99"
+    },
+    {
+      "id": "pkg:libx11",
+      "hash": "sha256-a3480aba17c439f0fb6fd1d26ffafa649abb5a427be3b0d8ebba03e7a72809d5"
+    },
+    {
+      "id": "pkg:libxau",
+      "hash": "sha256-41da8904d2e37a6d0696585fa67d3da3cc369b79785c12ab40261262ad212d16"
+    },
+    {
+      "id": "pkg:libxcb",
+      "hash": "sha256-a7425e57216708f768a1e697bcb4167000aad8e6712f073b404ddd8ce4f779c3"
+    },
+    {
+      "id": "pkg:libxext",
+      "hash": "sha256-ad3ac686b22f8fae4c99512cd2a9ca2d75e765972c734d1fbaa70e6208f3b009"
+    },
+    {
+      "id": "pkg:libxfixes",
+      "hash": "sha256-c681ae24f18d6179018592914d25f6823c3466535abb7ec088d87b5552a0812b"
+    },
+    {
+      "id": "pkg:libxi",
+      "hash": "sha256-d00347c89e2a41bf2a8bcdb3ffd141c4fcf8e6ce2a3d1351f3286bb95cc05689"
+    },
+    {
+      "id": "pkg:libxkbcommon",
+      "hash": "sha256-5f3ce84e89dbc8d45dd63f5520ada860f8d4a45eaf279cec549cc436222db70f"
+    },
+    {
+      "id": "pkg:libxrender",
+      "hash": "sha256-c0724162707d2c56715d4352075d52dcb28cb9337f377926882da75e1bebe5c6"
+    },
+    {
+      "id": "pkg:make",
+      "hash": "sha256-68d66ece245940b534e1e7330afb8c011925b43877abba8875c0958d0774d0c1"
+    },
+    {
+      "id": "pkg:mpc",
+      "hash": "sha256-877f9c92df8a5af55c48573a0ee1ef5fc055e26c9a14ae866ab8753cbfd1a171"
+    },
+    {
+      "id": "pkg:mpfr",
+      "hash": "sha256-494241b048adac84186882cbd4d973464df07a671aaeebcfdaec9d460976e5e7"
+    },
+    {
+      "id": "pkg:patch",
+      "hash": "sha256-1ad74e51fe76d2dc3a320e673306406a8e5751f788a8bd3f775513de78f80899"
+    },
+    {
+      "id": "pkg:patchelf",
+      "hash": "sha256-1410ace35b9ac3c80b681d91ef95de9c2765afbe4f9aa6d9933205dbb5de051d"
+    },
+    {
+      "id": "pkg:sed",
+      "hash": "sha256-556a69fbd42c7678178f13eaf6e516211d99f29b6d13d4a47b3066a50195a819"
+    },
+    {
+      "id": "pkg:tar",
+      "hash": "sha256-94263cf077bd23908966915fea3ab0cd481b04f7efa276407088a96b6de96128"
+    },
+    {
+      "id": "pkg:util-linux",
+      "hash": "sha256-8a449ea08b06d511148ba3bfe2791a2936f1d7773c1a489aeae52f2a10978d04"
+    },
+    {
+      "id": "pkg:vulkan-loader",
+      "hash": "sha256-80d83e1d5b681ee44559b7d45710577cc850167b7282f95e3b42a44148c35cfd"
+    },
+    {
+      "id": "pkg:xkeyboard-config",
+      "hash": "sha256-089cd18859102859ffedb44ced07e9a1c86e47ddb21dbfbf8f852963af243cf2"
+    },
+    {
+      "id": "pkg:xz",
+      "hash": "sha256-449080873772868f09eacc3db3243ca5f4376920782f3c1c1199d0302646b33b"
+    }
+  ],
+  "run_needs": [
+    {
+      "id": "pkg:alsa-lib",
+      "hash": "sha256-28dceee11a3bebc5cb12fa2e70d1bc7448ed2842090887874e47fc192d5c9137"
+    },
+    {
+      "id": "pkg:gcc",
+      "hash": "sha256-037b1542457e292ba87df1f1e62e9881aaf3c0178605da1e0fef374811dee5a1"
+    },
+    {
+      "id": "pkg:libglvnd",
+      "hash": "sha256-2e2258ee2b411a8dbff5c6b35acac638707b9b99e19310804977be5836f45b99"
+    },
+    {
+      "id": "pkg:libpulse",
+      "hash": "sha256-96f7ad27aac38c621cfa13ede1028b37695eba4a008fd13acc88b55eedd7fd63"
+    },
+    {
+      "id": "pkg:libx11",
+      "hash": "sha256-a3480aba17c439f0fb6fd1d26ffafa649abb5a427be3b0d8ebba03e7a72809d5"
+    },
+    {
+      "id": "pkg:libxext",
+      "hash": "sha256-ad3ac686b22f8fae4c99512cd2a9ca2d75e765972c734d1fbaa70e6208f3b009"
+    },
+    {
+      "id": "pkg:libxfixes",
+      "hash": "sha256-c681ae24f18d6179018592914d25f6823c3466535abb7ec088d87b5552a0812b"
+    },
+    {
+      "id": "pkg:libxi",
+      "hash": "sha256-d00347c89e2a41bf2a8bcdb3ffd141c4fcf8e6ce2a3d1351f3286bb95cc05689"
+    },
+    {
+      "id": "pkg:libxkbcommon",
+      "hash": "sha256-5f3ce84e89dbc8d45dd63f5520ada860f8d4a45eaf279cec549cc436222db70f"
+    },
+    {
+      "id": "pkg:libxrender",
+      "hash": "sha256-c0724162707d2c56715d4352075d52dcb28cb9337f377926882da75e1bebe5c6"
+    },
+    {
+      "id": "pkg:util-linux",
+      "hash": "sha256-8a449ea08b06d511148ba3bfe2791a2936f1d7773c1a489aeae52f2a10978d04"
+    },
+    {
+      "id": "pkg:vulkan-loader",
+      "hash": "sha256-80d83e1d5b681ee44559b7d45710577cc850167b7282f95e3b42a44148c35cfd"
+    },
+    {
+      "id": "pkg:wayland",
+      "hash": "sha256-09989245df34e07781698ed024c4a037c95feac5ab0b76b1083fb130b9b1acac"
+    }
+  ]
+}
+---
+#!/bin/sh
+set -eu
+# generated by cargo make pkgs from pkgs/blender/
+SRC=/oath/store/pkg/blender-src/sha256-00434dc9841e5f07f92f8c4e373e2a900ff8b706596f869e6955826ad27de0fc/src
+FILES=/oath/store/pkg/blender-src/sha256-00434dc9841e5f07f92f8c4e373e2a900ff8b706596f869e6955826ad27de0fc/files
+SOURCES='blender-5.3.0-linux-x64.tar.xz'
+VERSION=5.3.0
+JOBS=$(nproc)
+LIVE=/oath/store/pkg/blender/live
+LIBDIR=lib
+export CC=cc CXX=c++ AR=ar RANLIB=ranlib NM=nm STRIP=strip
+CPPFLAGS= LDFLAGS= PKG_CONFIG_PATH=
+for d in /oath/store/pkg/*/live; do
+	case $d in */gcc/live | */glibc/live | *-src/live) continue ;; esac
+	[ -d "$d/include" ] && CPPFLAGS="$CPPFLAGS -I$d/include"
+	[ -d "$d/lib" ] && LDFLAGS="$LDFLAGS -L$d/lib"
+	[ -d "$d/lib/pkgconfig" ] && PKG_CONFIG_PATH="$d/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+done
+export CFLAGS="-O2 -pipe" CXXFLAGS="-O2 -pipe" SOURCE_DATE_EPOCH=0
+export CPPFLAGS LDFLAGS PKG_CONFIG_PATH
+# Hand-written Makefiles often ignore CPPFLAGS.
+CFLAGS="$CFLAGS $CPPFLAGS" CXXFLAGS="$CXXFLAGS $CPPFLAGS"
+mkdir -p /out
+cat > /out/components.json <<'OATH_EOF'
+[
+  {
+    "name": "blender",
+    "purl": "pkg:generic/blender@5.3.0",
+    "version": "5.3.0"
+  }
+]
+OATH_EOF
+# Output: libexec/blender/, blender.org's tree as it ships but for what is
+# said below; bin/blender, a link to its program, which finds its files
+# beside the file the link names; its desktop entry and icons in share/.
+tar -xJf "$SRC/$SOURCES" --no-same-owner
+d=/out/libexec/blender
+v=${VERSION%.*}
+py=$d/$v/python
+mkdir -p /out/libexec /out/bin
+mv "blender-$VERSION-linux-x64" "$d"
+site=$(echo "$py"/lib/python3.*/site-packages)
+python=$(echo "$py"/bin/python3.*)
+[ -x "$python" ]
+[ -d "$site" ]
+
+# What cannot load on Oath goes, as in pkg:nvidia:
+# - the Vulkan loader: /lib's (pkg:vulkan-loader) knows where Mesa's and
+#   NVIDIA's manifests are, and this one looks in /usr/share and /etc;
+# - OpenImageDenoise's devices for AMD's HIP and Intel's SYCL, and oneAPI's
+#   Level Zero adapter: Oath has neither libamdhip64 nor libze_loader;
+# - MaterialX's own X11 preview renderer, which needs libXt and which
+#   nothing in Blender loads;
+# - Python's curses: Oath's ncurses has no separate libtinfo.
+rm "$d"/lib/libvulkan.so*
+rm "$d"/lib/libOpenImageDenoise_device_hip.so* "$d"/lib/libOpenImageDenoise_device_sycl.so* \
+	"$d"/lib/libur_adapter_level_zero_v2.so*
+rm "$d"/lib/libMaterialXRenderGlsl.so* "$d"/lib/libMaterialXRenderHw.so* \
+	"$site"/MaterialX/PyMaterialXRenderGlsl.*.so
+rm "$py"/lib/python3.*/lib-dynload/_curses*.so
+# And pip: Oath's Python ships none (R57). Blender installs an extension's
+# wheels itself.
+rm -r "$site"/pip "$site"/pip-*.dist-info
+
+# The three programs name /lib64's loader (R17).
+for f in "$d/blender" "$d/blender-thumbnailer" "$python"; do
+	patchelf --set-interpreter /lib/ld-linux-x86-64.so.2 "$f"
+done
+# USD's library and its Python modules name libSM and libICE, which Oath
+# does not have, and use no symbol of either (its build links all of
+# CMake's X11 list): the names go.
+n=0
+while read -r f; do
+	readelf -dW "$f" | grep -qE 'NEEDED.*\[lib(SM|ICE)\.so\.6\]' || continue
+	if readelf --dyn-syms -W "$f" | awk '$7 == "UND" { print $8 }' | grep -E '^(Ice|Smc|Sms)[A-Z]'; then
+		exit 1
+	fi
+	patchelf --remove-needed libSM.so.6 --remove-needed libICE.so.6 "$f"
+	n=$((n + 1))
+done < <(find "$d" -type f -name '*.so*')
+[ "$n" -gt 0 ]
+# MaterialX's Python modules name each other and search only Blender's lib/:
+# they load because Python has loaded the others first. Beside themselves too.
+for f in "$site"/MaterialX/*.so; do
+	patchelf --add-rpath '$ORIGIN' "$f"
+done
+
+# The store is read-only, so Python could never keep its bytecode, and
+# Blender would compile its scripts at every start (0.9 s against 0.3 s).
+# Every file is compiled here, checked by nothing (-f: also the modules this
+# Python has just imported; -B: it writes none of its own, which would hold
+# their source's time and be stale wherever the pack is unpacked).
+"$python" -I -B -m compileall -q -f --invalidation-mode unchecked-hash \
+	-s /out -p "${LIVE%/}" "$d/$v/scripts" "$py/lib"
+stale=$(find "$d" -name '*.pyc' -exec sh -c \
+	'for f; do [ "$(head -c 5 "$f" | tail -c 1 | od -An -tu1 | tr -d " ")" = 1 ] || echo "$f"; done' sh {} +)
+[ -z "$stale" ]
+
+ln -s ../libexec/blender/blender /out/bin/blender
+mkdir -p /out/share/applications /out/share/icons/hicolor/scalable/apps \
+	/out/share/icons/hicolor/symbolic/apps
+ln -s ../../libexec/blender/blender.desktop /out/share/applications/blender.desktop
+ln -s ../../../../../libexec/blender/blender.svg /out/share/icons/hicolor/scalable/apps/blender.svg
+ln -s ../../../../../libexec/blender/blender-symbolic.svg \
+	/out/share/icons/hicolor/symbolic/apps/blender-symbolic.svg
+[ -f /out/share/applications/blender.desktop ]
+[ -f /out/share/icons/hicolor/scalable/apps/blender.svg ]
+[ -f /out/share/icons/hicolor/symbolic/apps/blender-symbolic.svg ]
+
+# The Python packages in it, for the audit (OSV knows them by name); the
+# libraries are in license/license.md with their versions.
+"$python" -I -B - "$VERSION" "$site" >/out/components.json <<'EOT'
+import json, os, re, sys
+version, site = sys.argv[1:]
+out = [{"name": "blender", "version": version, "purl": f"pkg:generic/blender@{version}"}]
+for e in os.listdir(site):
+    m = re.fullmatch(r"(.+?)-(\d[^-]*)(-py[\d.]+)?\.(dist|egg)-info", e)
+    if m:
+        name = re.sub(r"[-_.]+", "-", m.group(1)).lower()
+        out.append({"name": name, "version": m.group(2), "purl": f"pkg:pypi/{name}@{m.group(2)}"})
+out.sort(key=lambda c: c["purl"])
+print(json.dumps(out, indent=2))
+EOT
+grep -q '"purl": "pkg:pypi/numpy@' /out/components.json
+
+# It starts through the link, renders the scene it opens with on the CPU
+# (Cycles, Embree, OpenImageDenoise) to a picture that is not one colour,
+# and its Python loads numpy, USD and MaterialX. Nothing in the tree is
+# written or changed.
+state() { (cd /out && find . | sort && find . -type f -print0 | sort -z | xargs -0 sha256sum) | sha256sum; }
+before=$(state)
+export HOME=/tmp/home
+mkdir -p "$HOME"
+[ "$(/out/bin/blender --version | head -1)" = "Blender $VERSION" ]
+cat >/tmp/t.py <<'EOT'
+import bpy
+s = bpy.context.scene
+s.render.engine = 'CYCLES'
+s.cycles.device = 'CPU'
+s.cycles.samples = 8
+s.cycles.use_denoising = True
+s.render.resolution_x, s.render.resolution_y = 160, 90
+s.render.filepath = '/tmp/out.png'
+bpy.ops.render.render(write_still=True)
+import numpy
+import MaterialX
+from pxr import Usd
+import OpenImageIO as oiio
+st = oiio.ImageBufAlgo.computePixelStats(oiio.ImageBuf('/tmp/out.png'))
+assert st.max[0] - st.min[0] > 0.1, (st.min, st.max)
+print('rendered', numpy.__version__, MaterialX.getVersionString(), Usd.GetVersion())
+EOT
+/out/bin/blender -b --factory-startup --python-exit-code 1 -P /tmp/t.py | grep '^rendered '
+[ -s /tmp/out.png ]
+[ "$before" = "$(state)" ]
