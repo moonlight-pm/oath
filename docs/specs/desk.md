@@ -119,6 +119,7 @@ machine still at the pins its release set and keeps one its owner moved
 | Sound | `pipewire` 1.6.9 (`pipewire`, `pipewire-pulse`, the `pw-*` tools; no session manager of its own), `wireplumber` 0.5.18 (with Lua 5.5 built in; `50-oath.conf` turns off Bluetooth, portals and D-Bus device reservation), `libpulse` (PulseAudio 17's client, `autospawn = no`), `libsndfile` (PCM formats only), `libudev-zero` with upstream PR 69 so PipeWire's ALSA monitor sees sound cards; `svc:pipewire` and `svc:pipewire-pulse` have `rtprio` 95, so module-rt runs their data threads `SCHED_FIFO` without RTKit |
 | Development | `rust`, `gcc`, `pkgconf`, `cmake` 4.4.4, `meson`, `ninja`, `make`, `perl`, `python`, `git` 2.56.0 (https through libcurl, which `curl` now ships with its headers) |
 | Terminal | `tmux`, `libevent` |
+| Secrets | `keyring` (`tree = "apps/keyring"`, R93): Freedesktop Secret Service (`org.freedesktop.secrets`) daemon and CLI on `pkg:glib` and `pkg:openssl`; always unlocked, backed by `/home/.local/share/keyring/secrets.ini` (`0600`) |
 
 PID 1 runs Sola's processes as `home` services (`svc:sola-bus`,
 `sola-call`, `sola-river` wanting `svc:rivulet`, `sola-shell`,
@@ -257,8 +258,21 @@ machine with `oath build plan:claude-code`.
 root:home 0660 ([devices.md](devices.md)). The shell's volume menu runs
 `wpctl` and `pw-dump`; Chromium opens `libpulse.so.0` and finds
 pipewire-pulse at `/run/user/1/pulse/native`. The bus is there for
-Chromium (MPRIS, notifications), at-spi and WirePlumber's optional
-parts; libdbus itself is a library CEF links.
+Chromium (MPRIS, notifications), at-spi, WirePlumber's optional
+parts and `svc:keyring`; libdbus itself is a library CEF links.
+
+`svc:keyring` (R93) runs `/bin/keyring serve` as `home`, wanting
+`svc:dbus-session`, and owns `org.freedesktop.secrets` on the session
+bus. It exposes `/org/freedesktop/secrets/collection/login` with alias
+`/org/freedesktop/secrets/aliases/default`, supports `plain` and
+`dh-ietf1024-sha256-aes128-cbc-pkcs7` sessions, and stays always
+unlocked (`Unlock` and `Lock` return prompt `/`). Secrets are stored
+unencrypted in `/home/.local/share/keyring/secrets.ini` (`0700` dir,
+`0600` file, written atomically); protection is Unix uid `home`,
+matching a credential file. `keyring set|get|rm|ls` inspects or edits
+entries over the same bus. The `desk-keyring` check case verifies the
+service, plain and DH round-trips, file permissions and that no secret
+appears in `oath logs svc:keyring`.
 
 Bluetooth is BlueZ 5.87 on the system bus. `svc:dbus-system`
 (`dbus-daemon --system` on `/run/dbus/system_bus_socket`, as `void`,

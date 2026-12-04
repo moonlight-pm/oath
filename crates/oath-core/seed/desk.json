@@ -234,6 +234,18 @@
       "enabled": true,
       "user": "home"
     },
+    "svc:keyring": {
+      "exec": [
+        "/bin/keyring",
+        "serve"
+      ],
+      "wants": [
+        "svc:dbus-session"
+      ],
+      "restart": "always",
+      "enabled": true,
+      "user": "home"
+    },
     "svc:sola-kvm": {
       "exec": [
         "/bin/sola-kvm",
@@ -435,6 +447,11 @@
       "present": true,
       "description": "HarfBuzz, shared, with FreeType and GLib: text shaping for pango.",
       "home": "https://harfbuzz.github.io/"
+    },
+    "pkg:keyring": {
+      "present": true,
+      "description": "keyring: Oath's Freedesktop Secret Service daemon and CLI; always unlocked, stored in a 0600 file.",
+      "home": "https://github.com/moonlight-pm/oath"
     },
     "pkg:libdisplay-info": {
       "present": true,

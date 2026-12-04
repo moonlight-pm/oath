@@ -179,6 +179,7 @@ The `desk` profile adds (R20–R22; `svc:screen` is the console, held while the 
 | `svc:sola-sessions` | a oneshot at boot: `sola-projects --restore` (from `pkg:sola-projects`) waits for `sola-ws` and recreates Projects' recorded sessions | `home` |
 | `svc:sola-kvm` | `sola-kvm listen --bind 0.0.0.0:4242`: novus's `sola-kvm server` sends it pointer and keys when its cursor crosses the edge | `home` |
 | `svc:dbus-session` | `/bin/dbus-daemon --session` on `/run/user/1/bus` (`DBUS_SESSION_BUS_ADDRESS` in `host:local` env) | `home` |
+| `svc:keyring` | `/bin/keyring serve`: Freedesktop Secret Service (`org.freedesktop.secrets`) on the session bus; always unlocked, `/home/.local/share/keyring/secrets.ini` (`0600`, R93) | `home` |
 | `svc:pipewire`, `svc:wireplumber`, `svc:pipewire-pulse` | PipeWire, its session manager and its PulseAudio server (`/run/user/1/pulse/native`, which CEF's libpulse finds) | `home` |
 
 Every supervised process has its own cgroup,

@@ -41,6 +41,7 @@ around its snapshot. No hook is the default (crash-consistent).
 | `reloc-src/` | `pkg:reloc-src` | upstream prefix tree for the relocate plan |
 | `reloc.plan` | `plan:reloc` | relocate `hello-1.0/hello` into `/out/bin/reloc` |
 | `rivulet/` | `pkg:rivulet` (`pkgs/rivulet`) | the compositor: River 0.4.5 ported to C (R19); see [rivulet/README.md](rivulet/README.md) |
+| `keyring/` | `pkg:keyring` (`pkgs/keyring`) | Freedesktop Secret Service (`org.freedesktop.secrets`) daemon and CLI, always unlocked, stored in a 0600 file; C11 on `pkg:glib` and `pkg:openssl` (R93); see [keyring/README.md](keyring/README.md) |
 | `cell/` | `pkg:cell` | run a container image over `crun` and `pasta`, Go's standard library only (R59); source, built by `pkgs/cell` |
 | `route/` | `pkg:route` | an HTTP router by host and path, Go's standard library only (R59); source, built by `pkgs/route` |
 | `writ/` | `pkg:writ` | the coding agent, Rust's standard library only (R64); so far its box, `writ check` and `writ run`, a local model in a box, on the CPU or a GPU, `writ use local`, `writ llama` and `writ ask`, as `work` (R65, R66, R68), a model on OpenRouter, `writ key` and `writ use openrouter` (R70), and the agent, `writ` on a terminal or `writ do` in a script, with its writes held for `diff`, `apply` and `undo`; see [docs/specs/writ.md](../docs/specs/writ.md) |

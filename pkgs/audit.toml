@@ -636,6 +636,9 @@ names = ["kexec-tools"]
 compare_repo = "https://git.kernel.org/pub/scm/utils/kernel/kexec/kexec-tools.git"
 compare_tag = "v{version}"
 
+[keyring]
+skip = "Oath's own Freedesktop Secret Service daemon (apps/keyring): its libraries are pkg:glib and pkg:openssl"
+
 [less]
 cpe = "cpe:2.3:a:gnu:less"
 repo = "https://github.com/gwsw/less"

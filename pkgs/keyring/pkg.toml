@@ -1,0 +1,9 @@
+# Built from apps/keyring in this repo (R93).
+version = "0.1.0"
+license = "MIT"
+description = "keyring: Oath's Freedesktop Secret Service daemon and CLI; always unlocked, stored in a 0600 file."
+home = "https://github.com/moonlight-pm/oath"
+category = "desk"
+tree = "apps/keyring"
+build = ["pkgconf", "glib", "openssl", "dbus"]
+run = ["glib", "openssl"]

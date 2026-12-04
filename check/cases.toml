@@ -1063,6 +1063,20 @@ steps = [
   { run = "export XDG_RUNTIME_DIR=/run/user/1 WAYLAND_DISPLAY=$(ls /run/user/1 | grep -m1 '^wayland-[0-9]*$'); c=$(oath logs svc:rivulet -n 5000 | awk '/Found [0-9]+ GPUs/ { c = \"\" } /Initializing DRM backend for/ && c == \"\" { c = $0 } END { print c }' | grep -o 'card[0-9]*'); want=$(basename $(readlink -f /sys/class/drm/$c/device)); got=$(printf '%04x:%02x:%02x.%x' $(vulkaninfo 2>/dev/null | awk '/^GPU1:/ { exit } /^[[:space:]]*pci(Domain|Bus|Device|Function) *=/ { print $3 }')); echo \"compositor=$c $want first=$got\"; [ \"$got\" = \"$want\" ] && echo FIRST_IS_COMPOSITORS", expect = ["FIRST_IS_COMPOSITORS"] },
 ]
 
+[[case]]
+name = "desk-keyring"
+about = "The desk's Secret Service (svc:keyring, R93) owns org.freedesktop.secrets on the session bus, serves plain and DH-encrypted sessions, stores secrets in a 0600 file under /home/.local/share/keyring, and logs no secret values."
+metal = true
+profile = "desk"
+steps = [
+  { run = "for s in dbus-session keyring; do printf '%s ' $s; oath get svc:$s | grep '  state:'; done", expect = ["dbus-session   state: \"running\"", "keyring   state: \"running\""], reject = ["failed", "restarting"] },
+  { run = "gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.ReadAlias default", expect = ["/org/freedesktop/secrets/collection/login"] },
+  { run = "printf 'oath-check-plain' | keyring set --label 'Check Plain' service=oath-check username=plain && printf 'oath-check-dh-secret' | keyring set --dh --label 'Check DH' service=oath-check username=dh && printf 'P=%s D=%s X=%s\\n' \"$(keyring get service=oath-check username=plain)\" \"$(keyring get --dh service=oath-check username=dh)\" \"$(keyring get service=oath-check username=dh)\"", expect = ["P=oath-check-plain D=oath-check-dh-secret X=oath-check-dh-secret"] },
+  { run = "stat -c '%a' /home/.local/share/keyring /home/.local/share/keyring/secrets.ini", expect = ["700\n600"] },
+  { run = "keyring rm service=oath-check username=plain && keyring rm service=oath-check username=dh; keyring get service=oath-check username=plain >/dev/null 2>&1 || echo GONE", expect = ["GONE"] },
+  { run = "oath logs svc:keyring -n 200", reject = ["oath-check-plain", "oath-check-dh-secret"] },
+]
+
 # ---- Known gaps (acceptance tests for later phases) ------------------
 #
 # None today. Add a case with `gap = "phase N: …"` when a defect is found
