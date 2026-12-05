@@ -90,6 +90,11 @@ repo = "https://projects.blender.org/blender/blender"
 tag = "v{version}"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
+[blender.not_affected]
+"GHSA-xmj3-9gf7-h52w" = "setuptools' legacy wheel install writing outside its egg directory on Windows only (the advisory's summary and details: 'On Windows'); Oath runs Blender's Linux release"
+"CVE-2026-59890" = "setuptools' MANIFEST.in exclusions on macOS APFS and HFS+, which treat NFC and NFD names as one file (GHSA-h35f-9h28-mq5c); on Linux the two names are two files, and Blender's Python builds no sdist"
+"CVE-2025-50182" = "urllib3's redirect controls under Pyodide, in a browser or Node.js (GHSA-48p4-8xcf-vxj5: 'the retries and redirect parameters are ignored with Pyodide'); Blender's Python is CPython, which urllib3 drives itself"
+
 [blocky]
 cpe = "cpe:2.3:a:blocky_project:blocky"
 repo = "https://github.com/0xERR0R/blocky"
