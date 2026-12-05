@@ -1,8 +1,8 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source qemu-11.1.3.tar.xz 5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22
-tag v11.1.3 commit 005c61c0ef6f6ae615283440b4bb7be51b2c6ddd tree 330ad0feb766c9f88dd3950d2b5d14230e668a4f
+source qemu-11.1.4.tar.xz 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
+tag v11.1.4 commit d82d183997549b1c62836a19621dad1cb48fbaf5 tree 50fdc442e38a6107c793fce29fbcbf5c68006603
 signed pgp 64AA2AB531D56903366BFEF982AA4A243B1E9478
-same 11251
+same 11255
 only-in-tag 0
 submodule roms/QemuMacDrivers 23
 submodule roms/SLOF 591
