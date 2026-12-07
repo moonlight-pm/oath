@@ -1829,8 +1829,8 @@
     "version": "0.1.0",
     "license": "GPL-3.0-only",
     "by": "plan",
-    "plan": "sha256-326f52f325a5ed17d88e3e8c92ad165630f9520dd3a017d8eab30a4984b83fc3",
-    "product": "sha256-e3ba1bf143fc28fb8ca6abc1498d3c8bee6986d7dd7e5feccaebef50a172ca12",
+    "plan": "sha256-cbbdb5d5deea9210f5997cfbc6d5b103c2508ed2bac57748885d86830ff7a6d9",
+    "product": "sha256-92c025315752b01de029588be56a629b7b43dccabf1e5892af95f3cbd582060b",
     "run": [
       "wlroots",
       "wayland",
@@ -2060,8 +2060,8 @@
     "version": "0.20.2",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-df6cbb8225b190a88dc5b0b116640b02cac91316478d3a4e0cc4c01c7e57c069",
-    "product": "sha256-1f67a15653ee58882ebf62bf915a9e513147b56d72722767d3e09577a52389fc",
+    "plan": "sha256-3a9e0b3ec1426ac8ed24ea5570fa7cde14b4f058116a53fe904163b8519f3470",
+    "product": "sha256-57e064d6787426c83e5388fafb7d7ce64dc4496234d49f5b74cd932842b39a6e",
     "run": [
       "wayland",
       "libdrm",
