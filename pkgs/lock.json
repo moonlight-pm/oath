@@ -32,7 +32,7 @@
     "version": "2.39.5",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND ISC AND OpenSSL AND PSF-2.0 AND blessing",
     "by": "plan",
-    "plan": "sha256-63271a62f0168e39fea027eb42532314bcee2367b8b5ba49196daf65a53ebe89",
+    "plan": "sha256-2d7b3d0aaf6320b8c1f4a779545814b0e64a158d649586cc120037f76d332501",
     "product": "sha256-fb7fc2cd3465869efdbbcd60748de322241348e740beb91704f098d03a3d78a5",
     "run": [
       "python",
@@ -226,7 +226,7 @@
     "version": "1.0.0-beta.26",
     "license": "(MIT OR Apache-2.0) AND MIT AND Apache-2.0 AND ISC AND CC0-1.0 AND LGPL-3.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND MPL-1.1 AND Zlib AND IJG AND libpng-2.0 AND libtiff AND FTL",
     "by": "plan",
-    "plan": "sha256-6b31655df9984434056114d33e9346b1a3f56d6cf1eb68506c0f87084a9a9623",
+    "plan": "sha256-88002c18094a3dfdd0fec9c4d7fa068aec72e673d7f108864023d19c26287ff9",
     "product": "sha256-dae9ee9b1db16bfb9b08f0b75d1f05022a93bcac57f231dc4be64e05ccd390df",
     "run": [
       "node"
@@ -340,11 +340,11 @@
     ]
   },
   "dhcpcd": {
-    "version": "10.5.2",
+    "version": "10.5.3",
     "license": "BSD-2-Clause",
     "by": "plan",
-    "plan": "sha256-52c27ad52c5abb58cf3d0bd7d7cbbf623e89217c8aa167f0fe903153c37db5f1",
-    "product": "sha256-4685243aac085be478ceeb17e0991d8b0a811b2d2c02092a24d4fe93fddc357a",
+    "plan": "sha256-1eec6f72e371d0e823c8bd867ddf617d6509cd44a8dc1062de46e55f027768f1",
+    "product": "sha256-dc058289924a7fe73cf400c6801a388417015bb6c77f938cbdc184253eeda4fc",
     "run": []
   },
   "diffutils": {
@@ -758,8 +758,8 @@
     "version": "710",
     "license": "GPL-3.0-or-later OR BSD-2-Clause",
     "by": "plan",
-    "plan": "sha256-d2c7bd9e8c86f9d6329d58b5cb92566cf0677b3f0be78a58251af4603dae9262",
-    "product": "sha256-ea7e1d00bd423976a32e7062721c495f6d5d47a83339233ad2a6bc46d6c28cb9",
+    "plan": "sha256-e71d86f8d1d0649406efb90b7b0d15a5b5e48a2952727294588b493a124e2fed",
+    "product": "sha256-279774ecaaf0cffbc97019221bbf71bea9172d173bed3a76f78017e1f1ffe565",
     "run": [
       "ncurses"
     ]
@@ -1440,11 +1440,11 @@
     ]
   },
   "node": {
-    "version": "26.13.1",
+    "version": "26.14.0",
     "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND ISC AND Artistic-2.0 AND Unicode-3.0 AND Zlib",
     "by": "plan",
-    "plan": "sha256-19fb5287a3b0a9c4a0d2104c8debfbd9ea9fded8142966495395f511bed4a4a7",
-    "product": "sha256-c5f0b8cc6bdcdd41170b389c5b08b99aa18ee1aa7b4d7c105304179b33239eb2",
+    "plan": "sha256-3e979e432c83f0405c685bd7b415e02f7cfdfcbab29a0e8d5fa960fdee35b84b",
+    "product": "sha256-57a17fe6e35366d1f0b452bcf80ffed7fa248829ad4c7ab2e962d996b148df46",
     "run": [
       "gcc"
     ]
