@@ -248,9 +248,6 @@ cpe = "cpe:2.3:a:crun_project:crun"
 repo = "https://github.com/containers/crun"
 tag = "{version}"
 
-[crun.age_because]
-source = "1.31 (tag 2026-11-12) is the only release with the fix for CVE-2026-115521 (GHSA-jj7h-4c3m-j6wf, medium: an image can redirect the read-only remount of its own rootfs and leave it writable; crun 1.31's notes), taken before its week by Joshua's word of 2026-11-12"
-
 [crun.not_affected]
 "CVE-2026-115520" = "CRIU checkpoint and restore only (GHSA-2mxx-58qc-p466, crun 1.31's notes): build.sh configures --disable-criu"
 
@@ -478,9 +475,6 @@ cpe = "cpe:2.3:a:git-scm:git"
 repo = "https://github.com/git/git"
 tag = "v{version}"
 
-[git.age_because]
-source = "2.56.1, published 2026-11-10 (its commit is from 2026-10-23, under embargo), is the only 2.56 release with the fixes for CVE-2026-111760 (code execution on a recursive clone), CVE-2026-105437 (high, a heap overflow in the merge code), CVE-2026-113408, CVE-2026-114466, CVE-2026-114467 and CVE-2026-114469 (git's 2.50.2 release notes)"
-
 [git.not_affected]
 "CVE-2024-52005" = "the sideband passed to the terminal unfiltered: 2.56.1 masks control characters from the sideband by default but ANSI colors, line feeds and tabs (its Documentation/config/sideband.adoc, sideband.allowControlCharacters)"
 
@@ -566,9 +560,6 @@ repo = "https://github.com/golang/go"
 tag = "go{version}"
 osv = "Go:stdlib"
 
-[go.age_because]
-source = "1.27.4, released 2026-11-10, is the only 1.27 release with Go's fixes for CVE-2026-97054 (net/http: an HTTP/1 server panics on a MaxBytesReader race, GO-2026-6859) and CVE-2026-97033 to 97043 (cmd/go, cgo, the compiler and linker: code run at build time through cgo flags and directives, GO-2026-6848 to 6858)"
-
 [grep]
 cpe = "cpe:2.3:a:gnu:grep"
 compare_repo = "https://git.savannah.gnu.org/git/grep.git"
@@ -624,9 +615,6 @@ tag = "jdk-{version}"
 series = "21"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
-[jdk-21.age_because]
-source = "Temurin 21.0.13.1+2 (GA 2026-11-18) is the only 21 release with the fix for CVE-2026-114938 (CVSS 8.1, HotSpot's x86-64 Base64 intrinsic, remote code execution through java.util.Base64's decoder on AVX-512 VBMI CPUs; JDK-8393212 in its release notes), taken on the first run after Adoptium shipped it by Joshua's word of 2026-11-18"
-
 [jre-21]
 cpe = "cpe:2.3:a:oracle:openjdk"
 names = ["openjdk", "temurin", "Oracle Java SE"]
@@ -635,9 +623,6 @@ repo = "https://github.com/adoptium/temurin21-binaries"
 tag = "jdk-{version}"
 series = "21"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
-
-[jre-21.age_because]
-source = "Temurin 21.0.13.1+2, which moves with pkg:jdk-21: jdk-21.age_because"
 
 [json-c]
 cpe = "cpe:2.3:a:json-c:json-c"
@@ -748,9 +733,6 @@ differs_because = "tools/check-syntax names the maintainer's own astyle path; on
 cpe = "cpe:2.3:a:libslirp_project:libslirp"
 repo = "https://gitlab.freedesktop.org/slirp/libslirp"
 tag = "v{version}"
-
-[libslirp.age_because]
-source = "4.9.7, published 2026-10-30, is the only release with the fixes for CVE-2026-120830 (high) and CVE-2026-120831 (medium), both Red Hat's, 2026-11-03"
 
 [libsndfile]
 cpe = "cpe:2.3:a:libsndfile_project:libsndfile"
@@ -889,9 +871,6 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
-[linux.age_because]
-source = "7.3.7 (kernel.org, 2026-11-30) is the only 7.3 release with the fixes for the 453 kernel CNA records of 2026-12-03 against 7.3.6, none in KEV, among them CVE-2026-143173 (aio: exit_aio() returns while a completion still writes to its stack frame, from an unprivileged user with io_setup() and an exit), CVE-2026-143348 (ipv6 route dump use-after-free, reachable from a user namespace), CVE-2026-143138 (GRO parsing spliced fragments userspace can still write) and CVE-2026-143219 (SO_CNX_ADVICE use-after-free); taken before its week by Joshua's word of 2026-12-03 ('do any updates')"
-
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -947,9 +926,6 @@ source = "7.3.7 (kernel.org, 2026-11-30) is the only 7.3 release with the fixes 
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
-
-[linux-build.age_because]
-source = "7.3.7, which moves with pkg:linux: linux.age_because"
 
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"
@@ -1062,9 +1038,6 @@ repo = "https://github.com/nodejs/node"
 tag = "v{version}"
 series = "26"
 differs_because = "tools/nix/v8.nix: the release drops a fileset.gitTracked filter, which only works in a git checkout; only Nix reads the file (read 2026-11-01)"
-
-[node.age_because]
-source = "26.13.1 (2026-11-10) is the 26.x line's only release with the fixes of Node.js's November 2026 security releases (nodejs.org/en/blog/vulnerability/november-2026-security-releases, 2026-11-11): seven high, CVE-2026-123863, 123864, 123865, 123866, 123872, 123874 and 126051, and nine medium or low"
 
 [node.not_affected]
 "CVE-2021-43803" = "Next.js, not Node.js (the record; NVD names Node.js only as its platform)"
