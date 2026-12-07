@@ -48,6 +48,22 @@ Overwrite this file when facts change; do not append a diary.
   owners as `void`, nothing on disk changes. Next: Joshua copies what he
   picks from it (or the 4 TB's backups) into /home. Generation 5 added
   `DBUS_SYSTEM_BUS_ADDRESS` to `host:local.env`, as the desk profile now has.
+- **BAR1 is 256 MiB** (`0x7fe0000000`, Resizable BAR off in the firmware;
+  BAR3 follows it at `0x7ff0000000`). A dma-buf a process maps goes through
+  it. On 2026-12-07 the picture froze twice (10:03 and 10:29 MST) while
+  Chromium renderers mapped video frames: `nvidia-drm` logged `caller
+  __nv_drm_gem_nvkms_map … mapping multiple BARs` (its glue ioremaps
+  whatever address RM returns for the buffer's size, with no check against
+  the BAR's end), then `Failed to map NvKmsKapiMemory`, and the first time
+  Xid 31 on four processes with an IOMMU fault at `0x42c2c2c2c200`, pixel
+  bytes where a page table was. Only a reboot cleared it. NVIDIA tracks
+  BAR1 running out as bug 5762513 (forum thread 353598) with no fixed
+  driver through 620.70.06, and advises Resizable BAR. Sola's browser runs
+  CEF with `disable-gpu-memory-buffer-video-frames` since that day, so its
+  renderers map none; Steam's and Battle.net's CEF still may. `svc:kmsg`
+  (`dmesg --follow --time-format iso`, made by hand 2026-11-21) lost the
+  first fault's lines to copies of one line within five minutes: this
+  machine's PID 1 is from before R92.
 - **GPU (R34):** NVIDIA 595.104.02 (`pkg:nvidia` `48b78914`, a recipe in
   the `desk` profile) with GSP off (`NVreg_EnableGpuFirmware=0`, in
   `host:local.module_options`), capped by `svc:gpu-power` at 250 W with
