@@ -231,6 +231,9 @@ bool rv_server_init(struct rv_server *server, bool runtime_xwayland, const char 
 void rv_server_deinit(struct rv_server *server) {
 	wl_event_source_remove(server->sigint_source);
 	wl_event_source_remove(server->sigterm_source);
+	if (server->gpu_reset_retry != NULL) {
+		wl_event_source_remove(server->gpu_reset_retry);
+	}
 
 	wl_list_remove(&server->renderer_lost.link);
 	wl_list_remove(&server->new_xdg_toplevel.link);
@@ -409,6 +412,11 @@ static struct wlr_renderer *renderer_create(struct wlr_backend *backend) {
 
 static void handle_renderer_lost(struct wl_listener *listener, void *data) {
 	struct rv_server *server = wl_container_of(listener, server, renderer_lost);
+	// Oath: every frame the lost renderer is asked for says so again. After a
+	// recovery that failed, the timer tries the next one, not each frame.
+	if (server->gpu_reset_retry_ms != 0) {
+		return;
+	}
 	if (server->gpu_reset_recover != NULL) {
 		rv_info(RV_SCOPE_DEFAULT, "ignoring GPU reset event, recovery already scheduled");
 		return;
@@ -438,7 +446,9 @@ enum gpu_reset_recover_error {
 
 static enum gpu_reset_recover_error gpu_reset_recover(struct rv_server *server) {
 	rv_info(RV_SCOPE_DEFAULT, "recovering from GPU reset");
-	struct wlr_renderer *new_renderer = renderer_create(server->backend);
+	// Oath: no pixman here. Only a GPU renderer is ever lost, and its clients'
+	// buffers are the GPU's, which a software renderer cannot read.
+	struct wlr_renderer *new_renderer = wlr_renderer_autocreate(server->backend);
 	if (new_renderer == NULL) {
 		return GPU_RESET_RECOVER_RENDERER_CREATE_FAILED;
 	}
@@ -463,6 +473,9 @@ static enum gpu_reset_recover_error gpu_reset_recover(struct rv_server *server) 
 				// renderer, allocator, and backend should have prevented creating
 				// the output in the first place.
 				(void)wlr_output_init_render(output->wlr_output, new_allocator, new_renderer);
+				// Oath: the frame that found the renderer lost was not drawn,
+				// and nothing else asks for the next one.
+				wlr_output_schedule_frame(output->wlr_output);
 			}
 		}
 	}
@@ -476,21 +489,60 @@ static enum gpu_reset_recover_error gpu_reset_recover(struct rv_server *server) 
 	return GPU_RESET_RECOVER_OK;
 }
 
+// Oath: River tries once, and again only at the next reset event, which here
+// comes with every frame. This waits 1 s, then twice as long each time up to
+// 32 s, and says in the log what it is doing.
+#define GPU_RESET_RETRY_FIRST_MS 1000
+#define GPU_RESET_RETRY_MOST_MS 32000
+
+static int gpu_reset_retry(void *data);
+
+static void gpu_reset_try(struct rv_server *server) {
+	const char *what = NULL;
+	switch (gpu_reset_recover(server)) {
+	case GPU_RESET_RECOVER_OK:
+		rv_info(RV_SCOPE_DEFAULT, "recovered from GPU reset: a new renderer draws every output");
+		server->gpu_reset_retry_ms = 0;
+		return;
+	case GPU_RESET_RECOVER_RENDERER_CREATE_FAILED:
+		what = "renderer";
+		break;
+	case GPU_RESET_RECOVER_ALLOCATOR_CREATE_FAILED:
+		what = "allocator";
+		break;
+	}
+
+	int ms = server->gpu_reset_retry_ms == 0 ? GPU_RESET_RETRY_FIRST_MS : server->gpu_reset_retry_ms * 2;
+	if (ms > GPU_RESET_RETRY_MOST_MS) {
+		ms = GPU_RESET_RETRY_MOST_MS;
+	}
+	if (server->gpu_reset_retry == NULL) {
+		struct wl_event_loop *event_loop = wl_display_get_event_loop(server->wl_server);
+		server->gpu_reset_retry = wl_event_loop_add_timer(event_loop, gpu_reset_retry, server);
+	}
+	if (server->gpu_reset_retry == NULL || wl_event_source_timer_update(server->gpu_reset_retry, ms) != 0) {
+		// No timer: the next reset event tries again, as River does.
+		rv_err(RV_SCOPE_DEFAULT,
+			"failed to create new %s after GPU reset; nothing is drawn until one is made (the kernel log may say why)",
+			what);
+		server->gpu_reset_retry_ms = 0;
+		return;
+	}
+	server->gpu_reset_retry_ms = ms;
+	rv_err(RV_SCOPE_DEFAULT,
+		"failed to create new %s after GPU reset; nothing is drawn until one is made, trying again in %d s (the kernel log may say why)",
+		what, ms / 1000);
+}
+
+static int gpu_reset_retry(void *data) {
+	gpu_reset_try(data);
+	return 0;
+}
+
 static void gpu_reset_recover_idle(void *data) {
 	struct rv_server *server = data;
 	server->gpu_reset_recover = NULL;
-	// There's not much that can be done if creating a new renderer or allocator fails.
-	// With luck there might be another GPU reset after which we try again and succeed.
-	switch (gpu_reset_recover(server)) {
-	case GPU_RESET_RECOVER_OK:
-		break;
-	case GPU_RESET_RECOVER_RENDERER_CREATE_FAILED:
-		rv_err(RV_SCOPE_DEFAULT, "failed to create new renderer after GPU reset");
-		break;
-	case GPU_RESET_RECOVER_ALLOCATOR_CREATE_FAILED:
-		rv_err(RV_SCOPE_DEFAULT, "failed to create new allocator after GPU reset");
-		break;
-	}
+	gpu_reset_try(server);
 }
 
 static void handle_new_xdg_toplevel(struct wl_listener *listener, void *data) {

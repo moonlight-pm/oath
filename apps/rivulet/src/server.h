@@ -26,6 +26,10 @@ struct rv_server {
 	struct wlr_renderer *renderer;
 	struct wlr_allocator *allocator;
 	struct wl_event_source *gpu_reset_recover; // nullable; default: null
+	// Oath: a recovery that failed is tried again on this timer, armed while
+	// gpu_reset_retry_ms is nonzero; lost events meanwhile are not acted on.
+	struct wl_event_source *gpu_reset_retry; // nullable; default: null
+	int gpu_reset_retry_ms;
 
 	struct wlr_security_context_manager_v1 *security_context_manager;
 

@@ -1,0 +1,43 @@
+From 6ae477f8eefb44687722757e472de301a0df8572 Mon Sep 17 00:00:00 2001
+From: Joshua Kifer <joshua@moonlight.pm>
+Date: Mon, 7 Dec 2026 11:02:16 -0700
+Subject: [PATCH] render/gles2: emit lost when a reset context cannot be made
+ current.
+
+begin_gles2_buffer_pass() reads glGetGraphicsResetStatusKHR() and emits
+the renderer's lost event, but gles2_begin_buffer_pass() returns before
+it when eglMakeCurrent() fails. NVIDIA's EGL refuses a context the GPU
+has reset (EGL_BAD_CONTEXT, "EGLContext has been reset"), so there the
+status was never read: the compositor logged the error every frame, was
+never told, and drew nothing again.
+
+When the renderer has reset notification and eglMakeCurrent() fails
+with EGL_CONTEXT_LOST or EGL_BAD_CONTEXT, emit lost.
+---
+ render/gles2/renderer.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/render/gles2/renderer.c b/render/gles2/renderer.c
+index e362daee..74a2ea0a 100644
+--- a/render/gles2/renderer.c
++++ b/render/gles2/renderer.c
+@@ -244,6 +244,16 @@ static struct wlr_render_pass *gles2_begin_buffer_pass(struct wlr_renderer *wlr_
+ 
+ 	struct wlr_egl_context prev_ctx = {0};
+ 	if (!wlr_egl_make_current(renderer->egl, &prev_ctx)) {
++		// A context the GPU has reset may refuse to be made current
++		// (EGL_CONTEXT_LOST by EGL_EXT_create_context_robustness; NVIDIA
++		// answers EGL_BAD_CONTEXT, "has been reset"). The reset status in
++		// begin_gles2_buffer_pass() is then never read, so say it here.
++		EGLint error = eglGetError();
++		if (renderer->procs.glGetGraphicsResetStatusKHR &&
++				(error == EGL_CONTEXT_LOST || error == EGL_BAD_CONTEXT)) {
++			wlr_log(WLR_ERROR, "GPU reset (the context cannot be made current)");
++			wl_signal_emit_mutable(&wlr_renderer->events.lost, NULL);
++		}
+ 		return NULL;
+ 	}
+ 
+-- 
+2.56.1
+

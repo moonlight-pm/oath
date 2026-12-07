@@ -1,6 +1,8 @@
-# Oath's two patches (patches/, from forks/wlroots): wlr-screencopy
-# leaves out the software cursor when asked to, and libinput falls back
-# to /dev/input/event* when its udev backend finds nothing.
+# Oath's three patches (patches/, from forks/wlroots): wlr-screencopy
+# leaves out the software cursor when asked to, libinput falls back
+# to /dev/input/event* when its udev backend finds nothing, and the GLES2
+# renderer says it is lost when the GPU reset its context and EGL will not
+# make it current (NVIDIA), so the compositor can make a new one.
 version = "0.20.2"
 license = "MIT"
 description = "wlroots, shared: the compositor library under rivulet (DRM, libinput, GLES2, Xwayland)."

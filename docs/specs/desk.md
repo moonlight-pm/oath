@@ -20,7 +20,7 @@ The desk's packages, built in dependency order by `cargo make pkgs`
 
 | Layer | Packages |
 |-------|----------|
-| Compositor | `rivulet` (`tree = "apps/rivulet"`), `wlroots` 0.20.2 with Oath's two patches (`pkgs/wlroots/patches/`, from `forks/wlroots`) |
+| Compositor | `rivulet` (`tree = "apps/rivulet"`), `wlroots` 0.20.2 with Oath's three patches (`pkgs/wlroots/patches/`, from `forks/wlroots`). After a GPU reset rivulet makes a new renderer; when that fails it tries again after 1 s, then twice as long each time up to 32 s, and its log says so |
 | Wayland | `wayland`, `wayland-protocols`, `libffi`, `expat`, `wl-clipboard` 2.3.0 (`wl-copy`, `wl-paste`: the clipboard from a shell over rivulet's ext-data-control, which Claude Code pastes images with) |
 | GPU | `mesa` 26.2.5 (radeonsi and RADV, compiled by ACO; softpipe; GBM, and EGL, GLES, GL and GLX as libglvnd's vendor, and Vulkan, with the device-select layer; no LLVM), `libglvnd` 1.7.0 (libEGL, libGL, libGLX, libOpenGL, libGLESv2; and `-i386`), `nvidia` 595.104.02 (a recipe, R34), `vulkan-loader`, `vulkan-tools` (`vulkaninfo`), `libdrm` (amdgpu, radeon), `elfutils`' libelf |
 | Input and seat | `libinput` (no libwacom, mtdev or Lua), `libevdev`, `libudev-zero`, `seatd` (seatd, libseat with the seatd, builtin and noop backends) |
