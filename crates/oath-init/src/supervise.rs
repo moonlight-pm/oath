@@ -1166,7 +1166,8 @@ fn take_lines(
 }
 
 /// A log's flood guard. A line the same as the one before it is counted,
-/// not written. Past [`BURST_LINES`] lines or [`BURST_BYTES`] in a
+/// not written; lines that differ only in the time their writer put first
+/// ([`own_time`]) are the same line. Past [`BURST_LINES`] lines or [`BURST_BYTES`] in a
 /// [`BURST_WINDOW`], lines are held back: counted, and the newest
 /// [`HELD_MOST`] bytes of them kept. When the window ends or the service
 /// exits, the guard writes the lines it kept and one line of its own for
@@ -1197,9 +1198,13 @@ impl Gate {
     /// One line (no newline) read at `stamp`; what to write goes to `out`.
     fn line(&mut self, line: &[u8], stamp: &str, now: Instant, out: &mut Vec<u8>) {
         self.roll(stamp, now, out);
-        if self.last.as_deref() == Some(line) {
+        if self.last.as_deref().is_some_and(|last| same_line(last, line)) {
             if self.last_written {
                 self.repeats += 1;
+                // The count's line shows the newest copy, with its own time.
+                if self.last.as_deref() != Some(line) {
+                    self.last = Some(line.to_vec());
+                }
             } else {
                 self.count(1, line.len(), stamp);
             }
@@ -1304,6 +1309,82 @@ impl Gate {
         self.last = None;
         self.last_written = false;
     }
+}
+
+/// Whether two lines say the same thing: equal, or equal past the time each
+/// begins with. A kernel log followed by `dmesg --time-format iso` repeats
+/// one message with a new time on every line, and so do most daemons.
+fn same_line(a: &[u8], b: &[u8]) -> bool {
+    a == b || {
+        let (ta, tb) = (own_time(a), own_time(b));
+        ta > 0 && tb > 0 && a[ta..] == b[tb..]
+    }
+}
+
+/// How many bytes of `line` are a time its writer put first, with the
+/// blanks after it: `2026-12-07T10:18:23,530678-07:00 `, `2026-12-07
+/// 10:18:23.530 `, or the kernel's `[   12.345678] `. 0 when it begins with
+/// neither, or is nothing but the time.
+fn own_time(line: &[u8]) -> usize {
+    let digits = |at: usize, n: usize| {
+        line.get(at..at + n).is_some_and(|d| d.iter().all(u8::is_ascii_digit))
+    };
+    let is = |at: usize, c: u8| line.get(at) == Some(&c);
+    let run = |mut at: usize| {
+        while line.get(at).is_some_and(u8::is_ascii_digit) {
+            at += 1;
+        }
+        at
+    };
+    let mut at;
+    if is(0, b'[') {
+        // [seconds.micros]
+        at = 1;
+        while is(at, b' ') {
+            at += 1;
+        }
+        let secs = run(at);
+        if secs == at || !is(secs, b'.') {
+            return 0;
+        }
+        let frac = run(secs + 1);
+        if frac == secs + 1 || !is(frac, b']') {
+            return 0;
+        }
+        at = frac + 1;
+    } else {
+        // YYYY-MM-DD, T or a blank, HH:MM:SS, a fraction, a zone.
+        if !(digits(0, 4) && is(4, b'-') && digits(5, 2) && is(7, b'-') && digits(8, 2))
+            || !(is(10, b'T') || is(10, b' '))
+            || !(digits(11, 2) && is(13, b':') && digits(14, 2) && is(16, b':') && digits(17, 2))
+        {
+            return 0;
+        }
+        at = 19;
+        if is(at, b'.') || is(at, b',') {
+            at = run(at + 1);
+        }
+        if is(at, b'Z') {
+            at += 1;
+        } else if (is(at, b'+') || is(at, b'-')) && digits(at + 1, 2) {
+            at += 3;
+            if is(at, b':') {
+                at += 1;
+            }
+            if digits(at, 2) {
+                at += 2;
+            }
+        }
+    }
+    let text = at;
+    while is(at, b' ') || is(at, b'\t') {
+        at += 1;
+    }
+    // The time must end at a blank and leave something to compare.
+    if at == text || at == line.len() {
+        return 0;
+    }
+    at
 }
 
 fn stamp_line(out: &mut Vec<u8>, stamp: &str, line: &[u8]) {
@@ -1590,6 +1671,58 @@ mod tests {
         g.close("T4", &mut out);
         g.line(b"other", "T5", now + BURST_WINDOW, &mut out);
         assert_eq!(written(&out), ["oath-init: repeated 1 more times: other", "other"]);
+    }
+
+    #[test]
+    fn lines_that_differ_only_in_their_own_time_repeat() {
+        let (mut g, mut out, now) = (Gate::default(), Vec::new(), Instant::now());
+        let msg = "[drm] [nvidia-drm] Failed to allocate NVKMS video memory for GEM object";
+        for i in 0..660 {
+            let line = format!("2026-12-07T10:18:{:02},530678-07:00 {msg}", i % 60);
+            g.line(line.as_bytes(), "T1", now, &mut out);
+        }
+        g.line(b"2026-12-07T10:29:51,000000-07:00 NVRM: Xid 31", "T2", now, &mut out);
+        // The first copy, a count that shows the newest with its time, then
+        // the line that ended the run.
+        assert_eq!(
+            written(&out),
+            [
+                format!("2026-12-07T10:18:00,530678-07:00 {msg}"),
+                format!(
+                    "oath-init: repeated 659 more times: 2026-12-07T10:18:59,530678-07:00 {msg}"
+                ),
+                "2026-12-07T10:29:51,000000-07:00 NVRM: Xid 31".to_string(),
+            ]
+        );
+    }
+
+    #[test]
+    fn own_time_is_a_time_and_nothing_else() {
+        for (line, n) in [
+            ("2026-12-07T10:18:23,530678-07:00 [drm] x", 33),
+            ("2026-12-07T17:19:34Z x", 21),
+            ("2026-12-07 10:18:23.530 x", 24),
+            ("2026-12-07T10:18:23+0000  x", 26),
+            ("[   12.345678] x", 15),
+            ("[12.3]\tx", 7),
+            // Not a time, or nothing after it: the whole line is compared.
+            ("2026-12-07T10:18:23", 0),
+            ("2026-12-07T10:18:23 ", 0),
+            ("2026-12-07T10:18:23x y", 0),
+            ("2026-12-07 x", 0),
+            ("[drm] x", 0),
+            ("[12] x", 0),
+            ("[12.5 x", 0),
+            ("flood-1", 0),
+            ("", 0),
+        ] {
+            assert_eq!(own_time(line.as_bytes()), n, "{line:?}");
+        }
+        assert!(same_line(b"[ 1.000001] a b", b"[   99.5] a b"));
+        assert!(!same_line(b"[ 1.000001] a b", b"[ 1.000001] a c"));
+        // A count in the text is not a time.
+        assert!(!same_line(b"flood-1", b"flood-2"));
+        assert!(!same_line(b"2026-12-07T10:18:23Z a", b"a"));
     }
 
     #[test]

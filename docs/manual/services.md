@@ -151,7 +151,10 @@ A service's stdout and stderr go to `/oath/log/svc/<name>.log`, one
 line each with a UTC time in front, rotated to `<name>.log.1` past
 256 KiB. PID 1 holds a flood back (R92), so one service cannot bury
 its own log or wait on it. A line that repeats the one before is
-counted: `oath-init: repeated 3600 more times: …`. Past 5,000 lines or
+counted: `oath-init: repeated 3600 more times: …`, which shows the
+newest copy. Lines that differ only in a time the service put first
+(`2026-12-07T10:18:23,530678-07:00 …`, or the kernel's `[   12.345678] …`)
+are the same line. Past 5,000 lines or
 512 KiB in 30 s it holds back the rest of the window, then writes the
 newest 32 KiB of what it held, and `oath-init: held back N lines …`,
 when the window ends or the service exits. So the last lines before a

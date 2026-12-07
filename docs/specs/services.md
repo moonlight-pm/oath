@@ -178,7 +178,10 @@ still starts. PID
 - **Floods (R92).** PID 1 reads a service's pipe (1 MiB) as output
   comes, so a writer waits on its log only past about 100 MB/s or while
   PID 1 is busy. A line that repeats the one before is counted, not
-  written (`oath-init: repeated N more times: …`). Past 5,000 lines or
+  written (`oath-init: repeated N more times: …`, with the newest copy);
+  two lines that differ only in the time their writer put first, an
+  ISO 8601 date and time or the kernel's `[seconds.micros]`, are the same
+  line, so a followed kernel log's flood is one line and a count. Past 5,000 lines or
   512 KiB in 30 s the rest of the window is held back: counted, and the
   newest 32 KiB of it kept, which PID 1 writes with the count
   (`oath-init: held back N lines …`) when the window ends or the service
