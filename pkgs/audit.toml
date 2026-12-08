@@ -150,9 +150,6 @@ compare_repo = "https://chromium.googlesource.com/chromium/src.git"
 compare_tag = "{version}"
 differs_because = "tools/gn/README.md: the release replaces the tree's pointer with GN's own README (read 2026-11-01)"
 
-[cef.age_because]
-source = "Chromium 158.0.8127.107, Chrome 158's Linux stable of 2026-12-01 (Google's post that day), is the only release with the fixes for its 229 CVEs, 21 of them Critical, none known exploited: CVE-2026-141751, CVE-2026-141729, CVE-2026-141885, CVE-2026-141809, CVE-2026-141857, CVE-2026-141692, CVE-2026-141691, CVE-2026-141690, CVE-2026-141887, CVE-2026-141687, CVE-2026-141877, CVE-2026-141728, CVE-2026-141840, CVE-2026-141839, CVE-2026-141683, CVE-2026-141847, CVE-2026-141896, CVE-2026-141903, CVE-2026-141764, CVE-2026-141711 and CVE-2026-141722 (ANGLE, Skia, GPU, SVG, Editing, Layout, Blink, Canvas, Fonts, IndexedDB, Navigation and Preload among them); on CEF 23f1736e (158.0.6, 2026-11-24), the vendor's commit for .89, whose patches it refitted"
-
 [cef.not_affected]
 "CVE-2023-4762" = "fixed in Chrome 116.0.5845.179 (Google's record); this CEF is Chromium 158"
 "CVE-2024-3837" = "fixed in Chrome 124.0.6367.60 (Google's record); this CEF is Chromium 158"
@@ -871,9 +868,6 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
-[linux.age_because]
-source = "7.3.8 (kernel.org, 2026-12-06) is the only 7.3 release with the fix for CVE-2026-143532 (the kernel CNA's record of 2026-12-07, CVSS 7.8 High; oss-security 2026/12/07/3, with a public proof of concept: the SO_REUSEPORT bind cache lets an unprivileged user bind a port another user's IPv4-only service listens on and take its new connections, in any configuration; stable commit 73ff5ef507e6 of upstream f675070191f2) and for the 346 other kernel CNA records against 7.3.7, 68 of them High or Critical since 2026-12-08, none in KEV"
-
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -929,9 +923,6 @@ source = "7.3.8 (kernel.org, 2026-12-06) is the only 7.3 release with the fix fo
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
-
-[linux-build.age_because]
-source = "7.3.8, which moves with pkg:linux: linux.age_because"
 
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"
