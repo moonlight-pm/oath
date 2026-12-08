@@ -871,6 +871,9 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
+[linux.age_because]
+source = "7.3.8 (kernel.org, 2026-12-06) is the only 7.3 release with the fix for CVE-2026-143532 (the kernel CNA's record of 2026-12-07, CVSS 7.8 High; oss-security 2026/12/07/3, with a public proof of concept: the SO_REUSEPORT bind cache lets an unprivileged user bind a port another user's IPv4-only service listens on and take its new connections, in any configuration; stable commit 73ff5ef507e6 of upstream f675070191f2) and for the 346 other kernel CNA records against 7.3.7, 68 of them High or Critical since 2026-12-08, none in KEV"
+
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -926,6 +929,9 @@ compare_tag = "v{version}"
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
+
+[linux-build.age_because]
+source = "7.3.8, which moves with pkg:linux: linux.age_because"
 
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"

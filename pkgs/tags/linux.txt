@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source linux-7.3.7.tar.xz c4cbb90c12f90d59e49320b9ab0b5e7b7de0c15dd56ede5bc0c81ba16b30e59d
-tag v7.3.7 commit c75c928bb4af01748aa107d9fb254e7ac79c49a9 tree 783e441c1ae43b0e8d533aa5e287820fc20416ef
+source linux-7.3.8.tar.xz 92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
+tag v7.3.8 commit 5c986616994475d0e5f56f22dfddd2fadcd2c07b tree c07f927f90ab14b0f163035fa3723b50e1cf6ad3
 signed pgp 647F28654894E3BD457199BE38DBBDC86092693E
-same 96105
+same 96108
 only-in-tag 0

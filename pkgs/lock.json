@@ -1255,19 +1255,19 @@
     ]
   },
   "linux": {
-    "version": "7.3.7",
+    "version": "7.3.8",
     "license": "GPL-2.0-only WITH Linux-syscall-note",
     "by": "plan",
-    "plan": "sha256-7db8a926bf47fb4ab84858db9301c4026113774f665ec8b7759550222fbfd37a",
-    "product": "sha256-a257d69c6b52f6227ba742486136efabbb26c1111aa4aaffe6b72633a8380512",
+    "plan": "sha256-85fe3052f3471f764b9b32696bb15b5917e06483b3d5944a5dddadf9f208c066",
+    "product": "sha256-18916eab0fed37f5f54ac5e5c3508ef626458253f187bfdb3e0695fcfdb5696b",
     "run": []
   },
   "linux-build": {
-    "version": "7.3.7",
+    "version": "7.3.8",
     "license": "GPL-2.0-only WITH Linux-syscall-note",
     "by": "plan",
-    "plan": "sha256-02713b53606c7c02dc4465a25045d896cdd15f78df693419ea5e96fffb9f2888",
-    "product": "sha256-2026f2e7d366c82d7685686ca2c997774f96cb577085340d0d864facea3c333c",
+    "plan": "sha256-9936ca267a16141b92869dbb9226a5915e3b22c378cec3dfb42694b70c6a4412",
+    "product": "sha256-93916651230a0b560317b0bb8125ce696b5ee30f49c70c0236c9107ca55d51fd",
     "run": [
       "elfutils"
     ]
@@ -1472,8 +1472,8 @@
     "version": "595.104.02",
     "license": "LicenseRef-NVIDIA-Driver",
     "by": "plan",
-    "plan": "sha256-87c1469d0b11d56c901e9d21bc54571c84612be695855859c184fa5fd315427b",
-    "product": "sha256-921d37660f0ff0ff53615410520964c8f3474a8c01d04e5a891c983dbabd560c",
+    "plan": "sha256-a3399fbf87611594fc1ab5e2df18c56a472ea44396e72ec6de5caf5e5825bae3",
+    "product": "sha256-acf84c2d009366d55669dfbd7b3e530ed29be0ea466ab9924530fcb04b4eb085",
     "run": [
       "gcc",
       "libdrm",
