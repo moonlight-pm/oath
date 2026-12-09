@@ -273,6 +273,7 @@ tag = "v{version}"
 "GHSA-prqr-xrqh-456q" = "cupsd's get_document() in scheduler/ipp.c checks DefaultPolicyPtr, not the printer's OpPolicy (the advisory): build.sh builds libcups alone, no scheduler"
 "GHSA-xffw-v7h2-9vcf" = "cupsd's add_job() keeps job->job_sheets, which add_job_subscriptions() frees, read in cupsdContinueJob() (scheduler/ipp.c, scheduler/job.c; the advisory): build.sh builds libcups alone, no scheduler"
 "GHSA-xvwj-4wgx-qjpc" = "cupsd's add_job() keeps the separators ipp_read_io() makes for repeated group tags and retags them as job attributes, so ipp_length() in scheduler/job.c and the saved job's ippWriteIO() take strlen(NULL) (the advisory); libcups' own ippWriteIO() skips a separator, whose group tag is IPP_TAG_ZERO: build.sh builds libcups alone, no scheduler"
+"GHSA-572w-qjg6-xvmj" = "cupsd's Set-Job-Attributes takes an out-of-range job-priority, so compare_active_jobs() overflows and cupsdCheckJobs() reads a freed job (scheduler/ipp.c, scheduler/job.c; the advisory, fixed in 2.4.21 by 07e976b5): build.sh builds libcups alone, no scheduler"
 
 [curl]
 cpe = "cpe:2.3:a:haxx:curl"
@@ -508,6 +509,9 @@ compare_tag = "glibc-{version}"
 "CVE-2026-121758" = "ISO-2022-CN-EXT's over-read (BZ 34774): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34774 with this CVE in its NEWS for 2.44.1 and changes iconvdata/iso-2022-cn-ext.c"
 "CVE-2026-126765" = "glob's double free after an allocation failure (BZ 34993): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34993 with this CVE in its NEWS for 2.44.1 and changes posix/glob.c's prefix_array (809fd717 on release/2.44/master)"
 "CVE-2026-124024" = "IBM1390's and IBM1399's over-read from UCS-4 (BZ 34914): fixed in the pin, whose patches/release-2.44-master-556261af.patch lists BZ 34914 with this CVE in its NEWS for 2.44.1, changes iconvdata/ibm1364.c (both encoders' code) and adds tst-iconv-ibm1390; the record, updated 2026-12-03, names 2.3.3 to 2.44 by release, not the branch"
+"CVE-2026-136270" = "OUTPUT_CHARSET reaching AT_SECURE programs (GLIBC-SA-2026-0033; fix 360590d3 on master), a variable only gettext reads: Oath's one setuid program is its own sudo (crates/oath-init/src/bin/sudo.rs), which calls no gettext and clears the environment but TERM and TZ before exec; the store keeps no setuid or setgid bit (crates/oath-core/src/pkg.rs, copy_tree) and util-linux builds with --disable-makeinstall-setuid"
+"CVE-2026-146837" = "catopen's LANG with '/' or '..' (GLIBC-SA-2026-0035, BZ 35137, no fix yet): it needs an attacker who sets LANG for another user's program, and Oath passes none: its sudo keeps only TERM and TZ, its sshd_config (crates/oath-core/src/ssh.rs) has no AcceptEnv, and glibc already ignores it for AT_SECURE programs; a user's own LANG reaches only that user's programs"
+"CVE-2026-146838" = "CP1255's MB_CUR_MAX of 1 in wcrtomb and wcsrtombs (GLIBC-SA-2026-0036; fix 622b721b on master): the record names yi_US as the one locale with that charset (and CP1258 as in none), and pkg:locales builds C.UTF-8 and en_US.UTF-8 alone (pkgs/locales/build.sh)"
 
 [glibc-i386]
 cpe = "cpe:2.3:a:gnu:glibc"
@@ -536,6 +540,9 @@ compare_tag = "glibc-{version}"
 "CVE-2026-121758" = "ISO-2022-CN-EXT's over-read (BZ 34774): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34774 with this CVE in its NEWS for 2.44.1"
 "CVE-2026-126765" = "glob's double free after an allocation failure (BZ 34993): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34993 with this CVE in its NEWS for 2.44.1"
 "CVE-2026-124024" = "IBM1390's and IBM1399's over-read from UCS-4 (BZ 34914): fixed in the pin; patches/release-2.44-master-556261af.patch, pkgs/glibc's, lists BZ 34914 with this CVE in its NEWS for 2.44.1 and changes iconvdata/ibm1364.c; the record, updated 2026-12-03, names 2.3.3 to 2.44 by release, not the branch"
+"CVE-2026-136270" = "OUTPUT_CHARSET reaching AT_SECURE programs (GLIBC-SA-2026-0033), read only by gettext: no i686 program on Oath is setuid or setgid, since the store keeps no such bit (crates/oath-core/src/pkg.rs, copy_tree); Oath's one setuid program is its own x86-64 sudo, as pkgs/glibc's entry says"
+"CVE-2026-146837" = "catopen's LANG with '/' or '..' (GLIBC-SA-2026-0035, BZ 35137, no fix yet): it needs an attacker who sets LANG for another user's program, and Oath passes none (pkgs/glibc's entry: sudo keeps only TERM and TZ, sshd has no AcceptEnv); a user's own LANG reaches only that user's programs"
+"CVE-2026-146838" = "CP1255's MB_CUR_MAX of 1 (GLIBC-SA-2026-0036): yi_US is the one locale with that charset (the record), and pkg:locales builds C.UTF-8 and en_US.UTF-8 alone"
 
 [glslang]
 cpe = "cpe:2.3:a:khronos:glslang"
