@@ -287,9 +287,6 @@ dev_odd = true
 compare_repo = "https://gitlab.freedesktop.org/dbus/dbus"
 compare_tag = "dbus-{version}"
 
-[dbus.age_because]
-source = "1.16.6 (2026-12-08) is the first release with the fix for CVE-2026-143951 (dbus#595; oss-security 2026/12/08/13, upstream's estimate CVSS 3.1 AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H): libdbus took a unicast signal carrying a REPLY_SERIAL as the reply to a method call, so any local client of the system bus could forge replies to a libdbus service's calls and bypass its authorization (root on Ubuntu's SoftwareProperties); BlueZ's bluetoothd, a libdbus service, is on the desk's system bus. Also CVE-2026-143952 (dbus#596), dbus-daemon --system delivering such forged replies"
-
 [dhcpcd]
 cpe = "cpe:2.3:a:dhcpcd_project:dhcpcd"
 repo = "https://github.com/NetworkConfiguration/dhcpcd"
