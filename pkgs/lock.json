@@ -226,7 +226,7 @@
     "version": "1.0.0-beta.26",
     "license": "(MIT OR Apache-2.0) AND MIT AND Apache-2.0 AND ISC AND CC0-1.0 AND LGPL-3.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND MPL-1.1 AND Zlib AND IJG AND libpng-2.0 AND libtiff AND FTL",
     "by": "plan",
-    "plan": "sha256-88002c18094a3dfdd0fec9c4d7fa068aec72e673d7f108864023d19c26287ff9",
+    "plan": "sha256-2dd43c6e032c70a6aa522c617f299eee2fe35dcfe8a8a025e79e781681add1f5",
     "product": "sha256-dae9ee9b1db16bfb9b08f0b75d1f05022a93bcac57f231dc4be64e05ccd390df",
     "run": [
       "node"
@@ -1440,11 +1440,11 @@
     ]
   },
   "node": {
-    "version": "26.14.0",
+    "version": "26.15.0",
     "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND ISC AND Artistic-2.0 AND Unicode-3.0 AND Zlib",
     "by": "plan",
-    "plan": "sha256-3e979e432c83f0405c685bd7b415e02f7cfdfcbab29a0e8d5fa960fdee35b84b",
-    "product": "sha256-57a17fe6e35366d1f0b452bcf80ffed7fa248829ad4c7ab2e962d996b148df46",
+    "plan": "sha256-c76393bbab418d98305748033d1b87dd64cec4505e47d11c96d869db9ab18d96",
+    "product": "sha256-525de004f023bc2e47b5b5bf34cbee4954ec7ae5e7ecd475974586947c28afeb",
     "run": [
       "gcc"
     ]

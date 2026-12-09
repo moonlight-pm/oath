@@ -65,7 +65,7 @@
     },
     {
       "id": "pkg:node",
-      "hash": "sha256-57a17fe6e35366d1f0b452bcf80ffed7fa248829ad4c7ab2e962d996b148df46"
+      "hash": "sha256-525de004f023bc2e47b5b5bf34cbee4954ec7ae5e7ecd475974586947c28afeb"
     },
     {
       "id": "pkg:patch",
@@ -91,7 +91,7 @@
   "run_needs": [
     {
       "id": "pkg:node",
-      "hash": "sha256-57a17fe6e35366d1f0b452bcf80ffed7fa248829ad4c7ab2e962d996b148df46"
+      "hash": "sha256-525de004f023bc2e47b5b5bf34cbee4954ec7ae5e7ecd475974586947c28afeb"
     }
   ]
 }

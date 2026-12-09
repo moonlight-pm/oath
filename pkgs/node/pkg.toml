@@ -5,18 +5,18 @@
 # The full notice, every bundled project's licence, is share/doc/node/LICENSE.
 # It runs the programs Oath packs from npm, each with its own tree (pkg:cf), so
 # no machine keeps a global node_modules.
-version = "26.14.0"
+version = "26.15.0"
 license = "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND ISC AND Artistic-2.0 AND Unicode-3.0 AND Zlib"
 description = "Node.js: the JavaScript runtime, with npm and npx."
 home = "https://nodejs.org/"
 category = "toolchain"
-purl = "pkg:generic/node@26.14.0"
+purl = "pkg:generic/node@26.15.0"
 build = ["python"]
 run = ["gcc"]
 
 [[source]]
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.xz"
-sha256 = "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
-sig = "https://nodejs.org/dist/v26.14.0/SHASUMS256.txt.sig"
-sums = "https://nodejs.org/dist/v26.14.0/SHASUMS256.txt"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.xz"
+sha256 = "b41e7fba2d7ecb25d3a6155bb6a4308023ac1df783e05ae078d3e24340235f4b"
+sig = "https://nodejs.org/dist/v26.15.0/SHASUMS256.txt.sig"
+sums = "https://nodejs.org/dist/v26.15.0/SHASUMS256.txt"
 key = "node"

@@ -1,9 +1,9 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source node-v26.14.0.tar.xz 41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622
-tag v26.14.0 commit 193c052e408b17c35a6c867858c16bcdfe89f5da tree 6e557493777317afcf4fda5deb79d6756b607f44
+source node-v26.15.0.tar.xz b41e7fba2d7ecb25d3a6155bb6a4308023ac1df783e05ae078d3e24340235f4b
+tag v26.15.0 commit d818f1a89471e73fe9d139b743784b7a9d24224c tree 0d7ab31b9ab40e81653a8cc5305abedc3ea79c48
 signed pgp 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
-same 38472
-only-in-tag 14020
+same 38539
+only-in-tag 14019
 differs tools/nix/v8.nix
 adds doc/api/addons.html
 adds doc/api/addons.json
