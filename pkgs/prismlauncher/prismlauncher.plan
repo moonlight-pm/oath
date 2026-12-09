@@ -295,7 +295,7 @@
     },
     {
       "id": "pkg:pipewire",
-      "hash": "sha256-a038882c27fc8cc58c7c2e45307f44293f78636d4d2011f620e962aa4fda4bbd"
+      "hash": "sha256-cc20c2b73b7869540032e8e04fccb0ba25094e60ae9d3759442936bfee4074ab"
     },
     {
       "id": "pkg:qtbase",

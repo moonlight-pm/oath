@@ -13,7 +13,7 @@
     },
     {
       "id": "pkg:bluez",
-      "hash": "sha256-a2ce9760ac0b18838e535656c25d89f7431db8ed0cdd4e5521560d9597eb3e7f"
+      "hash": "sha256-b56f752b27adb01f77f2bfea43db900880d10ff13ec78cc437703347a154e795"
     },
     {
       "id": "pkg:bzip2",
@@ -25,7 +25,7 @@
     },
     {
       "id": "pkg:dbus",
-      "hash": "sha256-accc8e05119b23cc63c39f3586e0ebb788d391e1474f9a8e5c51a92257d88684"
+      "hash": "sha256-721b0d08ec9fb30fba5f095af8bfe3b8b5bb52b44446deb683385c104e966fe4"
     },
     {
       "id": "pkg:diffutils",
@@ -117,7 +117,7 @@
     },
     {
       "id": "pkg:pipewire",
-      "hash": "sha256-a038882c27fc8cc58c7c2e45307f44293f78636d4d2011f620e962aa4fda4bbd"
+      "hash": "sha256-cc20c2b73b7869540032e8e04fccb0ba25094e60ae9d3759442936bfee4074ab"
     },
     {
       "id": "pkg:pkgconf",
@@ -167,7 +167,7 @@
     },
     {
       "id": "pkg:pipewire",
-      "hash": "sha256-a038882c27fc8cc58c7c2e45307f44293f78636d4d2011f620e962aa4fda4bbd"
+      "hash": "sha256-cc20c2b73b7869540032e8e04fccb0ba25094e60ae9d3759442936bfee4074ab"
     }
   ]
 }

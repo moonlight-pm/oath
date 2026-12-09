@@ -21,7 +21,7 @@
     },
     {
       "id": "pkg:dbus",
-      "hash": "sha256-accc8e05119b23cc63c39f3586e0ebb788d391e1474f9a8e5c51a92257d88684"
+      "hash": "sha256-721b0d08ec9fb30fba5f095af8bfe3b8b5bb52b44446deb683385c104e966fe4"
     },
     {
       "id": "pkg:diffutils",
@@ -119,7 +119,7 @@
   "run_needs": [
     {
       "id": "pkg:dbus",
-      "hash": "sha256-accc8e05119b23cc63c39f3586e0ebb788d391e1474f9a8e5c51a92257d88684"
+      "hash": "sha256-721b0d08ec9fb30fba5f095af8bfe3b8b5bb52b44446deb683385c104e966fe4"
     },
     {
       "id": "pkg:glib",
