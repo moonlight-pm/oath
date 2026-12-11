@@ -1304,6 +1304,7 @@ osv = "Go:github.com/restic/restic"
 
 [restic.not_affected]
 "GO-2026-5932" = "the package x/crypto/openpgp, unmaintained; this program does not link it (go list -deps)"
+"GO-2026-7077" = "pkg/sftp's server (RequestServer.Serve, Server.Serve, per the Go vuln DB's symbols) crashes on pipelined OPEN and READ; restic 0.20.0 links pkg/sftp v1.13.11 only as a client (internal/backend/sftp/sftp.go calls sftp.NewClientPipe, and its tree calls no sftp server constructor)"
 
 [rivulet]
 skip = "Oath's own compositor (apps/rivulet): its Rust crates are checked through OSV"
