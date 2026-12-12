@@ -1276,8 +1276,8 @@
     "version": "b11960",
     "license": "MIT AND BSD-2-Clause AND (MIT OR Unlicense) AND (Unlicense OR MIT-0)",
     "by": "plan",
-    "plan": "sha256-6195e9b290d5abbc6c8fcca57377c214fa814135cdd1f21a34dacd875ac8e34d",
-    "product": "sha256-67ead9928463316748e8621e63255a27de3b81675f41dcd9b4ee084b8dfaecf2",
+    "plan": "sha256-e539d4b88f2d9e7d869d035c4d9d21646703fe5aeda91e5fd07190db71690ccf",
+    "product": "sha256-df8a8fcc527a197277e7d7e53540a363ffc48c15ecba7b960335df60f26481bb",
     "run": [
       "gcc",
       "vulkan-loader"
@@ -1509,11 +1509,11 @@
     "run": []
   },
   "pango": {
-    "version": "1.58.2",
+    "version": "1.58.3",
     "license": "LGPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-06c45a0b59176b9b43181611e055ac6d109d1f0aa4cdf67e06e731db5a520927",
-    "product": "sha256-f32334c125dda044b0bf0f3d53e7e1c750ba0f87225c6469b474aaaa0e27f26e",
+    "plan": "sha256-d260c2f3c46002097cc83f93022871466abd2f529bf164f144d71030a8395dda",
+    "product": "sha256-1c0b8cc3191bb9ab5b8fbf15360339e72311ef21590c67a18c0a3a153fbfaad2",
     "run": [
       "glib",
       "harfbuzz",
