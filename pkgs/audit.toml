@@ -274,6 +274,7 @@ tag = "v{version}"
 "GHSA-xffw-v7h2-9vcf" = "cupsd's add_job() keeps job->job_sheets, which add_job_subscriptions() frees, read in cupsdContinueJob() (scheduler/ipp.c, scheduler/job.c; the advisory): build.sh builds libcups alone, no scheduler"
 "GHSA-xvwj-4wgx-qjpc" = "cupsd's add_job() keeps the separators ipp_read_io() makes for repeated group tags and retags them as job attributes, so ipp_length() in scheduler/job.c and the saved job's ippWriteIO() take strlen(NULL) (the advisory); libcups' own ippWriteIO() skips a separator, whose group tag is IPP_TAG_ZERO: build.sh builds libcups alone, no scheduler"
 "GHSA-572w-qjg6-xvmj" = "cupsd's Set-Job-Attributes takes an out-of-range job-priority, so compare_active_jobs() overflows and cupsdCheckJobs() reads a freed job (scheduler/ipp.c, scheduler/job.c; the advisory, fixed in 2.4.21 by 07e976b5): build.sh builds libcups alone, no scheduler"
+"GHSA-w4qm-rj5q-46jx" = "GHSA-572w's fix in 2.4.21 checks job-priority with && where || belongs, so cupsd's set_job_attrs() in scheduler/ipp.c still lets compare_active_jobs() overflow and cupsdCheckJobs() read a freed job (the advisory; fixed in 2.4.x by bcefd204 and master by 2bbba72c): build.sh builds libcups alone, no scheduler"
 
 [curl]
 cpe = "cpe:2.3:a:haxx:curl"
@@ -914,6 +915,7 @@ compare_tag = "v{version}"
 "CVE-2026-145924" = "Xen pciback (XSA-545, config space access validation): boot/config has CONFIG_XEN unset"
 "CVE-2026-145925" = "Xen netback (XSA-546, multicast filter list updates): boot/config has CONFIG_XEN unset"
 "CVE-2026-145926" = "Xen netback (XSA-547, hash configuration after the control ring goes): boot/config has CONFIG_XEN unset"
+"CVE-2026-145927" = "Xen blkback (XSA-544 v2, drivers/block/xen-blkback/xenbus.c freeing the xenbus device before xen_blkif_free()): boot/config has CONFIG_XEN unset, which XEN_BLKDEV_BACKEND needs"
 "CVE-2026-99271" = "ALSA line6 (submit_audio_out_urb): boot/config sets none of SND_USB_POD, PODHD, TONEPORT or VARIAX, so SND_USB_LINE6 is not built"
 "CVE-2026-99272" = "SMB client (SMB2_read): boot/config has CONFIG_CIFS unset"
 "CVE-2026-99273" = "ksmbd (get_file_stream_info): boot/config has CONFIG_SMB_SERVER unset"
@@ -1194,13 +1196,17 @@ tag = "{version}"
 
 [python]
 cpe = "cpe:2.3:a:python:python"
-names = ["cpython"]
+# PSF's records name their vendor "Python Software Foundation", which is not the CPE's
+# `python`: listed here, a record of product CPython with no `repo` still matches
+# (CVE-2026-147483 did not).
+names = ["cpython", "python software foundation"]
 repo = "https://github.com/python/cpython"
 tag = "v{version}"
 
 [python.not_affected]
 "CVE-2021-32052" = "Django's URLValidator (the record), not CPython"
 "CVE-2020-29396" = "Odoo's sandbox (the record), not CPython"
+"CVE-2026-107784" = "tarfile's extraction filters taking a drive-relative path (C:foo) on Windows (the record's title and description, gh-161323): Oath builds CPython for Linux, where no such path exists"
 
 [python-mako]
 cpe = "cpe:2.3:a:sqlalchemy:mako"
