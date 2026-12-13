@@ -411,8 +411,8 @@
     "version": "9.1",
     "license": "LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND ISC",
     "by": "plan",
-    "plan": "sha256-1f93a3771e93bea96d2d0ad2963bb0f1d4542b9cbb92096c46ce63366eed781b",
-    "product": "sha256-f76f0e57fc43dd9b9f27063849b146b16a4bd9633ac13088c249e22ae008a2fb",
+    "plan": "sha256-08e1ac4a6a50eeba858137910969ee736d318d4bdbc289ccdd27e13619675992",
+    "product": "sha256-2ce91e8b58e0c45f0729aeefd8d256312fffab6f7a7b98318aa73b2f55afc3a5",
     "run": [
       "openssl",
       "zlib",
