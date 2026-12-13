@@ -382,6 +382,12 @@ tag = "n{version}"
 "CVE-2025-25468" = "fixed in 2025: d5873be5 (iamf_parse, 2025-01-13) is an ancestor of n9.0.2 (GitHub's compare: 7,285 ahead, 0 behind)"
 "CVE-2025-25469" = "fixed in 2025: d5873be5 (2025-01-13) is an ancestor of n9.0.2 (GitHub's compare: 7,285 ahead, 0 behind)"
 "CVE-2025-1816" = "fixed in 2025: 0526535c (iamf_parse num_parameters, 2025-02-19) is an ancestor of n9.0.2 (GitHub's compare: 7,082 ahead, 0 behind)"
+"CVE-2026-151022" = "the ladspa filter (libavfilter/af_ladspa.c, the record): 9.1's configure has ladspa_filter_deps=\"ladspa libdl\", an external library build.sh does not enable"
+"CVE-2026-151025" = "the stereo3d filter (libavfilter/vf_stereo3d.c, the record): 9.1's configure has stereo3d_filter_deps=\"gpl\", and build.sh builds LGPL (it checks CONFIG_GPL 0)"
+"CVE-2026-151027" = "the drawvg filter (libavfilter/vf_drawvg.c, the record): 9.1's configure has drawvg_filter_deps=\"cairo\", which build.sh does not enable"
+"CVE-2026-151028" = "the vaguedenoiser filter (libavfilter/vf_vaguedenoiser.c; the record says builds with --enable-gpl): 9.1's configure has vaguedenoiser_filter_deps=\"gpl\", and build.sh checks CONFIG_GPL 0"
+"CVE-2026-151031" = "ff_print_pts() in libavfilter/textutils.c (the record): 9.1's libavfilter/Makefile builds textutils.o only for drawtext (libfreetype, libharfbuzz), drawvg (cairo) and qrencode/qrencodesrc (libqrencode), and build.sh enables none of them"
+"CVE-2026-151037" = "the smartblur filter (libavfilter/vf_smartblur.c, the record): 9.1's configure has smartblur_filter_deps=\"gpl swscale\", and build.sh checks CONFIG_GPL 0"
 
 [findutils]
 cpe = "cpe:2.3:a:gnu:findutils"
