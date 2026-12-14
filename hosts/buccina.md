@@ -34,7 +34,11 @@ Overwrite this file when facts change; do not append a diary.
 - **By hand, 2026-11-09, in no profile (R82):** `pkg:aws` `sha256-df1507709e80…` (generation 185), `pkg:mysql` `sha256-bd37c1e35e2c…` (generation 181), `pkg:postgresql` `sha256-1025492e6e7e…` with `pkg:icu` and `pkg:libxml2` (generation 179), each from `aws-cli@d2e61b0` with its uncommitted work, since merged to master. Neither database has a server running.
 - **Heads it took (R72):** `/oath/heads.json` was first written 2026-11-09 by `oath update --record --confirm` (from master's build): the 155 heads it runs; 21 packages run another pin.
 - **Heads it publishes (R72):** generation 175 (2026-11-08) applied the 13 packages Minecraft runs with (`prismlauncher`, `jre-21`, the Qt modules, `certs` and the small libraries), from master `24ca3bb` and `57dc661`, because `oath publish` publishes this machine's pin. buccina runs none of them.
-- **Running now** (read 2026-12-03): output `bcd0394c1ee0` (the 2026-12-03 audit's
+- **Running now** (read 2026-12-14): output `e58caf4a1bf4` (the 2026-12-12 audit's
+  `desk`: llama.cpp and pango 1.58.3 over Linux 7.3.8, perl 5.44.0, node 26.15.0 and
+  dbus 1.16.6 of the nights before), generation 219 with `pkg:ffmpeg` 9.1 from
+  its head (the 12-13 run); none of those nights moved sshd, so the runner's own
+  keep has not yet met a real probation. Before it `bcd0394c1ee0` (the 2026-12-03 audit's
   second `desk`, from a run started by hand: OpenSSL 4.0.4, Linux 7.3.7, libffi
   3.8.2 over the midnight release's CEF 158.0.6, glibc `556261af` and Qt 6.12.1),
   taken at that run's end: generation 209 (212 since the login-key change below),

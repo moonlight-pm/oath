@@ -63,7 +63,15 @@ Overwrite this file when facts change; do not append a diary.
   renderers map none; Steam's and Battle.net's CEF still may. `svc:kmsg`
   (`dmesg --follow --time-format iso`, made by hand 2026-11-21) lost the
   first fault's lines to copies of one line within five minutes: this
-  machine's PID 1 is from before R92.
+  machine's PID 1 is from before R92. Joshua's answers, 2026-12-14:
+  Resizable BAR goes on in the firmware, which is his to set (the card
+  offers BAR1 up to 32 GB, `resource1_resize` `ffc0`; the board is an ASUS
+  ProArt X570-CREATOR WIFI, BIOS 1505, booted by UEFI with BAR1 already
+  above 4 GB); `pkg:nvidia` refuses such a map (R95) and PID 1 keeps the
+  kernel's log (R96), both in releases this machine has not taken, and
+  its update is "not yet". When it runs R96, `svc:kmsg` goes. R95's check
+  has run on no NVIDIA card: try it here first (map dumb buffers until
+  BAR1 is full; the kernel's log then says `Refusing to map`).
 - **GPU (R34):** NVIDIA 595.104.02 (`pkg:nvidia` `48b78914`, a recipe in
   the `desk` profile) with GSP off (`NVreg_EnableGpuFirmware=0`, in
   `host:local.module_options`), capped by `svc:gpu-power` at 250 W with
