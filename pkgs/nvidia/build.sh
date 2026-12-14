@@ -6,6 +6,8 @@
 #   nvidia-uvm), built by pkg:gcc against pkg:linux-build, in
 #   lib/modules/<release>/ with Oath's index (modules.dep names each
 #   module's needs, pkg:linux's among them; PID 1 merges it).
+#   patches/ are Oath's (R95), to nvidia-drm's sources alone: the glue
+#   NVIDIA licenses under MIT, with no binary of NVIDIA's in that module.
 # - Its libraries in lib/, linked by soname. libglvnd's own (libGL,
 #   libEGL, libGLX, libOpenGL, libGLdispatch, libGLES*) come from
 #   pkg:libglvnd instead, and the X server's, GTK's, OpenCL's loader and
@@ -32,6 +34,15 @@ mkdir -p /tmp/nv
 tail -n +"$skip" "$run" | zstd -dc | tar -x --no-same-owner -C /tmp/nv
 cd /tmp/nv
 [ -f kernel/nvidia/nv-kernel.o_binary ]
+for p in "$FILES"/patches/*.patch; do
+	echo "patch ${p##*/}"
+	# Only the MIT-licensed glue may change (R95).
+	if grep '^+++ ' "$p" | grep -qv '^+++ b/kernel/nvidia-drm/'; then
+		echo "${p##*/} changes a file outside kernel/nvidia-drm"
+		exit 1
+	fi
+	patch -p1 -i "$p"
+done
 
 K=/oath/store/pkg/linux-build/live/build
 rel=$(cat "$K/kernelrelease")

@@ -6,6 +6,8 @@
 # with its binaries unchanged and the licence beside them, which build.sh
 # keeps. Before R89 it was a recipe each machine built. No machine's
 # settings live here: GSP off and power caps are one machine's overlay.
+# Oath's one patch (patches/, R95) is to nvidia-drm's MIT-licensed source: a
+# map that begins in one of the card's BARs and ends outside it is refused.
 version = "595.104.02"
 license = "LicenseRef-NVIDIA-Driver"
 description = "NVIDIA's driver: closed kernel modules for pkg:linux, its GL, EGL, Vulkan, GBM and CUDA libraries (and their 32-bit ones), nvidia-smi and GSP firmware."
@@ -14,7 +16,7 @@ category = "graphics"
 purl = "pkg:generic/nvidia@595.104.02"
 build = [
 	"bash", "coreutils", "sed", "grep", "gawk", "findutils", "diffutils", "tar", "zstd", "make",
-	"gcc", "glibc", "elfutils", "linux-build",
+	"patch", "gcc", "glibc", "elfutils", "linux-build",
 ]
 run = [
 	"gcc", "libdrm", "libx11", "libxcb", "libxext", "mesa", "wayland", "libglvnd", "libglvnd-i386",

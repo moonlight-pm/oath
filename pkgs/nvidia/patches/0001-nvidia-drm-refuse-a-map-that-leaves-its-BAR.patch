@@ -1,0 +1,119 @@
+nvidia-drm: refuse a mapping that begins in one of the card's BARs and ends
+outside it.
+
+Oath's, for pkg:nvidia 595.104.02. It changes only
+kernel/nvidia-drm/nvidia-drm-gem-nvkms-memory.c, which NVIDIA licenses under
+MIT and every machine's builder compiles; NVIDIA's binaries stay as shipped.
+
+With BAR1 nearly full (256 MiB without Resizable BAR; a browser's renderers
+mapping video frames fill it), mapMemory() can hand back an address whose
+[address, address + size) runs past the end of BAR1 into the BAR after it.
+ioremap_wc() says "mapping multiple BARs" and maps it all the same, and the
+fault handler gives the process that next BAR's pages: what it writes there
+takes the GPU down for every client until a reboot (novus, 2026-12-07, twice).
+NVIDIA's bug 5762513 is the exhaustion itself and has no fixed driver.
+
+The map now fails with ENOMEM for the process that asked, and the mapping is
+given back. An address in none of the card's BARs is not judged.
+
+--- a/kernel/nvidia-drm/nvidia-drm-gem-nvkms-memory.c	2026-12-14 11:50:45.581652928 -0700
++++ b/kernel/nvidia-drm/nvidia-drm-gem-nvkms-memory.c	2026-12-14 11:52:33.876241360 -0700
+@@ -35,6 +35,10 @@
+ #if defined(NV_BSD)
+ #include <vm/vm_pageout.h>
+ #endif
++#if defined(NV_LINUX)
++#include <linux/pci.h>
++#include <linux/ratelimit.h>
++#endif
+ 
+ static void __nv_drm_gem_nvkms_memory_free(struct nv_drm_gem_object *nv_gem)
+ {
+@@ -166,6 +170,65 @@
+     struct drm_device *dev,
+     const struct nv_drm_gem_object *nv_gem_src);
+ 
++#if defined(NV_LINUX)
++/*
++ * Oath: whether a mapping that begins inside one of the card's memory BARs
++ * also ends inside it. With BAR1 nearly full, mapMemory() has handed back an
++ * address whose range ran past the end of BAR1 into the BAR after it (the
++ * kernel's ioremap said "mapping multiple BARs"). The fault handler then gave
++ * a process that BAR's pages, and what it wrote there took the GPU down for
++ * every client until a reboot. An address in none of the card's BARs is left
++ * to the code below, as NVIDIA ships it.
++ */
++static bool __nv_drm_gem_nvkms_map_stays_in_bar(
++    struct nv_drm_device *nv_dev,
++    void *pPhysicalAddress,
++    size_t size)
++{
++    static DEFINE_RATELIMIT_STATE(said, 10 * HZ, 3);
++    struct device *device = nv_dev->dev->dev;
++    resource_size_t start = (resource_size_t)(uintptr_t)pPhysicalAddress;
++    struct pci_dev *pdev;
++    int bar;
++
++    if (device == NULL || !dev_is_pci(device) || size == 0) {
++        return true;
++    }
++
++    pdev = to_pci_dev(device);
++
++    for (bar = 0; bar < PCI_STD_NUM_BARS; bar++) {
++        resource_size_t first = pci_resource_start(pdev, bar);
++        resource_size_t last = pci_resource_end(pdev, bar);
++
++        if (!(pci_resource_flags(pdev, bar) & IORESOURCE_MEM) ||
++            pci_resource_len(pdev, bar) == 0 ||
++            start < first || start > last) {
++            continue;
++        }
++
++        if (size - 1 <= last - start) {
++            return true;
++        }
++
++        if (__ratelimit(&said)) {
++            NV_DRM_DEV_LOG_ERR(
++                nv_dev,
++                "Refusing to map %zu bytes at offset 0x%llx of BAR%d, which "
++                "is 0x%llx bytes: the mapping would leave it",
++                size,
++                (unsigned long long)(start - first),
++                bar,
++                (unsigned long long)pci_resource_len(pdev, bar));
++        }
++
++        return false;
++    }
++
++    return true;
++}
++#endif
++
+ static int __nv_drm_gem_nvkms_map(
+     struct nv_drm_gem_nvkms_memory *nv_nvkms_memory)
+ {
+@@ -210,6 +273,21 @@
+         goto done;
+     }
+ 
++#if defined(NV_LINUX)
++    if (!__nv_drm_gem_nvkms_map_stays_in_bar(
++            nv_dev,
++            nv_nvkms_memory->pPhysicalAddress,
++            nv_nvkms_memory->base.base.size)) {
++        nvKms->unmapMemory(nv_dev->pDevice,
++                           pMemory,
++                           NVKMS_KAPI_MAPPING_TYPE_USER,
++                           nv_nvkms_memory->pPhysicalAddress);
++        nv_nvkms_memory->pPhysicalAddress = NULL;
++        ret = -ENOMEM;
++        goto done;
++    }
++#endif
++
+     nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap_wc(
+             (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
+             nv_nvkms_memory->base.base.size);

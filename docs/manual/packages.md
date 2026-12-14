@@ -77,7 +77,7 @@ data they load; `oath ls --kind pkg` lists every one on a machine.
 | `font-noto`, `font-noto-cjk`, `font-noto-emoji`, `font-iosevka-term-slab` | typefaces |
 | `sola`, `sola-*` | Sola's packs, from Sola's own repository, pinned by hash |
 | `steam` | a recipe, `present=false` ([Recipes](#recipes)) |
-| `nvidia` | NVIDIA's driver, as NVIDIA ships it ([NVIDIA](#nvidia)) |
+| `nvidia` | NVIDIA's driver, its binaries as NVIDIA ships them ([NVIDIA](#nvidia)) |
 | `*-i386` | 32-bit libraries for Steam's games |
 
 Every pack but Sola's is made on the build host from pinned sources: the Oath
@@ -844,7 +844,14 @@ its files unchanged and the licence beside them, so the package has
 every file of NVIDIA's as it ships, and the licence in
 `share/licenses/nvidia/`. The build host compiles its kernel modules
 against `pkg:linux-build`, and each release carries the package built
-for its kernel. Its modules load only for an NVIDIA card. Driver 595
+for its kernel. One source file of the `nvidia-drm` module, which NVIDIA
+licenses under MIT, carries Oath's patch (R95): a process's map of GPU
+memory that would run past the end of the card's BAR fails with
+`ENOMEM` and a line in the kernel's log (`Refusing to map … the mapping
+would leave it`), where NVIDIA's code maps it and the GPU faults for
+every client. A card with a 256 MiB BAR1 can still run out of it;
+Resizable BAR in the firmware is the cure. Its modules load only for an
+NVIDIA card. Driver 595
 runs GeForce GTX 16 and RTX 20 cards and newer; an older card gets no
 driver, and the screen is the firmware's ([Boot](using.md)). A machine
 that has it absent:
