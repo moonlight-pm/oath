@@ -152,7 +152,8 @@ resumes it after, which keeps video memory (PID 1 gives `nvidia`
 `NVreg_PreserveVideoMemoryAllocations=1`). On a machine that offers no
 sleep the apply exits 1 with `this machine offers no sleep`; when the
 kernel refuses (a device would not suspend), the hint is
-`sudo dmesg | tail -n 30`.
+`sudo dmesg | tail -n 30` (`oath logs kernel` has the same lines, and
+earlier boots').
 
 A change that can cut off SSH goes on **probation** once applied:
 

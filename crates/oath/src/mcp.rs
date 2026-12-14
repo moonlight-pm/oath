@@ -870,10 +870,11 @@ fn tools() -> Vec<Tool> {
             "logs",
             &format!(
                 "Output of `svc:<name>`, `net:net0` (the DHCP client), `plan:<name>` (its last \
-                 build), or PID 1 (no id). {DATA}"
+                 build), `kernel` (the kernel's messages, kept across boots), or PID 1 (no id). \
+                 {DATA}"
             ),
             vec![
-                p("id", Ty::Str, false, "Whose output; none for PID 1."),
+                p("id", Ty::Str, false, "Whose output (`kernel`: the kernel's); none for PID 1."),
                 p("lines", Ty::Int { min: 1, max: 10_000 }, false, "Last N lines (50)."),
                 p(
                     "exits",

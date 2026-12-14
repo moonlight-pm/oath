@@ -270,6 +270,10 @@ fn real_main() -> Result<(), String> {
     // sshd and DHCP first, then the deferred KMS and sound modules.
     splash::say("Starting services");
     sup.converge();
+    // What the kernel has said so far is in its log before a display
+    // driver loads.
+    sup.follow_kernel();
+    sup.pump_logs();
     splash::say("Loading display and sound drivers");
     load_modules(false);
     fallback_display();
@@ -298,6 +302,8 @@ fn run(
     resumes: Vec<f64>,
 ) -> ! {
     let mut probation = probation::Watch::default();
+    // A PID 1 resumed from one that kept no kernel log starts it here.
+    sup.follow_kernel();
     loop {
         let pass = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let up = step(&mut sup, &listener, &mut probation, &mut hot);

@@ -422,6 +422,17 @@ steps = [
 ]
 
 [[case]]
+name = "kernel-log"
+about = "PID 1 keeps the kernel's messages in /oath/log/kernel.log (`oath logs kernel`): this boot's from its first line, each new record as a line, copies of one record as a count. A PID 1 that re-executes reads on from where it stopped, and a reboot keeps the log and adds the next boot's."
+metal = true
+steps = [
+  { run = '''date +%s%N > $HOME/kernel.token; t=$(cat $HOME/kernel.token); sudo sh -c "for i in 1 2 3 4; do echo kernel-log-same $t > /dev/kmsg; done; echo kernel-log-end $t > /dev/kmsg"; sleep 1; oath logs kernel -n 100000 > /tmp/kernel.log; grep -m1 'Linux version' /tmp/kernel.log; grep "$t" /tmp/kernel.log''', expect = ["] Linux version ", "] kernel-log-same ", "oath-init: repeated 3 more times: [", "] kernel-log-end "] },
+  { run = '''t=$(cat $HOME/kernel.token); sudo oath reexec-init /lib/oath/init && sudo sh -c "echo kernel-log-after $t > /dev/kmsg"; sleep 1; oath logs kernel -n 100000 > /tmp/kernel.log; echo END=$(grep -c "kernel-log-end $t" /tmp/kernel.log) AFTER=$(grep -c "kernel-log-after $t" /tmp/kernel.log)''', expect = ["PID 1 runs /lib/oath/init", "END=1 AFTER=1"] },
+  { reboot = "catalog" },
+  { run = '''t=$(cat $HOME/kernel.token); rm -f $HOME/kernel.token; oath logs kernel -n 100000 | awk -v t="kernel-log-after $t" 'index($0, t) { kept = 1 } kept && /Linux version/ { next_boot = 1 } END { print (kept && next_boot) ? "kept-then-the-next-boot" : "lost" }'; ls -l /oath/log/kernel.log''', expect = ["kept-then-the-next-boot", "root"] },
+]
+
+[[case]]
 name = "pid1-panic-resumes"
 about = "A panic in PID 1's main loop re-executes PID 1 with its state: services keep running and stay supervised."
 metal = true

@@ -8,6 +8,7 @@ use std::ffi::CString;
 use std::fs;
 use std::io::{ErrorKind, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::unix::fs::OpenOptionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -26,6 +27,16 @@ use crate::{applied, log};
 /// Service logs: `/oath/log/<kind>/<name>.log`, plus `.1` after rotation.
 pub const LOG_ROOT: &str = "/oath/log";
 const LOG_MAX: u64 = 256 * 1024;
+/// The kernel's own log, which PID 1 keeps as it keeps a service's:
+/// `/oath/log/kernel.log`, through a flood guard, across boots. It is larger
+/// than a service's, since what the kernel said before a fault is often the
+/// only account of it (novus, 2026-12-07) and no exit log stands behind it:
+/// a flood at the guard's limit takes four minutes to rotate one file out.
+pub const KERNEL_ID: &str = "kernel";
+const KERNEL_DEV: &str = "/dev/kmsg";
+const KERNEL_LOG_MAX: u64 = 4 * 1024 * 1024;
+/// The records one pump takes from the kernel: ten boots' worth.
+const KERNEL_READS: usize = 16 * 1024;
 /// A log's flood guard ([`Gate`]): past this many lines or bytes in one
 /// window, the window's other lines are held back and counted. The busiest
 /// window measured on five machines in normal running was about 1,300 lines
@@ -152,6 +163,8 @@ pub struct Supervisor {
     /// Each log's flood guard, by id. Not handed over: a resumed PID 1
     /// starts each count afresh.
     gates: HashMap<String, Gate>,
+    /// `/dev/kmsg`, read from where it stands ([`Supervisor::follow_kernel`]).
+    kernel: Option<fs::File>,
 }
 
 /// Everything the supervisor knows, for a PID 1 that execs itself after a
@@ -171,6 +184,10 @@ pub struct State {
     /// `Survivors`: the id, the pipe's fd and what it has not logged yet.
     #[serde(default)]
     survivors: Vec<(String, i32, Vec<u8>)>,
+    /// `/dev/kmsg`'s fd, which keeps its place across the exec: the next
+    /// PID 1 reads on from the record after the last one logged.
+    #[serde(default)]
+    kernel: Option<i32>,
 }
 
 impl State {
@@ -181,7 +198,12 @@ impl State {
 
     /// The log pipes it names, which the exec must let through.
     pub fn fds(&self) -> Vec<i32> {
-        self.kids.iter().filter_map(|k| k.out).chain(self.survivors.iter().map(|s| s.1)).collect()
+        self.kids
+            .iter()
+            .filter_map(|k| k.out)
+            .chain(self.survivors.iter().map(|s| s.1))
+            .chain(self.kernel)
+            .collect()
     }
 }
 
@@ -249,6 +271,7 @@ impl Supervisor {
                     Some((s.id, std::os::fd::IntoRawFd::into_raw_fd(s.out?), s.partial))
                 })
                 .collect(),
+            kernel: self.kernel.take().map(std::os::fd::IntoRawFd::into_raw_fd),
         }
     }
 
@@ -308,6 +331,10 @@ impl Supervisor {
                 Survivors { id, out: Some(unsafe { fs::File::from_raw_fd(fd) }), partial }
             })
             .collect();
+        s.kernel = state.kernel.map(|fd| {
+            unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) };
+            unsafe { fs::File::from_raw_fd(fd) }
+        });
         s
     }
 
@@ -655,6 +682,61 @@ impl Supervisor {
         }
     }
 
+    /// Keep the kernel's log from here on: from the record after the last
+    /// one a PID 1 before this one logged (its fd came with the handoff),
+    /// else from the oldest the kernel still holds, which at boot is its
+    /// first. Nothing is read while there is nowhere to write it.
+    pub fn follow_kernel(&mut self) {
+        if self.kernel.is_some() || !Path::new(LOG_ROOT).is_dir() {
+            return;
+        }
+        match fs::OpenOptions::new().read(true).custom_flags(libc::O_NONBLOCK).open(KERNEL_DEV) {
+            Ok(dev) => self.kernel = Some(dev),
+            Err(e) => log(&format!("{KERNEL_DEV}: {e}; the kernel's log is not kept")),
+        }
+    }
+
+    /// Move the kernel's new records into its log, a line each.
+    fn pump_kernel(&mut self) {
+        let Some(dev) = self.kernel.as_mut() else { return };
+        let gate = gate(&mut self.gates, KERNEL_ID);
+        let (stamp, now) = (now_rfc3339(), Instant::now());
+        let mut text = Vec::new();
+        // One read is one record, and none is longer than this.
+        let mut record = [0u8; 8 * 1024];
+        let mut failed = None;
+        for _ in 0..KERNEL_READS {
+            match dev.read(&mut record) {
+                Ok(0) => break,
+                Ok(n) => {
+                    if let Some(line) = kernel_line(&record[..n]) {
+                        gate.line(&line, &stamp, now, &mut text);
+                    }
+                }
+                Err(e) => match e.raw_os_error() {
+                    // The kernel wrote over records before they were read,
+                    // and reads on from the oldest it has.
+                    Some(libc::EPIPE) => {
+                        let lost = "oath-init: the kernel wrote over records before they were read";
+                        gate.line(lost.as_bytes(), &stamp, now, &mut text);
+                    }
+                    // A record longer than a read is skipped.
+                    Some(libc::EINTR | libc::EINVAL) => {}
+                    Some(libc::EAGAIN) => break,
+                    _ => {
+                        failed = Some(e);
+                        break;
+                    }
+                },
+            }
+        }
+        append_log(KERNEL_ID, &text);
+        if let Some(e) = failed {
+            log(&format!("{KERNEL_DEV}: {e}; the kernel's log stops here"));
+            self.kernel = None;
+        }
+    }
+
     /// Move child output into the log files.
     pub fn pump_logs(&mut self) {
         for kid in self.kids.values_mut() {
@@ -664,6 +746,7 @@ impl Supervisor {
             pump_pipe(&s.id, &mut s.out, &mut s.partial, gate(&mut self.gates, &s.id));
         }
         self.survivors.retain(|s| s.out.is_some());
+        self.pump_kernel();
         // A window that ended in quiet still says what it held back.
         let (stamp, now) = (now_rfc3339(), Instant::now());
         for (id, gate) in &mut self.gates {
@@ -695,6 +778,7 @@ impl Supervisor {
             .values()
             .filter_map(|k| k.out.as_ref())
             .chain(self.survivors.iter().filter_map(|s| s.out.as_ref()))
+            .chain(self.kernel.as_ref())
             .map(|f| libc::pollfd { fd: f.as_raw_fd(), events: libc::POLLIN, revents: 0 })
             .collect();
         let ms = most.as_millis().min(i32::MAX as u128) as i32;
@@ -1387,6 +1471,19 @@ fn own_time(line: &[u8]) -> usize {
     at
 }
 
+/// One `/dev/kmsg` record as a log line, `[   12.345678] text`: the time
+/// since boot, as `dmesg` shows it. A record is
+/// `level,sequence,microseconds,flags[,…];text` and then a line for each of
+/// its properties (` SUBSYSTEM=usb`), which are left out.
+fn kernel_line(record: &[u8]) -> Option<Vec<u8>> {
+    let at = record.iter().position(|b| *b == b';')?;
+    let micros: u64 = std::str::from_utf8(&record[..at]).ok()?.split(',').nth(2)?.parse().ok()?;
+    let text = record[at + 1..].split(|b| *b == b'\n').next()?;
+    let mut line = format!("[{:5}.{:06}] ", micros / 1_000_000, micros % 1_000_000).into_bytes();
+    line.extend_from_slice(text);
+    Some(line)
+}
+
 fn stamp_line(out: &mut Vec<u8>, stamp: &str, line: &[u8]) {
     out.extend_from_slice(stamp.as_bytes());
     out.push(b' ');
@@ -1423,7 +1520,8 @@ fn rotated(path: &Path) -> PathBuf {
     PathBuf::from(old)
 }
 
-/// Append to a log, rotating to `.1` past 256 KiB (one old file kept).
+/// Append to a log, rotating to `.1` past 256 KiB, or 4 MiB for the
+/// kernel's (one old file kept).
 pub fn append_log(id: &str, bytes: &[u8]) {
     if bytes.is_empty() {
         return;
@@ -1435,7 +1533,8 @@ pub fn append_log(id: &str, bytes: &[u8]) {
         }
         let _ = fs::create_dir_all(d);
     }
-    if fs::metadata(&path).map(|m| m.len() > LOG_MAX).unwrap_or(false) {
+    let most = if id == KERNEL_ID { KERNEL_LOG_MAX } else { LOG_MAX };
+    if fs::metadata(&path).map(|m| m.len() > most).unwrap_or(false) {
         let _ = fs::rename(&path, rotated(&path));
     }
     if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(&path) {
@@ -1547,9 +1646,21 @@ mod tests {
         sup.tasks.insert(42, "verify".into());
         let (read, write) = pipe().unwrap();
         sup.survivors.push(Survivors { id: "svc:d".into(), out: Some(read), partial: vec![b'x'] });
-        let text = serde_json::to_string(&sup.export()).unwrap();
+        // The kernel's log keeps its place: the same open file goes over.
+        let (kernel, _its_writer) = pipe().unwrap();
+        let kernel_fd = kernel.as_raw_fd();
+        sup.kernel = Some(kernel);
+        let state = sup.export();
+        assert!(state.fds().contains(&kernel_fd), "the exec lets it through");
+        let text = serde_json::to_string(&state).unwrap();
         assert!(sup.pending.is_empty() && sup.failed.is_empty(), "export hands everything over");
+        assert!(sup.kernel.is_none());
+        // A PID 1 from before the kernel's log hands none over.
+        let mut older: Value = serde_json::from_str(&text).unwrap();
+        older.as_object_mut().unwrap().remove("kernel");
+        assert!(serde_json::from_value::<State>(older).unwrap().kernel.is_none());
         let back = Supervisor::import(serde_json::from_str(&text).unwrap());
+        assert_eq!(back.kernel.as_ref().map(AsRawFd::as_raw_fd), Some(kernel_fd));
         assert_eq!(back.pending[0].id, "svc:a");
         assert!(back.pending[0].due > Instant::now() + Duration::from_secs(3));
         assert_eq!(back.failed["svc:b"], (spec, prog));
@@ -1723,6 +1834,29 @@ mod tests {
         // A count in the text is not a time.
         assert!(!same_line(b"flood-1", b"flood-2"));
         assert!(!same_line(b"2026-12-07T10:18:23Z a", b"a"));
+    }
+
+    #[test]
+    fn a_kernel_record_is_a_line_with_its_time_since_boot() {
+        let line = |record: &[u8]| kernel_line(record).map(|l| String::from_utf8(l).unwrap());
+        assert_eq!(
+            line(b"6,339,5140900,-;NET: Registered PF_INET protocol family\n").as_deref(),
+            Some("[    5.140900] NET: Registered PF_INET protocol family")
+        );
+        // Its properties are left out, and a later `;` is text.
+        assert_eq!(
+            line(b"4,1203,123456789012,-,caller=T71;usb 1-1: new; high-speed\n SUBSYSTEM=usb\n")
+                .as_deref(),
+            Some("[123456.789012] usb 1-1: new; high-speed")
+        );
+        assert_eq!(line(b"3,7,0,c;x").as_deref(), Some("[    0.000000] x"));
+        // Two records that differ only in their time repeat (the guard's count).
+        let a = line(b"3,8,1000001,-;oops\n").unwrap();
+        let b = line(b"3,9,2500000,-;oops\n").unwrap();
+        assert!(same_line(a.as_bytes(), b.as_bytes()));
+        for bad in [&b""[..], b"no semicolon", b"6,339;no time", b"6,339,soon,-;x"] {
+            assert_eq!(line(bad), None, "{:?}", String::from_utf8_lossy(bad));
+        }
     }
 
     #[test]

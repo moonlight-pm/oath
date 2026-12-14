@@ -167,8 +167,13 @@ restart's output cannot rotate them away: `oath logs svc:<name>
 DHCP client writes to `/oath/log/net/net0.log` (`oath logs net:net0`).
 PID 1's events (`/oath/log/init.jsonl`) and those of each `oath` command
 run as root (`oath.jsonl`) rotate the same way, to `.1`.
-The kernel's own messages are in `dmesg`, for this boot only. No log
-keeps them across a reboot.
+PID 1 keeps the kernel's own messages too (R96), in
+`/oath/log/kernel.log`: `oath logs kernel`. Each line has the UTC time
+PID 1 read it and the kernel's time since boot,
+`2026-12-14T19:02:11Z [   12.345678] usb 1-1: new high-speed USB device`;
+a boot begins at `[    0.000000] Linux version`. The log goes through
+the same flood guard, rotates to `kernel.log.1` past 4 MiB, and
+outlives a reboot. `dmesg` has this boot only.
 
 ## Add and remove a service
 

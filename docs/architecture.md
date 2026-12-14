@@ -125,6 +125,9 @@ btrfs
   output.json              the release this machine runs, from `oath update` (R38) or the install (R45)
   heads.json               the head of each package `oath update`, `oath add` or `oath new` took, and who signed it (R72)
   log/init.log             PID 1's messages (`oath logs`)
+  log/kernel.log           the kernel's messages, read from /dev/kmsg by PID 1,
+                           across boots, rotated to .1 past 4 MiB
+                           (`oath logs kernel`, R96)
   log/svc/<name>.log       each service's stdout+stderr, UTC-stamped,
                            rotated to .1 past 256 KiB (`oath logs svc:<name>`);
                            floods held back, repeats counted (R92)

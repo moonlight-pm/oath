@@ -175,6 +175,12 @@ still starts. PID
   `.1` past 256 KiB (one old file kept). PID 1's own messages go to
   `/oath/log/init.log`. `oath logs svc:<name>` and `oath logs` read
   them (`-n` lines, default 50).
+- **The kernel's log (R96).** PID 1 reads `/dev/kmsg` into
+  `/oath/log/kernel.log`: a record a line, `[seconds.micros] text` after
+  PID 1's stamp, its properties left out, through the same guard, rotated
+  past 4 MiB. It starts before the display drivers load, from the oldest
+  record the kernel holds. The open file crosses a re-exec (R73), so a
+  resumed PID 1 reads on from the next record. `oath logs kernel`.
 - **Floods (R92).** PID 1 reads a service's pipe (1 MiB) as output
   comes, so a writer waits on its log only past about 100 MB/s or while
   PID 1 is busy. A line that repeats the one before is counted, not

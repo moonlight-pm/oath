@@ -230,7 +230,8 @@ enum Cmd {
         lines: Option<usize>,
     },
     /// Output of a service (`svc:<name>`), the DHCP client (`net:net0`), the
-    /// last build of a plan (`plan:<name>`), or PID 1 itself (no id).
+    /// last build of a plan (`plan:<name>`), the kernel (`kernel`: its
+    /// messages across boots, as PID 1 keeps them), or PID 1 itself (no id).
     Logs {
         id: Option<String>,
         /// Last N lines.
@@ -875,6 +876,7 @@ fn run() -> oath_core::Result<i32> {
         ),
         Some(Cmd::Logs { id, lines, exits }) => {
             let path = match &id {
+                Some(id) if id == "kernel" && !exits => cli.root.join("log/kernel.log"),
                 Some(id) => {
                     let id: ObjectId = id.parse()?;
                     let file = if exits { "exit.log" } else { "log" };
@@ -908,7 +910,7 @@ fn run() -> oath_core::Result<i32> {
                 return Err(Error::hint(
                     format!("no log at {}", path.display()),
                     "services log to /oath/log/svc/<name>.log once they have run, \
-                     builds to /oath/log/plan/<name>.log",
+                     builds to /oath/log/plan/<name>.log, the kernel to /oath/log/kernel.log",
                 ));
             }
             let all: Vec<&str> = text.lines().collect();

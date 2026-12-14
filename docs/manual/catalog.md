@@ -45,9 +45,9 @@ except the SSH host's private key and `login/`, which are root's;
 `oath get` is the supported way. If a kind is not under
 `/oath/schema`, it does not exist. Spec, status and `INDEX.md` are
 replaced atomically (temp file, fsync, rename), so a reader never sees
-half of one. Logs are appended to. Past 256 KiB a log moves to
-`<file>.1`, one old file kept; `apply.jsonl` stays whole, and a plan's
-`.1` is its build before.
+half of one. Logs are appended to. Past 256 KiB (4 MiB for the
+kernel's) a log moves to `<file>.1`, one old file kept; `apply.jsonl`
+stays whole, and a plan's `.1` is its build before.
 
 ## Kinds
 
