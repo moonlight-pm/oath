@@ -178,7 +178,7 @@
     "version": "158.0.6+g23f1736+chromium-158.0.8127.107",
     "license": "BSD-3-Clause AND LicenseRef-Chromium-Credits",
     "by": "plan",
-    "plan": "sha256-8568fcb67410c0e9ef7e4a5b2ada0fba90be9323fda8ce003c68a62dda9b14f8",
+    "plan": "sha256-4a8176d762c0c6c9ab416e5a792750aee2fa926c6bb226855b6e3f1793711c4c",
     "product": "sha256-2c05d56d4310d08adcf302caee9dae59e672f27b93dc4f1960383b50f35f8052",
     "run": [
       "glib",
@@ -1472,8 +1472,8 @@
     "version": "595.104.02",
     "license": "LicenseRef-NVIDIA-Driver",
     "by": "plan",
-    "plan": "sha256-a3399fbf87611594fc1ab5e2df18c56a472ea44396e72ec6de5caf5e5825bae3",
-    "product": "sha256-acf84c2d009366d55669dfbd7b3e530ed29be0ea466ab9924530fcb04b4eb085",
+    "plan": "sha256-209dc915a967f35d489c6b5ee1cad61f2797a7875c7c4b2362c924ffd43858a1",
+    "product": "sha256-8e84a59e072cbc2a92c866317cfe2de56c2bfb91c7a397dd074010dada4e98f9",
     "run": [
       "gcc",
       "libdrm",

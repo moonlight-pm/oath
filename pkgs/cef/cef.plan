@@ -9,7 +9,7 @@
     },
     {
       "id": "pkg:at-spi2-core",
-      "hash": "sha256-da9d824eed12dd5d31093b59b67c6cf9e757db938128e332639495137f80906d"
+      "hash": "sha256-cebca02a29cf0391ec2265538dc22b435c2c2caf12d0d83f53ebbcb692926161"
     },
     {
       "id": "pkg:bash",
@@ -37,7 +37,7 @@
     },
     {
       "id": "pkg:dbus",
-      "hash": "sha256-accc8e05119b23cc63c39f3586e0ebb788d391e1474f9a8e5c51a92257d88684"
+      "hash": "sha256-721b0d08ec9fb30fba5f095af8bfe3b8b5bb52b44446deb683385c104e966fe4"
     },
     {
       "id": "pkg:diffutils",
@@ -209,7 +209,7 @@
     },
     {
       "id": "pkg:pango",
-      "hash": "sha256-f32334c125dda044b0bf0f3d53e7e1c750ba0f87225c6469b474aaaa0e27f26e"
+      "hash": "sha256-1c0b8cc3191bb9ab5b8fbf15360339e72311ef21590c67a18c0a3a153fbfaad2"
     },
     {
       "id": "pkg:patch",
@@ -279,7 +279,7 @@
     },
     {
       "id": "pkg:at-spi2-core",
-      "hash": "sha256-da9d824eed12dd5d31093b59b67c6cf9e757db938128e332639495137f80906d"
+      "hash": "sha256-cebca02a29cf0391ec2265538dc22b435c2c2caf12d0d83f53ebbcb692926161"
     },
     {
       "id": "pkg:cups",
@@ -287,7 +287,7 @@
     },
     {
       "id": "pkg:dbus",
-      "hash": "sha256-accc8e05119b23cc63c39f3586e0ebb788d391e1474f9a8e5c51a92257d88684"
+      "hash": "sha256-721b0d08ec9fb30fba5f095af8bfe3b8b5bb52b44446deb683385c104e966fe4"
     },
     {
       "id": "pkg:expat",
