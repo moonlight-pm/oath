@@ -6,7 +6,7 @@ What exists and what is missing. Design: [specs/](specs/); priority:
 **Status:** `shipped` works and is tested · `partial` works with
 gaps · `target` designed, not built.
 
-**As of:** 2026-12-04
+**As of:** 2026-12-14
 
 ## Core
 

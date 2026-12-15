@@ -324,7 +324,8 @@ writ use                   # local: loaded: model.gguf, a 16384-token context, o
 writ llama stop            # free what it holds
 ```
 
-`writ use local` takes the only `.gguf` in that directory, or
+`writ use local` takes the only `.gguf` in that directory (all shards of a
+split `*-00001-of-NNNNN.gguf` set count as one model), or
 `--model`, and once it has loaded saves what it settled on in
 `~/.config/writ/local.json`. A later `writ use local` starts from those
 settings, and new ones restart a server that has others. `writ do`,
@@ -337,20 +338,24 @@ foreground, with its log on the terminal. It saves nothing.
 
 | Option | |
 |--------|---|
-| `--model FILE` | A name in `~/.local/share/writ/models`, or a path |
+| `--model FILE` | A name in `~/.local/share/writ/models`, or a path. For a split GGUF, sibling shards in the same directory are opened too |
 | `--threads N` | CPU threads. Default: the server's choice |
 | `--context N` | Context size in tokens. For `use`: 32768 with a GPU, or 16384. For `serve`: 16384 |
 | `--gpu` | Give the box the GPU, and put the whole model on it. NVIDIA's only |
 | `--cpu` | Do not. For `use`, the GPU is the default if the machine has one; for `serve`, the CPU |
 | `--gpu-share P` | Hold the server to P percent of the GPU's time, 1 to 100, by stopping it for the rest of each 100 ms. Implies `--gpu`. For `use`: 40 |
 | `--mtp`, `--no-mtp` | Draft with the model's own MTP layer, for a file that has one. A file without it does not load. Default: off |
+| `--ple-cpu`, `--no-ple-cpu` | Keep per-layer token embeddings (e.g. Qwen 4's PLE table) in host RAM (`-ot per_layer_token_embd=CPU`). Default: off |
+| `--lazy`, `--no-lazy` | Force on-demand mmap loading for lazy tensors (`--load-mode mmap --lazy-mode on`). Default: server's `auto` |
+| `--cpu-moe N` | Spill `N` MoE expert layers to host RAM (`--n-cpu-moe N`; `0` turns it off) |
 | `-- ARGS` | For `serve`: passed to `llama-server`, in the box |
 
 The server is `/bin/llama-server`. `home` starts it through `sudo -u
 work`, and it runs as `work`, in a box of its own: `/bin`, `/lib` and
 `/oath/store` read-only, a 256 MiB `/tmp`, the socket's directory, and
-no `/etc`, home, `/work` or network. The model comes in through one
-read-only descriptor. `--gpu` adds `/dev/nvidiactl` and `/dev/nvidia<N>`,
+no `/etc`, home, `/work` or network. The model — or each shard of a split
+GGUF — comes in through read-only descriptors linked under a read-only
+`/model/<name>`. `--gpu` adds `/dev/nvidiactl` and `/dev/nvidia<N>`,
 and no other GPU node: not `/dev/dri`, `/dev/nvidia-modeset`,
 `/dev/nvidia-caps` or `/dev/nvidia-uvm`.
 No port is open: `home` reaches it through a socket in

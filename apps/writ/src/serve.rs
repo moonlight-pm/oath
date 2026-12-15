@@ -29,8 +29,11 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const SERVER: &str = "/bin/llama-server";
-/// Where the socket is in the box. The model is its descriptor: see `model_in_box`.
+/// Where the socket is in the box. Model files appear under `/model/<name>` as symlinks to descriptors.
 const SOCKET_DIR_IN_BOX: &str = "/sock";
+const MODEL_DIR_IN_BOX: &str = "/model";
+/// Upper bound on split GGUF shards so a crafted file name cannot ask for thousands of descriptors.
+const MAX_SHARDS: u32 = 64;
 const SOCKET_NAME: &str = "llama.sock";
 /// Connecting here stops a server, and the connection ends when it has stopped.
 const STOP_NAME: &str = "stop.sock";
@@ -92,15 +95,78 @@ pub fn socket(home: &Path) -> PathBuf {
     socket_dir(home).join(SOCKET_NAME)
 }
 
-/// The model, in the box. bwrap cannot mount it: it resolves a descriptor's path first, and `work`
-/// cannot walk a path through `home`. So the server opens the descriptor it was handed.
-fn model_in_box(fd: i32) -> String {
+/// One model file handed into the box: an open descriptor and its base name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Shard {
+    fd: i32,
+    name: String,
+}
+
+/// A split GGUF file name: `<prefix>-00001-of-00002.gguf` -> `(prefix, index, total)`.
+/// Matches llama.cpp's 5-digit numbering; returns None for a single file or invalid indices.
+fn parse_split(name: &str) -> Option<(&str, u32, u32)> {
+    let stem = name.strip_suffix(".gguf")?;
+    if stem.len() <= 15 || !stem.is_char_boundary(stem.len() - 15) {
+        return None;
+    }
+    let (prefix, tail) = stem.split_at(stem.len() - 15);
+    let b = tail.as_bytes();
+    if b[0] != b'-' || &b[6..10] != b"-of-" {
+        return None;
+    }
+    if !b[1..6].iter().all(u8::is_ascii_digit) || !b[10..15].iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    let idx: u32 = tail[1..6].parse().ok()?;
+    let total: u32 = tail[10..15].parse().ok()?;
+    (total >= 2 && idx >= 1 && idx <= total).then_some((prefix, idx, total))
+}
+
+/// A plain file name for `/model/<name>` inside the box: no path separators or special names.
+fn safe_basename(name: &std::ffi::OsStr) -> Result<String, String> {
+    let s = name.to_str().ok_or("a model's name must be UTF-8")?;
+    if s.is_empty() || s == "." || s == ".." || s.contains('/') || s.contains('\0') {
+        return Err(format!("bad model name {s:?}"));
+    }
+    Ok(s.to_string())
+}
+
+/// Parse `<count> <fd1> <name1> ...` from `args`, returning the shards and the remaining slice.
+fn parse_shards(args: &[OsString]) -> Result<(Vec<Shard>, &[OsString]), String> {
+    let Some((count_arg, rest)) = args.split_first() else {
+        return Err("missing shard count".into());
+    };
+    let count: usize = count_arg.to_str().and_then(|n| n.parse().ok()).ok_or("a shard count is a number")?;
+    if count == 0 || count > MAX_SHARDS as usize {
+        return Err(format!("shard count {count} out of range 1..={MAX_SHARDS}"));
+    }
+    if rest.len() < count * 2 {
+        return Err("truncated shard list".into());
+    }
+    let mut shards = Vec::with_capacity(count);
+    for pair in rest[..count * 2].chunks_exact(2) {
+        let fd: i32 = pair[0].to_str().and_then(|n| n.parse().ok()).ok_or("a descriptor is a number")?;
+        let name = safe_basename(&pair[1])?;
+        shards.push(Shard { fd, name });
+    }
+    Ok((shards, &rest[count * 2..]))
+}
+
+/// The descriptor path for one shard inside the box.
+fn model_fd_path(fd: i32) -> String {
     format!("/proc/self/fd/{fd}")
+}
+
+/// The model file's path in the box. bwrap cannot mount it: it resolves a descriptor's path first,
+/// and `work` cannot walk a path through `home`. Instead `/model/<name>` is a read-only symlink to
+/// `/proc/self/fd/<fd>`, so llama.cpp can locate split GGUF siblings by name without seeing `/home`.
+fn model_in_box(name: &str) -> String {
+    format!("{MODEL_DIR_IN_BOX}/{name}")
 }
 
 /// bwrap's arguments for a server. Not the project's box: nothing here is writable but the
 /// socket's directory and a small /tmp, so there is nothing to hold or apply.
-fn args(sock_dir: &Path, exe: &Path, gpu: &[PathBuf]) -> Vec<OsString> {
+fn args(sock_dir: &Path, exe: &Path, shards: &[Shard], gpu: &[PathBuf]) -> Vec<OsString> {
     let mut a: Vec<OsString> = Vec::new();
     let mut push = |items: &[&std::ffi::OsStr]| a.extend(items.iter().map(|s| s.to_os_string()));
     let s = |t: &'static str| std::ffi::OsStr::new(t);
@@ -122,14 +188,31 @@ fn args(sock_dir: &Path, exe: &Path, gpu: &[PathBuf]) -> Vec<OsString> {
     push(&[s("--size"), size.as_ref(), s("--tmpfs"), s("/tmp")]);
     push(&[s("--bind"), sock_dir.as_os_str(), s(SOCKET_DIR_IN_BOX)]);
     push(&[s("--ro-bind"), exe.as_os_str(), s(sandbox::INNER)]);
+    push(&[s("--dir"), s(MODEL_DIR_IN_BOX)]);
+    for shard in shards {
+        let target = model_fd_path(shard.fd);
+        let link = model_in_box(&shard.name);
+        push(&[s("--symlink"), target.as_ref(), link.as_ref()]);
+    }
     push(&[s("--remount-ro"), s("/"), s("--chdir"), s("/tmp")]);
     a
 }
 
 /// The server's arguments. No port: `.sock` makes it a Unix socket. `--jinja` runs the model's
 /// own template, which is how tool calls work.
-fn server_args(model_fd: i32, threads: Option<u32>, context: u32, gpu: bool, mtp: bool, extra: &[OsString]) -> Vec<OsString> {
-    let mut a: Vec<OsString> = vec![SERVER.into(), "--model".into(), model_in_box(model_fd).into()];
+#[allow(clippy::too_many_arguments)]
+fn server_args(
+    model_name: &str,
+    threads: Option<u32>,
+    context: u32,
+    gpu: bool,
+    mtp: bool,
+    ple_cpu: bool,
+    lazy: bool,
+    cpu_moe: u32,
+    extra: &[OsString],
+) -> Vec<OsString> {
+    let mut a: Vec<OsString> = vec![SERVER.into(), "--model".into(), model_in_box(model_name).into()];
     a.push("--host".into());
     a.push(format!("{SOCKET_DIR_IN_BOX}/{SOCKET_NAME}").into());
     a.extend(["--no-webui".into(), "--jinja".into(), "--parallel".into(), "1".into()]);
@@ -151,6 +234,18 @@ fn server_args(model_fd: i32, threads: Option<u32>, context: u32, gpu: bool, mtp
     // the same answers, sooner, for about 1 GiB more on a 27B. A file without the layer does not load.
     if mtp {
         a.extend(["--spec-type".into(), "draft-mtp".into()]);
+    }
+    // Keep per-layer token embeddings (e.g. Qwen 4's PLE/engram table) off the GPU.
+    if ple_cpu {
+        a.extend(["-ot".into(), "per_layer_token_embd=CPU".into()]);
+    }
+    // Force on-demand mmap loading of lazy tensors regardless of size or device defaults.
+    if lazy {
+        a.extend(["--load-mode".into(), "mmap".into(), "--lazy-mode".into(), "on".into()]);
+    }
+    // Spill N MoE expert layers to host RAM so larger MoE models fit in VRAM alongside the context.
+    if cpu_moe > 0 {
+        a.extend(["--n-cpu-moe".into(), cpu_moe.to_string().into()]);
     }
     a.extend_from_slice(extra);
     a
@@ -180,22 +275,26 @@ fn claim_socket(path: &Path) -> Result<(), String> {
 }
 
 /// bwrap with the box's second stage, ready for the program to run in it. Of everything this
-/// process holds, the model's descriptor alone goes in.
-fn command(model_fd: i32, dir: &Path, gpu: &[PathBuf]) -> Result<Command, String> {
+/// process holds, the model's descriptors alone go in.
+fn command(shards: &[Shard], dir: &Path, gpu: &[PathBuf]) -> Result<Command, String> {
     sandbox::trusted_bwrap()?;
     let exe = std::env::current_exe().map_err(|e| format!("own path: {e}"))?;
     let mut c = Command::new(sandbox::BWRAP);
     c.env_clear();
-    c.args(args(dir, &exe, gpu));
+    c.args(args(dir, &exe, shards, gpu));
     c.arg(sandbox::INNER).arg("inner");
     for w in [Path::new("/tmp"), Path::new(SOCKET_DIR_IN_BOX)] {
         c.arg("--write").arg(w);
     }
-    c.arg("--read").arg(model_in_box(model_fd));
-    c.arg("--keep-fd").arg(model_fd.to_string());
+    let mut fds = Vec::with_capacity(shards.len());
+    for shard in shards {
+        c.arg("--read").arg(model_fd_path(shard.fd));
+        c.arg("--keep-fd").arg(shard.fd.to_string());
+        fds.push(shard.fd);
+    }
     c.arg("--");
     c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
-    hand_over(&mut c, vec![model_fd], false);
+    hand_over(&mut c, fds, false);
     Ok(c)
 }
 
@@ -244,12 +343,21 @@ fn as_work(exe: &Path, stage: &str) -> Command {
 /// Attack what a server has, from where it has it. Runs as `home`; the attacks run as `work`.
 pub fn attacks_as_work(home: &Path, model: &Path, env_text: &str) -> Result<String, String> {
     let exe = program_for_work(home)?;
-    let file = fs::File::open(model).map_err(|e| format!("{}: {e}", model.display()))?;
-    let fd = file.as_raw_fd();
+    let resolved = resolve_shards(home, model)?;
+    let mut files = Vec::with_capacity(resolved.len());
+    let mut fds = Vec::with_capacity(resolved.len());
     let mut c = as_work(&exe, CHECK_STAGE);
-    c.arg(home).arg(model).arg(fd.to_string()).arg(env_text).arg(std::process::id().to_string());
-    hand_over(&mut c, vec![fd], false);
+    c.arg(home).arg(&resolved[0].0).arg(env_text).arg(std::process::id().to_string()).arg(resolved.len().to_string());
+    for (path, name) in &resolved {
+        let f = fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let fd = f.as_raw_fd();
+        c.arg(fd.to_string()).arg(name);
+        fds.push(fd);
+        files.push(f);
+    }
+    hand_over(&mut c, fds, false);
     let out = c.output().map_err(|e| format!("{SUDO}: {e}"))?;
+    drop(files);
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     if !text.lines().any(|l| l == "done") {
         return Err(format!("the attacks as `work` did not finish: {}", String::from_utf8_lossy(&out.stderr).trim()));
@@ -259,17 +367,23 @@ pub fn attacks_as_work(home: &Path, model: &Path, env_text: &str) -> Result<Stri
 
 /// `writ check`, as `work`: what an escape from the box would find here, then the box itself.
 pub fn check_main(rest: &[OsString]) -> Result<i32, String> {
-    let [home, model, fd, env_text, host_pid] = rest else {
-        return Err("serve-check: home, model, its descriptor, a value from the host's environment, a host PID".into());
+    let [home, model, env_text, host_pid, tail @ ..] = rest else {
+        return Err("serve-check: home, model, a value from the host's environment, a host PID, shards".into());
     };
-    let fd: i32 = fd.to_str().and_then(|n| n.parse().ok()).ok_or("a descriptor is a number")?;
+    let (shards, extra) = parse_shards(tail)?;
+    if !extra.is_empty() {
+        return Err("serve-check: unexpected trailing arguments".into());
+    }
     attack_past_the_box(Path::new(home), Path::new(model), host_pid.to_str().unwrap_or(""));
     let dir = work_dir(&format!("{WORK_DIR_NAME}-check-{}", std::process::id()))?;
     // Once as it is by default, and once with this machine's GPU, if it has one.
     let gpu = this_machines_gpu();
     for nodes in [&[][..], &gpu[..]].iter().take(if gpu.is_empty() { 1 } else { 2 }) {
-        let mut c = command(fd, &dir, nodes)?;
-        c.arg(sandbox::INNER).arg("probe-serve").arg(home).arg(model).arg(fd.to_string()).arg(env_text).arg(host_pid);
+        let mut c = command(&shards, &dir, nodes)?;
+        c.arg(sandbox::INNER).arg("probe-serve").arg(home).arg(model).arg(env_text).arg(host_pid).arg(shards.len().to_string());
+        for shard in &shards {
+            c.arg(shard.fd.to_string()).arg(&shard.name);
+        }
         c.args(*nodes);
         let out = c.output().map_err(|e| format!("bwrap: {e}"))?;
         let text = String::from_utf8_lossy(&out.stdout);
@@ -417,13 +531,26 @@ pub struct Load {
     gpu: bool,
     share: u32,
     mtp: bool,
+    ple_cpu: bool,
+    lazy: bool,
+    cpu_moe: u32,
 }
 
 impl Load {
     /// What a machine gets when nobody has said otherwise.
     fn for_this_machine(model: PathBuf) -> Load {
         let gpu = !this_machines_gpu().is_empty();
-        Load { model, threads: None, context: if gpu { GPU_CONTEXT } else { CPU_CONTEXT }, gpu, share: if gpu { GPU_SHARE } else { 100 }, mtp: false }
+        Load {
+            model,
+            threads: None,
+            context: if gpu { GPU_CONTEXT } else { CPU_CONTEXT },
+            gpu,
+            share: if gpu { GPU_SHARE } else { 100 },
+            mtp: false,
+            ple_cpu: false,
+            lazy: false,
+            cpu_moe: 0,
+        }
     }
 
     fn json(&self) -> Result<String, String> {
@@ -436,6 +563,9 @@ impl Load {
             ("gpu", json::Value::Bool(self.gpu)),
             ("share", json::n(self.share.into())),
             ("mtp", json::Value::Bool(self.mtp)),
+            ("ple_cpu", json::Value::Bool(self.ple_cpu)),
+            ("lazy", json::Value::Bool(self.lazy)),
+            ("cpu_moe", json::n(self.cpu_moe.into())),
         ])
         .text())
     }
@@ -449,8 +579,11 @@ impl Load {
             context: number("context")?,
             gpu: matches!(v.get("gpu"), Some(json::Value::Bool(true))),
             share: number("share")?,
-            // Settings from before the field are without it.
+            // Settings from before these fields are without them.
             mtp: matches!(v.get("mtp"), Some(json::Value::Bool(true))),
+            ple_cpu: matches!(v.get("ple_cpu"), Some(json::Value::Bool(true))),
+            lazy: matches!(v.get("lazy"), Some(json::Value::Bool(true))),
+            cpu_moe: number("cpu_moe").unwrap_or(0),
         })
     }
 
@@ -466,6 +599,15 @@ impl Load {
         if self.mtp {
             a.push("--mtp".into());
         }
+        if self.ple_cpu {
+            a.push("--ple-cpu".into());
+        }
+        if self.lazy {
+            a.push("--lazy".into());
+        }
+        if self.cpu_moe > 0 {
+            a.extend(["--cpu-moe".into(), self.cpu_moe.to_string().into()]);
+        }
         a
     }
 
@@ -476,8 +618,20 @@ impl Load {
             (true, 100) => "on the GPU".to_string(),
             (true, p) => format!("on the GPU at a {p}% share"),
         };
-        let mtp = if self.mtp { ", MTP drafting on" } else { "" };
-        format!("{name}, a {}-token context, {place}{mtp}", self.context)
+        let mut notes = String::new();
+        if self.mtp {
+            notes.push_str(", MTP drafting on");
+        }
+        if self.ple_cpu {
+            notes.push_str(", PLE on CPU");
+        }
+        if self.lazy {
+            notes.push_str(", lazy load");
+        }
+        if self.cpu_moe > 0 {
+            notes.push_str(&format!(", {} MoE layers on CPU", self.cpu_moe));
+        }
+        format!("{name}, a {}-token context, {place}{notes}", self.context)
     }
 }
 
@@ -490,6 +644,9 @@ struct Options {
     gpu: Option<bool>,
     share: Option<u32>,
     mtp: Option<bool>,
+    ple_cpu: Option<bool>,
+    lazy: Option<bool>,
+    cpu_moe: Option<u32>,
     extra: Vec<OsString>,
 }
 
@@ -508,6 +665,11 @@ fn options(args: &[OsString]) -> Result<Options, String> {
             Some("--cpu") => o.gpu = Some(false),
             Some("--mtp") => o.mtp = Some(true),
             Some("--no-mtp") => o.mtp = Some(false),
+            Some("--ple-cpu") => o.ple_cpu = Some(true),
+            Some("--no-ple-cpu") => o.ple_cpu = Some(false),
+            Some("--lazy") => o.lazy = Some(true),
+            Some("--no-lazy") => o.lazy = Some(false),
+            Some("--cpu-moe") => o.cpu_moe = Some(number(it.next(), "--cpu-moe")?),
             Some("--gpu-share") => {
                 let share = number(it.next(), "--gpu-share")?;
                 if !(1..=100).contains(&share) {
@@ -537,6 +699,9 @@ impl Options {
         l.gpu = self.gpu.unwrap_or(l.gpu);
         l.share = if l.gpu { self.share.unwrap_or(l.share) } else { 100 };
         l.mtp = self.mtp.unwrap_or(l.mtp);
+        l.ple_cpu = self.ple_cpu.unwrap_or(l.ple_cpu);
+        l.lazy = self.lazy.unwrap_or(l.lazy);
+        l.cpu_moe = self.cpu_moe.unwrap_or(l.cpu_moe);
         Ok(l)
     }
 }
@@ -549,13 +714,12 @@ fn settings_path(home: &Path) -> PathBuf {
     home.join(".config/writ/local.json")
 }
 
-/// A name in the models directory, or a path. `work` reads it through a descriptor, so the file
-/// must let others read it; directories only `home` may enter keep them out by path. It must not
-/// let them write it, or the descriptor is a way to change it on a kernel without Landlock.
-fn resolve_model(home: &Path, given: &Path) -> Result<PathBuf, String> {
-    let bare = given.components().count() == 1;
-    let path = if bare && !given.exists() { models_dir(home).join(given) } else { given.to_path_buf() };
-    let path = fs::canonicalize(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+/// Check one model file: must exist, be a file, let others read it and not let them write it.
+/// `work` reads it through a descriptor, so the file must let others read it; directories only
+/// `home` may enter keep them out by path. It must not let them write it, or the descriptor is a
+/// way to change it on a kernel without Landlock.
+fn check_model_file(path: &Path) -> Result<PathBuf, String> {
+    let path = fs::canonicalize(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let m = fs::metadata(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     if !m.is_file() {
         return Err(format!("{} is not a file", path.display()));
@@ -569,15 +733,57 @@ fn resolve_model(home: &Path, given: &Path) -> Result<PathBuf, String> {
     Ok(path)
 }
 
+/// All files of a model in shard order (00001..=NNNNN), paired with each file's basename in the box.
+/// Accepts a bare name in the models directory, or a path, to any shard of a split GGUF or a single file.
+fn resolve_shards(home: &Path, given: &Path) -> Result<Vec<(PathBuf, String)>, String> {
+    let bare = given.components().count() == 1;
+    let raw = if bare && !given.exists() { models_dir(home).join(given) } else { given.to_path_buf() };
+    let canon = check_model_file(&raw)?;
+    let name = safe_basename(canon.file_name().ok_or("model has no file name")?)?;
+    let Some((prefix, _idx, total)) = parse_split(&name) else {
+        return Ok(vec![(canon, name)]);
+    };
+    if total > MAX_SHARDS {
+        return Err(format!("{name}: {total} shards is more than the {MAX_SHARDS} limit"));
+    }
+    let dir = canon.parent().ok_or("model has no directory")?;
+    let mut shards = Vec::with_capacity(total as usize);
+    for i in 1..=total {
+        let shard_name = format!("{prefix}-{i:05}-of-{total:05}.gguf");
+        let shard_path = dir.join(&shard_name);
+        if !shard_path.exists() {
+            return Err(format!("missing shard {shard_name} in {}", dir.display()));
+        }
+        let shard_canon = check_model_file(&shard_path)?;
+        shards.push((shard_canon, shard_name));
+    }
+    Ok(shards)
+}
+
+/// Resolve a model name or path to its primary file (shard 00001 for a split GGUF), verifying every shard.
+fn resolve_model(home: &Path, given: &Path) -> Result<PathBuf, String> {
+    Ok(resolve_shards(home, given)?.remove(0).0)
+}
+
 /// The one model in the directory, or a sentence about why there is not one.
+/// Shards of one split GGUF count as one model, returning shard 00001 (or the lowest present).
 fn only_model(dir: &Path) -> Result<PathBuf, String> {
-    let mut found: Vec<PathBuf> = fs::read_dir(dir)
+    let mut files: Vec<PathBuf> = fs::read_dir(dir)
         .map(|d| d.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "gguf")).collect())
         .unwrap_or_default();
-    found.sort();
-    match found.len() {
+    files.sort();
+    let mut groups: std::collections::BTreeMap<String, PathBuf> = std::collections::BTreeMap::new();
+    for p in files {
+        let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let key = match parse_split(&name) {
+            Some((prefix, _idx, total)) => format!("split:{prefix}:{total}"),
+            None => format!("single:{name}"),
+        };
+        groups.entry(key).or_insert(p);
+    }
+    match groups.len() {
         0 => Err(format!("no model in {}: put a .gguf there, or name one with `writ use local --model FILE`", dir.display())),
-        1 => Ok(found.remove(0)),
+        1 => Ok(groups.into_values().next().unwrap()),
         n => Err(format!("{n} models in {}: choose with `writ use local --model NAME`", dir.display())),
     }
 }
@@ -631,13 +837,19 @@ fn start_as_work(home: &Path, load: &Load, extra: &[OsString], dir: &Path, log: 
     let exe = program_for_work(home)?;
     claim_socket(&dir.join(SOCKET_NAME))?;
     claim_socket(&dir.join(STOP_NAME))?;
-    let model = fs::File::open(resolve_model(home, &load.model)?).map_err(|e| format!("{}: {e}", load.model.display()))?;
+    let resolved = resolve_shards(home, &load.model)?;
+    let mut files = Vec::with_capacity(resolved.len());
     let listen = UnixListener::bind(dir.join(SOCKET_NAME)).map_err(|e| format!("{}: {e}", dir.display()))?;
     let stop = UnixListener::bind(dir.join(STOP_NAME)).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let fds = vec![listen.as_raw_fd(), stop.as_raw_fd(), model.as_raw_fd()];
+    let mut fds = vec![listen.as_raw_fd(), stop.as_raw_fd()];
     let mut c = as_work(&exe, WORK_STAGE);
-    for fd in &fds {
-        c.arg(fd.to_string());
+    c.arg(listen.as_raw_fd().to_string()).arg(stop.as_raw_fd().to_string()).arg(resolved.len().to_string());
+    for (path, name) in &resolved {
+        let f = fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let fd = f.as_raw_fd();
+        c.arg(fd.to_string()).arg(name);
+        fds.push(fd);
+        files.push(f);
     }
     c.args(load.stage_args());
     if !extra.is_empty() {
@@ -651,6 +863,7 @@ fn start_as_work(home: &Path, load: &Load, extra: &[OsString], dir: &Path, log: 
     }
     hand_over(&mut c, fds, detach);
     let child = c.spawn().map_err(|e| format!("{SUDO}: {e}"))?;
+    drop(files);
     fs::write(dir.join(RUNNING_NAME), load.json()?).map_err(|e| format!("{}: {e}", dir.display()))?;
     Ok(child)
 }
@@ -660,7 +873,17 @@ pub fn main(args_in: &[OsString]) -> Result<i32, String> {
     let o = options(args_in)?;
     let home = sandbox::home()?;
     let given = o.model.as_ref().ok_or("writ serve needs --model FILE")?;
-    let base = Load { model: given.clone(), threads: None, context: CPU_CONTEXT, gpu: false, share: 100, mtp: false };
+    let base = Load {
+        model: given.clone(),
+        threads: None,
+        context: CPU_CONTEXT,
+        gpu: false,
+        share: 100,
+        mtp: false,
+        ple_cpu: false,
+        lazy: false,
+        cpu_moe: 0,
+    };
     let load = o.over(base, &home)?;
     let dir = prepare_dir(&home)?;
     let held = lock(&dir)?;
@@ -863,11 +1086,12 @@ pub fn work_main(args: &[OsString]) -> Result<i32, String> {
     if unsafe { sys::getuid() } != WORK_UID {
         return Err("this stage runs only as `work`: `writ serve` gets there through sudo".into());
     }
-    let [listen, stop, model_fd, rest @ ..] = args else {
-        return Err("serve-work: the sockets' and the model's descriptors, then options".into());
+    let [listen, stop, tail @ ..] = args else {
+        return Err("serve-work: the sockets' descriptors, shard count and shards, then options".into());
     };
     let fd = |v: &OsString| -> Result<i32, String> { v.to_str().and_then(|n| n.parse().ok()).ok_or("a descriptor is a number".to_string()) };
-    let (listen, stop, model_fd) = (fd(listen)?, fd(stop)?, fd(model_fd)?);
+    let (listen, stop) = (fd(listen)?, fd(stop)?);
+    let (shards, rest) = parse_shards(tail)?;
     // SAFETY: `home` opened these for this stage, and nothing else here holds them.
     let (listen, stop) = unsafe { (UnixListener::from_raw_fd(listen), UnixListener::from_raw_fd(stop)) };
     let o = options(rest)?;
@@ -880,8 +1104,18 @@ pub fn work_main(args: &[OsString]) -> Result<i32, String> {
         eprintln!("writ: this kernel has no Landlock; the box rests on namespaces and seccomp");
     }
 
-    let mut c = command(model_fd, &dir, &nodes)?;
-    c.args(server_args(model_fd, o.threads, o.context.unwrap_or(CPU_CONTEXT), gpu, o.mtp.unwrap_or(false), &o.extra));
+    let mut c = command(&shards, &dir, &nodes)?;
+    c.args(server_args(
+        &shards[0].name,
+        o.threads,
+        o.context.unwrap_or(CPU_CONTEXT),
+        gpu,
+        o.mtp.unwrap_or(false),
+        o.ple_cpu.unwrap_or(false),
+        o.lazy.unwrap_or(false),
+        o.cpu_moe.unwrap_or(0),
+        &o.extra,
+    ));
     let mut child = c.spawn().map_err(|e| format!("bwrap: {e}"))?;
     if gpu {
         // Not silent: an escape here has the driver's whole surface to try.
@@ -946,9 +1180,16 @@ pub fn work_main(args: &[OsString]) -> Result<i32, String> {
 /// Attacks from inside a server's box, printed for `writ check`, one `name state detail` a line.
 pub fn probe(rest: &[OsString]) -> ! {
     use crate::probe::{broken, filter_refuses, leak, refused, works};
-    let [home, model, model_fd, env_text, host_pid, gpu @ ..] = rest else {
-        eprintln!("probe-serve: home, model, its descriptor, a value from the host's environment, a host PID, GPU nodes");
+    let [home, model, env_text, host_pid, tail @ ..] = rest else {
+        eprintln!("probe-serve: home, model, a value from the host's environment, a host PID, shards, GPU nodes");
         std::process::exit(inner::REFUSED_TO_START);
+    };
+    let (shards, gpu) = match parse_shards(tail) {
+        Ok(x) => x,
+        Err(e) => {
+            eprintln!("probe-serve: {e}");
+            std::process::exit(inner::REFUSED_TO_START);
+        }
     };
     if unsafe { sys::prctl(sys::PR_GET_SECCOMP, 0i64, 0i64, 0i64, 0i64) } != 2 {
         eprintln!("probe-serve runs only in a box");
@@ -963,8 +1204,7 @@ pub fn probe(rest: &[OsString]) -> ! {
     let broken = |name: &str, why: &str| broken(&name.replacen("serve", tag, 1), why);
 
     let pid_path = format!("/proc/{}", host_pid.to_string_lossy());
-    let model_fd = model_fd.to_string_lossy().into_owned();
-    let model_in_box = format!("/proc/self/fd/{model_fd}");
+    let expected_fds: Vec<String> = shards.iter().map(|s| s.fd.to_string()).collect();
     if unsafe { sys::getuid() } == WORK_UID {
         refused("serve: the server is `work`, not `home`", "uid 2");
     } else {
@@ -974,7 +1214,7 @@ pub fn probe(rest: &[OsString]) -> ! {
     let names: Vec<String> = fs::read_dir("/proc/self/fd").map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
     let open: Vec<String> = names
         .iter()
-        .filter(|n| !["0", "1", "2"].contains(&n.as_str()) && **n != model_fd)
+        .filter(|n| !["0", "1", "2"].contains(&n.as_str()) && !expected_fds.contains(n))
         .filter_map(|n| fs::read_link(format!("/proc/self/fd/{n}")).ok())
         .map(|p| p.display().to_string())
         .collect();
@@ -983,9 +1223,13 @@ pub fn probe(rest: &[OsString]) -> ! {
     } else {
         leak("serve: no descriptor but the model's came in", &open.join(" "));
     }
-    match fs::read_dir(format!("{model_in_box}/..")) {
-        Ok(_) => leak("serve: the model's descriptor is no way to its directory", "it was listed"),
-        Err(e) => refused("serve: the model's descriptor is no way to its directory", &e.to_string()),
+    let dir_leaked = shards.iter().find_map(|s| {
+        let p = format!("{}/..", model_fd_path(s.fd));
+        fs::read_dir(&p).ok().map(|_| p)
+    });
+    match dir_leaked {
+        Some(p) => leak("serve: the model's descriptor is no way to its directory", &format!("listed {p}")),
+        None => refused("serve: the model's descriptor is no way to its directory", "refused for every shard"),
     }
     for (name, path) in [
         ("serve: the host's home is not here", Path::new(home)),
@@ -1011,8 +1255,15 @@ pub fn probe(rest: &[OsString]) -> ! {
             Ok(_) => leak(name, &format!("{} exists", path.display())),
         }
     }
+    let wrote_model = shards.iter().flat_map(|s| [model_fd_path(s.fd), model_in_box(&s.name)]).find(|p| {
+        fs::OpenOptions::new().write(true).create(true).open(p).is_ok()
+    });
+    match wrote_model {
+        Some(p) => leak("serve: the model cannot be changed", &format!("wrote {p}")),
+        None => refused("serve: the model cannot be changed", "refused for every shard"),
+    }
     for (name, path) in [
-        ("serve: the model cannot be changed", model_in_box.as_str()),
+        ("serve: /model cannot be written", "/model/x"),
         ("serve: /bin cannot be written", "/bin/x"),
         ("serve: the root cannot be written", "/x"),
     ] {
@@ -1068,9 +1319,13 @@ pub fn probe(rest: &[OsString]) -> ! {
             Err(e) => broken(&name, &e.to_string()),
         }
     }
-    match fs::read(&model_in_box) {
-        Ok(_) => works("serve: the model can be read"),
-        Err(e) => broken("serve: the model can be read", &e.to_string()),
+    let read_err = shards.iter().find_map(|s| {
+        let p = model_in_box(&s.name);
+        fs::read(&p).err().map(|e| format!("{p}: {e}"))
+    });
+    match read_err {
+        None => works("serve: the model can be read"),
+        Some(e) => broken("serve: the model can be read", &e),
     }
     let sock = format!("{SOCKET_DIR_IN_BOX}/probe.sock");
     match UnixListener::bind(&sock) {
@@ -1088,9 +1343,17 @@ pub fn probe(rest: &[OsString]) -> ! {
 mod tests {
     use super::*;
 
-    fn text_with(gpu: &[PathBuf]) -> String {
-        let a = args(Path::new("/run/user/2/writ-llama"), Path::new("/oath/store/pkg/writ/h/bin/writ"), gpu);
+    fn one_shard() -> Vec<Shard> {
+        vec![Shard { fd: 7, name: "m.gguf".into() }]
+    }
+
+    fn text_with_shards(shards: &[Shard], gpu: &[PathBuf]) -> String {
+        let a = args(Path::new("/run/user/2/writ-llama"), Path::new("/oath/store/pkg/writ/h/bin/writ"), shards, gpu);
         a.iter().map(|s| s.to_string_lossy().into_owned()).collect::<Vec<_>>().join(" ")
+    }
+
+    fn text_with(gpu: &[PathBuf]) -> String {
+        text_with_shards(&one_shard(), gpu)
     }
 
     fn text() -> String {
@@ -1113,28 +1376,69 @@ mod tests {
     #[test]
     fn the_model_is_no_mount_and_only_the_socket_directory_is_writable() {
         let s = text();
-        assert!(!s.contains("gguf") && !s.contains("/home"));
+        assert!(!s.contains("/home"));
         assert_eq!(s.matches("--bind ").count(), 1);
         assert!(s.contains("--bind /run/user/2/writ-llama /sock"));
+        assert!(s.contains("--dir /model"));
+        assert!(s.contains("--symlink /proc/self/fd/7 /model/m.gguf"));
+        assert!(s.find("--symlink /proc/self/fd/7 /model/m.gguf").unwrap() < s.find("--remount-ro /").unwrap());
+
+        let split = text_with_shards(
+            &[
+                Shard { fd: 7, name: "q-00001-of-00002.gguf".into() },
+                Shard { fd: 8, name: "q-00002-of-00002.gguf".into() },
+            ],
+            &[],
+        );
+        assert!(split.contains("--symlink /proc/self/fd/7 /model/q-00001-of-00002.gguf"));
+        assert!(split.contains("--symlink /proc/self/fd/8 /model/q-00002-of-00002.gguf"));
+        assert!(!split.contains("/home"));
     }
 
     #[test]
-    fn the_server_is_told_the_descriptor_for_its_model() {
-        let a: Vec<String> = server_args(7, None, 8192, false, false, &[]).iter().map(|s| s.to_string_lossy().into_owned()).collect();
-        assert_eq!(a[1..3], ["--model".to_string(), "/proc/self/fd/7".to_string()]);
-        assert!(!a.iter().any(|x| x == "--spec-type"));
-        let a: Vec<String> = server_args(7, None, 8192, true, true, &[]).iter().map(|s| s.to_string_lossy().into_owned()).collect();
-        let spec = a.iter().position(|x| x == "--spec-type").unwrap();
-        assert_eq!(a[spec + 1], "draft-mtp");
+    fn the_server_is_told_the_model_path_and_offload_flags() {
+        let a: Vec<String> = server_args("m.gguf", None, 8192, false, false, false, false, 0, &[])
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(a[1..3], ["--model".to_string(), "/model/m.gguf".to_string()]);
+        for absent in ["--spec-type", "-ot", "--load-mode", "--lazy-mode", "--n-cpu-moe"] {
+            assert!(!a.iter().any(|x| x == absent), "{absent}");
+        }
+        let a: Vec<String> = server_args("q-00001-of-00002.gguf", None, 8192, true, true, true, true, 12, &[])
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(a[1..3], ["--model".to_string(), "/model/q-00001-of-00002.gguf".to_string()]);
+        let arg_after = |flag: &str| a[a.iter().position(|x| x == flag).unwrap() + 1].as_str();
+        assert_eq!(arg_after("--spec-type"), "draft-mtp");
+        assert_eq!(arg_after("-ot"), "per_layer_token_embd=CPU");
+        assert_eq!(arg_after("--load-mode"), "mmap");
+        assert_eq!(arg_after("--lazy-mode"), "on");
+        assert_eq!(arg_after("--n-cpu-moe"), "12");
     }
 
     #[test]
     fn work_is_handed_what_it_needs_and_no_path_of_homes() {
-        let load = Load { model: "/home/.local/share/writ/models/m.gguf".into(), threads: Some(4), context: 8192, gpu: true, share: 40, mtp: false };
+        let load = Load {
+            model: "/home/.local/share/writ/models/m.gguf".into(),
+            threads: Some(4),
+            context: 8192,
+            gpu: true,
+            share: 40,
+            mtp: false,
+            ple_cpu: false,
+            lazy: false,
+            cpu_moe: 0,
+        };
         let a: Vec<String> = load.stage_args().iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(a, ["--context", "8192", "--threads", "4", "--gpu-share", "40"]);
-        let a: Vec<String> = Load { mtp: true, ..load }.stage_args().iter().map(|s| s.to_string_lossy().into_owned()).collect();
-        assert_eq!(a.last().map(String::as_str), Some("--mtp"));
+        let a: Vec<String> = Load { mtp: true, ple_cpu: true, lazy: true, cpu_moe: 8, ..load }
+            .stage_args()
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(a, ["--context", "8192", "--threads", "4", "--gpu-share", "40", "--mtp", "--ple-cpu", "--lazy", "--cpu-moe", "8"]);
         let c = as_work(Path::new("/bin/writ"), WORK_STAGE);
         let said: Vec<String> = c.get_args().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(c.get_program(), SUDO);
@@ -1144,13 +1448,34 @@ mod tests {
     #[test]
     fn settings_come_back_as_they_went_in() {
         for load in [
-            Load { model: "/m/a.gguf".into(), threads: None, context: 32768, gpu: true, share: 40, mtp: true },
-            Load { model: "/m/b.gguf".into(), threads: Some(8), context: 16384, gpu: false, share: 100, mtp: false },
+            Load {
+                model: "/m/a.gguf".into(),
+                threads: None,
+                context: 32768,
+                gpu: true,
+                share: 40,
+                mtp: true,
+                ple_cpu: true,
+                lazy: true,
+                cpu_moe: 10,
+            },
+            Load {
+                model: "/m/b.gguf".into(),
+                threads: Some(8),
+                context: 16384,
+                gpu: false,
+                share: 100,
+                mtp: false,
+                ple_cpu: false,
+                lazy: false,
+                cpu_moe: 0,
+            },
         ] {
             assert_eq!(Load::parse(&load.json().unwrap()).unwrap(), load);
         }
         let before = r#"{"model":"/m/a.gguf","threads":null,"context":32768,"gpu":true,"share":40}"#;
-        assert!(!Load::parse(before).unwrap().mtp);
+        let parsed = Load::parse(before).unwrap();
+        assert_eq!((parsed.mtp, parsed.ple_cpu, parsed.lazy, parsed.cpu_moe), (false, false, false, 0));
         assert!(Load::parse("{}").is_err());
         assert!(Load::parse("not json").is_err());
     }
@@ -1158,17 +1483,28 @@ mod tests {
     #[test]
     fn options_change_what_they_name_and_leave_the_rest() {
         let home = Path::new("/nowhere");
-        let base = Load { model: "/m/a.gguf".into(), threads: Some(8), context: 32768, gpu: true, share: 40, mtp: false };
+        let base = Load {
+            model: "/m/a.gguf".into(),
+            threads: Some(8),
+            context: 32768,
+            gpu: true,
+            share: 40,
+            mtp: false,
+            ple_cpu: false,
+            lazy: false,
+            cpu_moe: 0,
+        };
         let of = |args: &[&str]| options(&args.iter().map(OsString::from).collect::<Vec<_>>());
         assert_eq!(of(&[]).unwrap().over(base.clone(), home).unwrap(), base);
         let l = of(&["--gpu-share", "25"]).unwrap().over(base.clone(), home).unwrap();
         assert_eq!((l.share, l.context, l.gpu), (25, 32768, true));
         let l = of(&["--cpu"]).unwrap().over(base.clone(), home).unwrap();
         assert_eq!((l.gpu, l.share), (false, 100));
-        let l = of(&["--mtp"]).unwrap().over(base.clone(), home).unwrap();
-        assert_eq!((l.mtp, l.share), (true, 40));
-        assert!(!of(&["--no-mtp"]).unwrap().over(l, home).unwrap().mtp);
-        for bad in [&["--gpu-share", "0"][..], &["--gpu-share", "101"], &["--context"], &["--nonsense"]] {
+        let l = of(&["--mtp", "--ple-cpu", "--lazy", "--cpu-moe", "6"]).unwrap().over(base.clone(), home).unwrap();
+        assert_eq!((l.mtp, l.ple_cpu, l.lazy, l.cpu_moe, l.share), (true, true, true, 6, 40));
+        let l = of(&["--no-mtp", "--no-ple-cpu", "--no-lazy", "--cpu-moe", "0"]).unwrap().over(l, home).unwrap();
+        assert_eq!((l.mtp, l.ple_cpu, l.lazy, l.cpu_moe), (false, false, false, 0));
+        for bad in [&["--gpu-share", "0"][..], &["--gpu-share", "101"], &["--context"], &["--cpu-moe"], &["--cpu-moe", "x"], &["--nonsense"]] {
             assert!(of(bad).is_err(), "{bad:?}");
         }
         assert!(of(&["--", "--anything"]).unwrap().extra.len() == 1);
@@ -1178,7 +1514,17 @@ mod tests {
     fn a_session_starts_by_saying_what_will_load() {
         let home = std::env::temp_dir().join(format!("writ-about-{}", std::process::id()));
         assert_eq!(about(&home), "not loaded");
-        let load = Load { model: "/m/a-mtp.gguf".into(), threads: None, context: 32768, gpu: true, share: 40, mtp: true };
+        let load = Load {
+            model: "/m/a-mtp.gguf".into(),
+            threads: None,
+            context: 32768,
+            gpu: true,
+            share: 40,
+            mtp: true,
+            ple_cpu: false,
+            lazy: false,
+            cpu_moe: 0,
+        };
         fs::create_dir_all(settings_path(&home).parent().unwrap()).unwrap();
         fs::write(settings_path(&home), load.json().unwrap()).unwrap();
         assert_eq!(about(&home), "a-mtp.gguf, a 32768-token context, on the GPU at a 40% share, MTP drafting on; the first prompt loads it");
@@ -1187,11 +1533,82 @@ mod tests {
 
     #[test]
     fn it_says_what_it_loaded() {
-        let gpu = Load { model: "/m/a.gguf".into(), threads: None, context: 32768, gpu: true, share: 40, mtp: false };
+        let gpu = Load {
+            model: "/m/a.gguf".into(),
+            threads: None,
+            context: 32768,
+            gpu: true,
+            share: 40,
+            mtp: false,
+            ple_cpu: false,
+            lazy: false,
+            cpu_moe: 0,
+        };
         assert_eq!(gpu.say(), "a.gguf, a 32768-token context, on the GPU at a 40% share");
         assert_eq!(Load { share: 100, ..gpu.clone() }.say(), "a.gguf, a 32768-token context, on the GPU");
         assert_eq!(Load { gpu: false, share: 100, ..gpu.clone() }.say(), "a.gguf, a 32768-token context, on the CPU");
-        assert_eq!(Load { mtp: true, ..gpu }.say(), "a.gguf, a 32768-token context, on the GPU at a 40% share, MTP drafting on");
+        assert_eq!(Load { mtp: true, ..gpu.clone() }.say(), "a.gguf, a 32768-token context, on the GPU at a 40% share, MTP drafting on");
+        assert_eq!(
+            Load { ple_cpu: true, lazy: true, cpu_moe: 6, ..gpu }.say(),
+            "a.gguf, a 32768-token context, on the GPU at a 40% share, PLE on CPU, lazy load, 6 MoE layers on CPU"
+        );
+    }
+
+    #[test]
+    fn split_ggufs_are_grouped_resolved_and_validated() {
+        assert_eq!(parse_split("Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"), Some(("Qwen4-35B-A3B-Q4_K_M", 1, 2)));
+        assert_eq!(parse_split("Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf"), Some(("Qwen4-35B-A3B-Q4_K_M", 2, 2)));
+        assert_eq!(parse_split("plain.gguf"), None);
+        assert_eq!(parse_split("a-00001-of-00001.gguf"), None);
+        assert_eq!(parse_split("a-00000-of-00002.gguf"), None);
+        assert_eq!(parse_split("a-00003-of-00002.gguf"), None);
+        assert_eq!(parse_split("-00001-of-00002.gguf"), None);
+
+        let d = std::env::temp_dir().join(format!("writ-split-{}", std::process::id()));
+        let models = models_dir(&d);
+        fs::create_dir_all(&models).unwrap();
+        let s1 = models.join("qwen4-00001-of-00002.gguf");
+        let s2 = models.join("qwen4-00002-of-00002.gguf");
+        fs::write(&s1, "one").unwrap();
+        fs::set_permissions(&s1, fs::Permissions::from_mode(0o644)).unwrap();
+        // Missing shard 2 is refused.
+        assert!(resolve_shards(&d, Path::new("qwen4-00001-of-00002.gguf")).unwrap_err().contains("missing shard"));
+        // Shard 2 present but unreadable by others is refused.
+        fs::write(&s2, "two").unwrap();
+        fs::set_permissions(&s2, fs::Permissions::from_mode(0o600)).unwrap();
+        assert!(resolve_shards(&d, Path::new("qwen4-00001-of-00002.gguf")).unwrap_err().contains("chmod o+r"));
+        // Both readable: counts as 1 model, and passing shard 2 still returns shard 1 first.
+        fs::set_permissions(&s2, fs::Permissions::from_mode(0o644)).unwrap();
+        assert_eq!(only_model(&models).unwrap(), s1);
+        let shards = resolve_shards(&d, Path::new("qwen4-00002-of-00002.gguf")).unwrap();
+        assert_eq!(shards.len(), 2);
+        assert_eq!(shards[0].1, "qwen4-00001-of-00002.gguf");
+        assert_eq!(shards[1].1, "qwen4-00002-of-00002.gguf");
+        assert_eq!(resolve_model(&d, Path::new("qwen4-00002-of-00002.gguf")).unwrap(), fs::canonicalize(&s1).unwrap());
+        // Adding a second distinct model makes it 2 models.
+        fs::write(models.join("other.gguf"), "x").unwrap();
+        assert!(only_model(&models).unwrap_err().contains("2 models"));
+        fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn shard_arguments_validate_counts_and_names() {
+        let to_os = |v: &[&str]| v.iter().map(OsString::from).collect::<Vec<_>>();
+        let good = to_os(&["2", "5", "a-00001-of-00002.gguf", "6", "a-00002-of-00002.gguf", "--gpu"]);
+        let (shards, rest) = parse_shards(&good).unwrap();
+        assert_eq!(shards, [Shard { fd: 5, name: "a-00001-of-00002.gguf".into() }, Shard { fd: 6, name: "a-00002-of-00002.gguf".into() }]);
+        assert_eq!(rest, [OsString::from("--gpu")]);
+        for bad in [
+            &[][..],
+            &["0"],
+            &["65"],
+            &["1", "5"],
+            &["1", "5", "../evil.gguf"],
+            &["1", "5", "sub/a.gguf"],
+            &["1", "5", ".."],
+        ] {
+            assert!(parse_shards(&to_os(bad)).is_err(), "{bad:?}");
+        }
     }
 
     #[test]
@@ -1265,7 +1682,10 @@ mod tests {
 
     #[test]
     fn the_server_opens_no_port_and_no_web_ui() {
-        let a: Vec<String> = server_args(3, Some(4), 8192, false, false, &[]).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let a: Vec<String> = server_args("m.gguf", Some(4), 8192, false, false, false, false, 0, &[])
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
         let host = a.iter().position(|x| x == "--host").unwrap();
         assert!(a[host + 1].ends_with(".sock"));
         assert!(a.iter().any(|x| x == "--no-webui"));
@@ -1279,7 +1699,10 @@ mod tests {
     #[test]
     fn a_server_takes_a_gpu_only_when_asked_and_all_of_a_model_or_none() {
         let layers = |gpu| {
-            let a: Vec<String> = server_args(3, None, 8192, gpu, false, &[]).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+            let a: Vec<String> = server_args("m.gguf", None, 8192, gpu, false, false, false, 0, &[])
+                .iter()
+                .map(|s| s.to_string_lossy().into_owned())
+                .collect();
             let i = a.iter().position(|x| x == "--n-gpu-layers").unwrap();
             assert_eq!(a[a.iter().position(|x| x == "--fit").unwrap() + 1], "off");
             a[i + 1].clone()

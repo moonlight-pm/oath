@@ -51,7 +51,7 @@ append history (git has it).
    linked by `oath-bus` (facts and calls, no leader, each peer opting in), found by a LAN beacon; updates announced on the bus and taken automatically, asking only on a desk. Step 2 (membership, beacon, links, facts; `svc:oath-bus`, the `peer` kind, `oath consort`) is built on branch `consort` (2026-11-13), not on master, and conflicts with it now; aulos and canto run it as a `pkg:oath` overlay (`--keep pkg:oath` at an update). Joshua held it out of the 2026-11-16 publish. Next: his word to merge, which puts `svc:oath-bus` in the next release for every machine.
 
 **State:** phases 1–7 are done (6 on 2026-10-27, [hosts/buccina.md](hosts/buccina.md)); 8 and 9
-are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (ISTA Qwen3.8 27B `IQ3_XXS-mtp` locally, OpenRouter); next: long use.
+are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13074 `8527f21d…` and `pkg:writ` `aebc9152…` with split GGUFs and `--ple-cpu`/`--lazy`/`--cpu-moe`, heads published 2026-12-14; OpenRouter); next: long use.
 
 ## Machines
 

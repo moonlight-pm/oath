@@ -1273,11 +1273,11 @@
     ]
   },
   "llama-cpp": {
-    "version": "b11960",
+    "version": "b13074",
     "license": "MIT AND BSD-2-Clause AND (MIT OR Unlicense) AND (Unlicense OR MIT-0)",
     "by": "plan",
-    "plan": "sha256-e539d4b88f2d9e7d869d035c4d9d21646703fe5aeda91e5fd07190db71690ccf",
-    "product": "sha256-df8a8fcc527a197277e7d7e53540a363ffc48c15ecba7b960335df60f26481bb",
+    "plan": "sha256-1afb067d5f3a130c05d2180d74d3c345babe350d294461c4faec2038e463d6e7",
+    "product": "sha256-8527f21dd54d50dff0238ffaa106a300701e427dab925fdddb777ada8a93095c",
     "run": [
       "gcc",
       "vulkan-loader"
@@ -2083,8 +2083,8 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-77d1c5f4b16675cd721fc115f048bc53dd944252f773604da65a949fcca57737",
-    "product": "sha256-f2c950a5883a875a99e9de929a9d6f88364957ea1537aa8bc5cf1f65e7d21b6b",
+    "plan": "sha256-ffd792ca1aa5194edfcbc9d67eb9d378008ed455019af6c3b3fb3bfca690d342",
+    "product": "sha256-aebc9152756b29c7efc2699068bd68dc9e43b0c27fe06feebf0dc3f2ebdde72b",
     "run": [
       "bubblewrap",
       "curl"

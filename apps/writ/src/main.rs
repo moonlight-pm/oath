@@ -65,8 +65,8 @@ Options for run:
   --timeout SECS   Kill the box after this long.
 
 Options for use local and serve:
-  --model FILE     A name in ~/.local/share/writ/models, or a path. `use` remembers it all.
-                   Default for use: the only model there.
+  --model FILE     A name in ~/.local/share/writ/models, or a path (split GGUF shards are found
+                   beside it). `use` remembers it all. Default for use: the only model there.
   --threads N      CPU threads. Default: the server's choice.
   --context N      Context size in tokens. Default for use: 32768 with a GPU, or 16384.
   --gpu            Give the box the GPU (NVIDIA's), and put the whole model on it.
@@ -75,6 +75,11 @@ Options for use local and serve:
                    Default for use: 40.
   --mtp            Draft with the model's own MTP layer, when its file has one: the same answers,
                    sooner, for a little more memory. --no-mtp: do not. Default for use: not.
+  --ple-cpu        Keep per-layer token embeddings (e.g. Qwen 4 PLE) in host RAM instead of VRAM.
+                   --no-ple-cpu: do not. Default: off.
+  --lazy           Force on-demand mmap loading for lazy tensors (`--load-mode mmap --lazy-mode on`).
+                   --no-lazy: server default (`auto`).
+  --cpu-moe N      Spill N MoE expert layers to host RAM (`--n-cpu-moe N`; 0 turns off).
   -- ARGS          For serve: passed on to llama-server, in the box.
 
 `writ do` and `writ ask` load the chosen model if it is not loaded, and it stays loaded until

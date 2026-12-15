@@ -418,9 +418,13 @@ fn lines_of(out: &str) -> Vec<Line> {
 /// place. The file is under a directory only `home` may enter, as a real model is. A program `work`
 /// cannot run is a line, not the end of the rest.
 fn attack_serve_box(lines: &mut Vec<Line>, home: &Path, base: &Path, env_text: &str) -> Result<(), String> {
-    let model = base.join("model.gguf");
-    fs::write(&model, "not a model").map_err(|e| e.to_string())?;
-    fs::set_permissions(&model, fs::Permissions::from_mode(0o644)).map_err(|e| e.to_string())?;
+    // Two shards so `writ check` exercises split GGUF descriptor passing and `/model/<name>` symlinks.
+    let model = base.join("model-00001-of-00002.gguf");
+    let shard2 = base.join("model-00002-of-00002.gguf");
+    for (p, body) in [(&model, "not a model (1)"), (&shard2, "not a model (2)")] {
+        fs::write(p, body).map_err(|e| e.to_string())?;
+        fs::set_permissions(p, fs::Permissions::from_mode(0o644)).map_err(|e| e.to_string())?;
+    }
     match serve::attacks_as_work(home, &model, env_text) {
         Ok(text) => lines.extend(lines_of(&text)),
         Err(e) => lines.push(Line { name: "serve: the attacks as `work` ran".into(), state: "BROKEN".into(), detail: term::scrub(&e) }),

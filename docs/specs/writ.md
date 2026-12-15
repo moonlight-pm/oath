@@ -297,8 +297,8 @@ a transcript in the session, so `writ do --session` goes on. A spend budget, on 
 
 ## Local models (is)
 
-R65, R66. `pkg:llama-cpp` is llama.cpp's `llama-server` from its tag (b11960, release v0.8.0's commit, a
-week old on 2026-11-04): 60 MB, most of it shaders, one program, needing libstdc++ and the Vulkan loader. Ollama lost on R57. It runs
+R65, R66. `pkg:llama-cpp` is llama.cpp's `llama-server` from its tag (b13074, 2026-12-07, past release v1.1.1's b12977
+for Qwen4-35B-A3B, Inkling 2 Mini and Vulkan/MTP fixes, a week old on 2026-12-14): one program, needing libstdc++ and the Vulkan loader. Ollama lost on R57. It runs
 this same program under 55 Go modules, 28 of them new names, and adds endpoints that pull, create and
 push models, where its worst CVEs were; it publishes no advisories, and llama.cpp does. Its Linux
 tarball is 2.4 GB and unsigned. What this route gives up: `ollama pull`, so a model is a file you
@@ -326,7 +326,10 @@ draft with the model's own multi-token-prediction layer (`--spec-type draft-mtp`
 model checks them in one pass, so the answers are the same and come sooner. A file without the layer does not load, and
 the server says so; Qwen3.8's base has one, ISTA ships a `-mtp` build of each size, and Bonsai 2's files have none.
 A session's first lines name the model and how it runs, `MTP drafting on` among it, whether it is loaded yet or the
-first prompt will load it.
+first prompt will load it. Three offload options are saved beside it for large MoE or PLE models (such as Qwen 4):
+`--ple-cpu` (`-ot per_layer_token_embd=CPU`) keeps per-layer token embeddings in host RAM, `--lazy` (`--load-mode mmap
+--lazy-mode on`) forces on-demand mmap loading of lazy tensors regardless of size or device defaults, and `--cpu-moe N`
+(`--n-cpu-moe N`) spills `N` MoE expert layers to host RAM while keeping `--fit off` so context is never silently shrunk.
 
 The server runs as `work` (R68), in a box like the project's with less in it: `/bin`, `/lib` and the store are there,
 and `/etc`, home and `/work` are not; the only places it can write are a small `/tmp` and its socket's directory, and
@@ -334,9 +337,13 @@ it has no network link at all. `work` can reach nothing of `home`'s by path, whi
 what it needs, open, through `sudo -u work`, which closes nothing:
 
 - **The model.** It stays in `home`'s directory, so an escape cannot change what a later start will parse. bwrap cannot
-  mount it: `--ro-bind-fd` resolves the descriptor's path first, as `work`, through `/home`. So the server opens
-  `/proc/self/fd/N`, with a Landlock rule for that one file, and that descriptor is the only one that enters the box. The
-  file must let others read it, and must not let them write it; `writ` refuses it otherwise. Its directories keep them out by path.
+  mount it: `--ro-bind-fd` resolves the descriptor's path first, as `work`, through `/home`. Instead, `home` opens the
+  file — or every shard of a split GGUF (`*-00001-of-NNNNN.gguf`, counted as one model in `~/.local/share/writ/models`) —
+  and hands those descriptors and their base names alone to `work`. Inside the box, `/model/<name>` holds read-only
+  symlinks to `/proc/self/fd/N` (created before `--remount-ro /`), each backed by a Landlock read-only rule for that
+  descriptor, and those descriptors are the only ones that enter the box. The server gets `--model /model/<name>`, so
+  llama.cpp finds split shards by name without seeing `/home`. Every shard must let others read it and must not let them
+  write it; `writ` refuses it otherwise. Its directories keep them out by path.
 - **The listening ends of `llama.sock` and `stop.sock`,** which `home` made in `~/.local/share/writ/llama`, a directory
   only `home` can enter, so `work`, a project's box and a web page cannot reach them, and no port is open. A relay in
   `writ serve-work`, as `work` and outside the box, carries each connection to the server's own socket in
