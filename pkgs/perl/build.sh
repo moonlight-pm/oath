@@ -5,7 +5,9 @@
 # superlinear cache overflow), from perl 5.45.2; blead's libnet 3.16 and
 # 3.17 (CVE-2026-93469, CVE-2026-40558); podlators' Pod::Text fix
 # (CVE-2026-82560); YAML-Tiny 1.77's regex fix, as CPAN-Meta-YAML 0.021
-# (CVE-2026-148636). No stable perl has them.
+# (CVE-2026-148636); File-Path 2.21's four fixes (CVE-2026-139841,
+# 139842, 139843, 139845) and Module-Load 0.40's two (CVE-2026-151128,
+# 151129). No stable perl has them.
 tar -xf "$SRC/$SOURCES"
 cd perl-$VERSION
 for p in "$FILES"/patches/*.patch; do
