@@ -504,12 +504,21 @@ steps = [
 
 [[case]]
 name = "sudo"
-about = "sudo gives root with a clean environment and refuses options it does not know; the kernel's link protections are on."
+about = "sudo gives root with a clean environment and refuses options it does not know; the kernel's link protections and inotify instance floor are set."
 metal = true
 steps = [
   { run = "FOO=leak sudo -n -- sh -c 'id -u; id -G; echo FOO=$FOO'", expect = ["0\n0\nFOO="], reject = ["leak"] },
   { run = "sudo -E true", fails = true, expect = ["not supported"] },
-  { run = "cd /proc/sys/fs; for k in protected_symlinks protected_hardlinks protected_fifos protected_regular; do echo $k=$(cat $k); done", expect = ["protected_symlinks=1", "protected_hardlinks=1", "protected_fifos=1", "protected_regular=1"] },
+  { run = "cd /proc/sys/fs; for k in protected_symlinks protected_hardlinks protected_fifos protected_regular; do echo $k=$(cat $k); done; [ $(cat inotify/max_user_instances) -ge 1024 ] && echo inotify_instances_ok", expect = ["protected_symlinks=1", "protected_hardlinks=1", "protected_fifos=1", "protected_regular=1", "inotify_instances_ok"] },
+]
+
+[[case]]
+name = "inotify-instances"
+about = "PID 1 raises fs.inotify.max_user_instances to at least 1024 at boot and on a PID 1 re-exec, without lowering a higher value (R97)."
+steps = [
+  { run = "echo INST=$(cat /proc/sys/fs/inotify/max_user_instances)", expect = ["INST=1024"] },
+  { run = "sudo sysctl -w fs.inotify.max_user_instances=128 && sudo oath reexec-init /lib/oath/init && echo INST=$(cat /proc/sys/fs/inotify/max_user_instances) && oath logs -n 50 | grep 'fs.inotify.max_user_instances:'", expect = ["PID 1 runs /lib/oath/init", "INST=1024", "fs.inotify.max_user_instances: 128 -> 1024"] },
+  { run = "sudo sysctl -w fs.inotify.max_user_instances=2048 && sudo oath reexec-init /lib/oath/init && echo INST=$(cat /proc/sys/fs/inotify/max_user_instances)", expect = ["PID 1 runs /lib/oath/init", "INST=2048"] },
 ]
 
 [[case]]

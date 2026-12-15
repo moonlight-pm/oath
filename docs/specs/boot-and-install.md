@@ -108,10 +108,13 @@ of T24, and D3 (seed as data).
   meanwhile: a USB disk shows up seconds after its drivers load. Metal BLS entries and QEMU both carry `panic=10`,
   so a PID 1 panic reboots after ten seconds instead of hanging.
 - PID 1 sets the kernel's knobs before anything else runs: itself as
-  the modprobe helper, ICMP echo sockets for every group, and the link
+  the modprobe helper, ICMP echo sockets for every group, the link
   protections every other distribution turns on (`fs.protected_symlinks`,
-  `_hardlinks`, `_fifos` and `_regular`, built 2026-10-27). `TIOCSTI` is off in the kernel's
-  own config (R60), so PID 1 sets nothing for it.
+  `_hardlinks`, `_fifos` and `_regular`, built 2026-10-27), and
+  `fs.inotify.max_user_instances` raised to at least `1024` (R97, built
+  2026-12-15; raised on PID 1 take-over too without lowering a higher
+  value). `TIOCSTI` is off in the kernel's own config (R60), so PID 1 sets
+  nothing for it.
 - The initrd's `/init` is PID 1. It mounts the root subvolume and
   switch_roots into it (moves `/dev`, `/proc`, `/sys`, `/run` across,
   moves the root over `/`, chroots): no `/newroot` is left behind. The

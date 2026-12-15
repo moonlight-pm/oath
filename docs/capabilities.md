@@ -6,7 +6,7 @@ What exists and what is missing. Design: [specs/](specs/); priority:
 **Status:** `shipped` works and is tested · `partial` works with
 gaps · `target` designed, not built.
 
-**As of:** 2026-12-14
+**As of:** 2026-12-15
 
 ## Core
 
@@ -16,7 +16,7 @@ gaps · `target` designed, not built.
 | `oath` CLI | shipped | `ls get set new rm add diff apply keep undo update verify audit reap log logs schema fmt build store publish install password desk wake mcp`, `--json`; bare `oath` prints INDEX | — |
 | Agent surface | shipped | `oath mcp` over SSH: a tool per verb (writes via `sudo`), `--read-only`; `check --agent` | — |
 | Generations | shipped | undo restores touched objects' spec; lockout-class changes stay on probation until `oath keep`; keeps newest five and this boot's (R62) | — |
-| Services (PID 1) | shipped | runs applied specs; backoff, `failed` with `reason`; cgroup each; survives panic; re-execs on update (R73); restarts on package move; cron `schedule` (R48); log flood guard and failed exits (R92); kernel log kept (R96) | — |
+| Services (PID 1) | shipped | runs applied specs; backoff, `failed` with `reason`; cgroup each; survives panic; re-execs on update (R73); restarts on package move; cron `schedule` (R48); log flood guard, failed exits (R92); kernel log (R96); inotify ≥1024 (R97) | — |
 | Packages | shipped | hash-in-path store, `/bin`, `/lib` farms (R17, R29), pins, `needs`; origins (R25); recipes (R23, R35); npm programs (R46); `oath verify`; `source`, overlays (R47); CVE audit (R48, R61); `oath reap` (R62); `category` (R63); heads, `publish`, `update --record`, scoped keys, library-checked needs (R72); `oath add`, `ls --origin` (R81) | packaged services (R72); npm, GitHub signatures unchecked |
 | Plans (builds) | shipped | `plan` kind, `oath fmt`, `oath build`; netless sandbox, own PID namespace; cache keyed on plan and inputs; logs in `/oath/log/plan/` | — |
 | Toolchain and native packages | partial | `cargo make bootstrap` (R32): GCC 16.2, binutils 2.47, glibc 2.44 (R17); `cargo make pkgs`: 215 products, i386 (R29); GNU userland (R18); bit-identical; CEF (R40); libclang (R91); Go, servers, `aws`, Bun, FFmpeg, Blender (R49, R82, R94), `route`, `cell` (R59, R76/R78); roots (R50), tags (R54), intake (R57) | Perl unsigned; Python lacks semaphores |

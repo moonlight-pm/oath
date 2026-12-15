@@ -117,6 +117,40 @@ fn write_machine_id() {
     }
 }
 
+const INOTIFY_MAX_USER_INSTANCES_PATH: &str = "/proc/sys/fs/inotify/max_user_instances";
+const INOTIFY_MAX_USER_INSTANCES: u64 = 1024;
+
+/// Raise `fs.inotify.max_user_instances` to at least `1024` (R97). The kernel
+/// scales `max_user_watches` by RAM, but leaves `max_user_instances` at 128
+/// per UID, which a single-seat desk running Sola and coding agents as `home`
+/// exhausts. Runs at boot and on a PID 1 take-over (R73) so an update without
+/// a reboot lifts it at once, without lowering a higher value an owner set.
+fn raise_inotify_instances() {
+    match raise_sysctl_min(Path::new(INOTIFY_MAX_USER_INSTANCES_PATH), INOTIFY_MAX_USER_INSTANCES) {
+        Ok(Some(was)) => {
+            log(&format!("fs.inotify.max_user_instances: {was} -> {INOTIFY_MAX_USER_INSTANCES}"));
+        }
+        Ok(None) => {}
+        Err(e) => log(&format!("fs.inotify.max_user_instances: {e}")),
+    }
+}
+
+/// Write `floor` to `path` when its current integer value is below `floor`,
+/// returning `Ok(Some(previous))` when changed and `Ok(None)` when already at
+/// or above `floor`.
+fn raise_sysctl_min(path: &Path, floor: u64) -> Result<Option<u64>, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let cur: u64 = raw
+        .trim()
+        .parse()
+        .map_err(|e| format!("{}: {:?}: {e}", path.display(), raw.trim()))?;
+    if cur >= floor {
+        return Ok(None);
+    }
+    fs::write(path, format!("{floor}\n")).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(Some(cur))
+}
+
 fn real_main() -> Result<(), String> {
     if resume::resuming() {
         // A binary PID 1 re-executed into that cannot take the state goes
@@ -124,6 +158,7 @@ fn real_main() -> Result<(), String> {
         let why = match std::panic::catch_unwind(resume::take) {
             Ok(Ok(r)) => {
                 write_machine_id();
+                raise_inotify_instances();
                 resume::announce(&r.why);
                 write_schemas();
                 run(r.sup, r.listener, hotplug::Hotplug::from_socket(r.uevents), r.resumes);
@@ -155,6 +190,7 @@ fn real_main() -> Result<(), String> {
     ] {
         let _ = fs::write(format!("/proc/sys/fs/{k}"), v);
     }
+    raise_inotify_instances();
     mount_devpts();
     unix_floor();
     splash::open();
@@ -1538,5 +1574,25 @@ mod tests {
         let id = new_machine_id().unwrap();
         assert!(is_machine_id(&id));
         assert_eq!(&id[12..13], "4", "a version 4 UUID");
+    }
+
+    #[test]
+    fn sysctl_floor_raises_only_when_below() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("max_user_instances");
+        fs::write(&p, "128\n").unwrap();
+        assert_eq!(raise_sysctl_min(&p, 1024), Ok(Some(128)));
+        assert_eq!(fs::read_to_string(&p).unwrap(), "1024\n");
+        // Already at the floor: untouched.
+        assert_eq!(raise_sysctl_min(&p, 1024), Ok(None));
+        assert_eq!(fs::read_to_string(&p).unwrap(), "1024\n");
+        // Higher value an owner set is never lowered.
+        fs::write(&p, "2048\n").unwrap();
+        assert_eq!(raise_sysctl_min(&p, 1024), Ok(None));
+        assert_eq!(fs::read_to_string(&p).unwrap(), "2048\n");
+        // Invalid or missing file errors without panicking.
+        fs::write(&p, "nope\n").unwrap();
+        assert!(raise_sysctl_min(&p, 1024).is_err());
+        assert!(raise_sysctl_min(&d.path().join("missing"), 1024).is_err());
     }
 }

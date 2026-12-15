@@ -207,10 +207,11 @@ changing its `exec`, `user` or `env`) need `oath apply --confirm` and
 go on probation: a new SSH session runs `sudo oath keep`, or PID 1
 undoes the change after 180 s.
 
-PID 1 sets `kernel.modprobe`, `net.ipv4.ping_group_range` and
-`fs.protected_symlinks`, `protected_hardlinks`, `protected_fifos` and
-`protected_regular`. There is no `/etc/sysctl.conf`; another sysctl is a
-oneshot, which runs at every boot:
+PID 1 sets `kernel.modprobe`, `net.ipv4.ping_group_range`,
+`fs.protected_symlinks`, `protected_hardlinks`, `protected_fifos`,
+`protected_regular`, and `fs.inotify.max_user_instances` (at least `1024`,
+never lowering a higher value, R97). There is no `/etc/sysctl.conf`; another
+sysctl is a oneshot, which runs at every boot:
 
 ```
 sudo oath new svc:sysctl --from-json '{"exec":["/bin/sysctl","-w","vm.swappiness=10"],"wants":[],"restart":"never","enabled":true}'
@@ -427,7 +428,8 @@ the output's binary the same way, every service running (R73,
 over`; `/run/oath/init.json` says which binary PID 1 runs (`exe`) and
 how it started (`how`: `boot`, `panic` or `upgrade`). The PID 1 that
 takes over, after an update or a panic, writes `/etc/machine-id` from
-`/oath/machine-id` as boot does, and makes that id when the machine has
-none (`made this machine's id`). A binary with the wrong hash, or one
+`/oath/machine-id` as boot does (making that id when the machine has
+none, `made this machine's id`), and raises `fs.inotify.max_user_instances`
+to at least `1024` if it is lower (R97). A binary with the wrong hash, or one
 that cannot read PID 1's state, is refused (`upgrade: not into …`), and
 PID 1 goes on as it was.
