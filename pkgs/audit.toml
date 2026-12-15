@@ -1274,6 +1274,7 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-124650" = "recursion loading a crafted color font through QFontDatabase or QML's FontLoader, in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fix is qt/qtbase review 781080): this module carries no font code; qtbase keeps the hit"
 
 [qtnetworkauth]
 cpe = "cpe:2.3:a:qt:qt"
@@ -1288,6 +1289,7 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-124650" = "recursion loading a crafted color font through QFontDatabase or QML's FontLoader, in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fix is qt/qtbase review 781080): this module carries no font code; qtbase keeps the hit"
 
 [qtsvg]
 cpe = "cpe:2.3:a:qt:qt"
@@ -1302,6 +1304,7 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-124650" = "recursion loading a crafted color font through QFontDatabase or QML's FontLoader, in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fix is qt/qtbase review 781080): this module draws text through Qt GUI but carries none of its font code; qtbase keeps the hit"
 
 [readline]
 cpe = "cpe:2.3:a:gnu:readline"
