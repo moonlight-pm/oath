@@ -10,20 +10,20 @@
 # library names and one search path, and its Python's bytecode is added,
 # which the read-only store would never let it keep.
 #
-# The foundation signs nothing: no signature beside the release, and v5.3.0
+# The foundation signs nothing: no signature beside the release, and v5.3.1
 # is a lightweight tag on an unsigned commit. The pin is the sha256 that
-# blender-5.3.0.sha256 lists, and the program reports the tag's commit.
+# blender-5.3.1.sha256 lists, and the tag names the release's commit.
 #
 # NVIDIA's driver is not a need: Cycles finds CUDA and OptiX by dlopen, and
 # the one file that names libcuda.so.1 is optional (below). No box: it opens
 # and saves files anywhere in /home, as an editor does, and runs a .blend's
 # scripts only when its user allows it.
-version = "5.3.0"
+version = "5.3.1"
 license = "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND 0BSD AND MIT AND MIT-Khronos-old AND Zlib AND BSL-1.0 AND bzip2-1.0.6 AND FTL AND libpng-2.0 AND libtiff AND NCSA AND Python-2.0 AND OFL-1.1 AND Bitstream-Vera AND LicenseRef-Arev-Fonts AND LicenseRef-TOST-1.0 AND LicenseRef-WC-Width AND LicenseRef-Public-Domain"
 description = "Blender: 3D modelling, animation, rendering (Cycles, EEVEE), compositing and video editing; blender.org's release."
 home = "https://www.blender.org/"
 category = "graphics"
-purl = "pkg:generic/blender@5.3.0"
+purl = "pkg:generic/blender@5.3.1"
 build = [
 	"patchelf", "libglvnd", "libx11", "libxext", "libxfixes", "libxi", "libxrender", "libxkbcommon",
 	"vulkan-loader", "util-linux",
@@ -37,6 +37,6 @@ run = [
 "libcuda.so.1" = "OpenImageDenoise's CUDA device (lib/libOpenImageDenoise_device_cuda.so), which denoises on an NVIDIA card where pkg:nvidia is; elsewhere it does not load and OpenImageDenoise uses the CPU"
 
 [[source]]
-url = "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
-sha256 = "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05"
-unsigned = "the Blender Foundation signs neither its releases nor its tags; the pin is the sha256 that download.blender.org's blender-5.3.0.sha256 lists over HTTPS, and the program reports commit 02f0899d78e3, which v5.3.0 names in the foundation's repository"
+url = "https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz"
+sha256 = "32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe"
+unsigned = "the Blender Foundation signs neither its releases nor its tags; the pin is the sha256 that download.blender.org's blender-5.3.1.sha256 lists over HTTPS; v5.3.1 names commit 6dba84d904e6 in the foundation's repository"
