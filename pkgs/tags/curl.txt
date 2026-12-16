@@ -1,9 +1,9 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source curl-8.23.0.tar.xz 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
-tag curl-8_23_0 commit 3163ec065643ba20709f190111f42c3e1fe95273 tree 4e5e74de5a67ab3268dffc8999ba72b5ce41c0b8
+source curl-8.24.0.tar.xz fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
+tag curl-8_24_0 commit e84766b621302deca6061aa5687a24e73bfaabbe tree 8a1a8265e925d904e0e81dff2e9810d783568820
 signed pgp 27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2
-same 4473
-only-in-tag 106
+same 4532
+only-in-tag 107
 from automake 1
 from gettext 1
 from gnulib 5

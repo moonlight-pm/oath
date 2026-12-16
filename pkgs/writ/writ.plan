@@ -17,7 +17,7 @@
     },
     {
       "id": "pkg:curl",
-      "hash": "sha256-747442f3322292d2c56f66e9b34007da671fea0ae08d2f4734b9d2a18978f03f"
+      "hash": "sha256-0072a41fe96bcd145eef4ad0823ed0bb82862b287156cc94eb110f645e5e5d30"
     },
     {
       "id": "pkg:diffutils",
@@ -103,7 +103,7 @@
     },
     {
       "id": "pkg:curl",
-      "hash": "sha256-747442f3322292d2c56f66e9b34007da671fea0ae08d2f4734b9d2a18978f03f"
+      "hash": "sha256-0072a41fe96bcd145eef4ad0823ed0bb82862b287156cc94eb110f645e5e5d30"
     }
   ]
 }
