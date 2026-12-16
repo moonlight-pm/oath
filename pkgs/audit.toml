@@ -40,6 +40,9 @@ tag = "{version}"
 skip = "Google's own binary: no CPE yet; its CVEs come from Google's notes"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
+[antigravity-cli.age_because]
+source = "1.5.31, published 2026-12-15, was requested by Joshua (2026-12-16) and carries security fixes from 1.5.10 through 1.5.31 (tool permission grant hardening, ANSI/control-character stripping and OAuth/upgrade URL validation on browser launch, and 0600 permissions for staged plugin mcp_config.json)"
+
 [at-spi2-core]
 cpe = "cpe:2.3:a:gnome:at-spi2-core"
 repo = "https://gitlab.gnome.org/GNOME/at-spi2-core"

@@ -8,11 +8,11 @@
     "run": []
   },
   "antigravity-cli": {
-    "version": "1.5.10",
+    "version": "1.5.31",
     "license": "LicenseRef-Google-Antigravity-Terms",
     "by": "plan",
-    "plan": "sha256-9b6bb3506ac51a4f8f93214c651387ad721406ea38ac56882002d247a2561c18",
-    "product": "sha256-2b87d7de93ed92c343fbde81932d07fcf7ad1ab4ca877f32e64d8a8f13dde6e7",
+    "plan": "sha256-039575af15e5f6d4a2e56e7a233b30cfb48960ea7ecc23838751ffd9b97f7c7b",
+    "product": "sha256-07aadd2a8436ebe6ea89f0b1ecbd89b7095b0adb1ce82245654ec3dfe3ab722e",
     "run": [
       "certs"
     ]
