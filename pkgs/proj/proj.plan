@@ -81,7 +81,7 @@
     },
     {
       "id": "pkg:sqlite",
-      "hash": "sha256-a3d56fb328ece4b4cdd8a6648d9a622f9ca87a71d198a010707c52b98adb51a7"
+      "hash": "sha256-7cc3a7b5e5022103f986b6622eb16c675aebc295540c0970cb0a12162f40de81"
     },
     {
       "id": "pkg:tar",

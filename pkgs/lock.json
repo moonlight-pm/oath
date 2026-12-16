@@ -21,7 +21,7 @@
     "version": "2.62.1",
     "license": "LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-e37e2aa05a5ba12a9ed573a1623b752c5c3ef0e39c376a6abd16cdfa513a59ea",
+    "plan": "sha256-a67c59aa30d1496e1fbd8a91bf45099f035dbc3b73822d9818ee205ee85ac69d",
     "product": "sha256-cebca02a29cf0391ec2265538dc22b435c2c2caf12d0d83f53ebbcb692926161",
     "run": [
       "glib",
@@ -32,8 +32,8 @@
     "version": "2.39.5",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND ISC AND OpenSSL AND PSF-2.0 AND blessing",
     "by": "plan",
-    "plan": "sha256-2d7b3d0aaf6320b8c1f4a779545814b0e64a158d649586cc120037f76d332501",
-    "product": "sha256-fb7fc2cd3465869efdbbcd60748de322241348e740beb91704f098d03a3d78a5",
+    "plan": "sha256-1446b0f21ea84642bcafd06930fee3578877a83ec264593f6394b60d3c127a7f",
+    "product": "sha256-f7191fda690599a8f95fbbbdd36f7832e255e66a95c259048edb2f80fe5ffdf5",
     "run": [
       "python",
       "certs",
@@ -105,8 +105,8 @@
     "version": "0.37.0",
     "license": "Apache-2.0 AND AGPL-3.0-only AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND CC0-1.0",
     "by": "plan",
-    "plan": "sha256-19c054a7638abab02a665c836fa5c996e7e635d6116643ec996912b7c57ea398",
-    "product": "sha256-acfac9de273a14aca29cf06f4682da8fd26f5ccc51a2e9c1ab27353a465b6104",
+    "plan": "sha256-5c7b9fe6f1ac3e92813905ad17abd743ab5de6cf4897316de47a0338e522bf3d",
+    "product": "sha256-c8d33195e5ad7b02d330324b88431803bc7e52e5f6bd9d660c5534b437b758ef",
     "run": [
       "certs"
     ]
@@ -115,7 +115,7 @@
     "version": "5.88",
     "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-43c6d163c9c238d56a0e9c7c6abe78af25425a082bcc44c622acaab39d12c69f",
+    "plan": "sha256-b870909de1b7fce921536b5d3353d65d15453c4db085631456a04b63884b9b63",
     "product": "sha256-b56f752b27adb01f77f2bfea43db900880d10ff13ec78cc437703347a154e795",
     "run": [
       "glib",
@@ -205,8 +205,8 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-f049832287766d62ea680e76549d4e1790be331139f7fc5630c261eb2bff0ff7",
-    "product": "sha256-bd5e759fa738834dd596429befd6b7d0f0f29a458bd93561fc18b3b124d06fe5",
+    "plan": "sha256-36058b6a78a974b669a49eaeb97bc8402492a2a988b400e84fc85340e2ceca63",
+    "product": "sha256-2016d69e75923657716f7157d66e7636f40d7530a8bd2587af84ae26b7a0713f",
     "run": [
       "crun",
       "passt",
@@ -254,8 +254,8 @@
     "version": "2026.11.0",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause",
     "by": "plan",
-    "plan": "sha256-134df04118ee5a1ef0b47220e891df24088ea90633b757fcabbadee535a94399",
-    "product": "sha256-941d1ea05ea448e838907041ec8e491f675f385d536f79815dd5d7eebee3a331",
+    "plan": "sha256-f8ecd11b21aa17df0bfda433c7dab747286dccdf43396b7739224c68662a1be0",
+    "product": "sha256-472460f2cd81174a27e07b46cbbc2abb444c866deacaf49a3ecb6b6f212240a3",
     "run": [
       "certs"
     ]
@@ -309,21 +309,21 @@
     ]
   },
   "cups": {
-    "version": "2.4.20",
+    "version": "2.4.21",
     "license": "Apache-2.0 WITH LLVM-exception AND Zlib",
     "by": "plan",
-    "plan": "sha256-d103d37d458cfd4ff3f504d437c61f7d61caa2e9c6375937da31ec687f822df8",
-    "product": "sha256-16688d342c5982f81c05ed1fac02e7a0b5d6c64ee4dd4444af7047151e080680",
+    "plan": "sha256-aadd9119ca7ab701141db870ef3b7e85d3b3c73b61b08bef6df636193d928b2d",
+    "product": "sha256-a92fa5cb95b47d0ec75351e2e2d962944a61e147d0e49da58f3a01eb68ced674",
     "run": [
       "zlib"
     ]
   },
   "curl": {
-    "version": "8.23.0",
+    "version": "8.24.0",
     "license": "curl AND MPL-2.0",
     "by": "plan",
-    "plan": "sha256-50981e185697b9322561db4dc213a6b3cf8ef287157a56ae0b7547a4669a36af",
-    "product": "sha256-747442f3322292d2c56f66e9b34007da671fea0ae08d2f4734b9d2a18978f03f",
+    "plan": "sha256-e3e3576878da6bf15cd53dd6253d4b62c3feb0d2ccf5a2bbb2927a7618d34064",
+    "product": "sha256-0072a41fe96bcd145eef4ad0823ed0bb82862b287156cc94eb110f645e5e5d30",
     "run": [
       "mbedtls",
       "zlib"
@@ -544,8 +544,8 @@
     "version": "2.106.0",
     "license": "MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND MPL-2.0 AND ISC",
     "by": "plan",
-    "plan": "sha256-26bce2c5b3ad4f7ce787f85e47c740ffa63ef2fccb03064927ae728f5b6f5d95",
-    "product": "sha256-74f08b6582f5b04808d30800ead482d4a59b15d3da48567253af1ede4686ed40",
+    "plan": "sha256-9cf2a0481b3166125a4db719640d469db2229c2269f43e03ac9b148abb9f0aac",
+    "product": "sha256-8ebaaad5fe5d8607e2bd80e899ac1982f4fd4f5e01a183bc97e6dfc06223fa86",
     "run": [
       "certs"
     ]
@@ -554,8 +554,8 @@
     "version": "2.56.1",
     "license": "GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT",
     "by": "plan",
-    "plan": "sha256-1cf83009121cef9df482c0448cd691d516548725e3b26541365f3a79c7301616",
-    "product": "sha256-f76017a81be0b46ab8bdb375c16e33c272ce559c765f40c743dde34ad79b2bcd",
+    "plan": "sha256-5761182363884ec6564fb3bc97838b8af38fc0f3174bbb1110b2c4d00557680b",
+    "product": "sha256-7b77842b1069e8977b447d8eb5404c26363073871d86de45c919d5e2a6404f0a",
     "run": [
       "curl",
       "zlib",
@@ -567,7 +567,7 @@
     "version": "2.90.2",
     "license": "LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-be8fc08410ead5ab95884ed81e20c828a6ae6ef9b2ba878300d02e9bb824f26f",
+    "plan": "sha256-456c9dd837201ee152c3e6a23eb07ea56f0262565a2f1383d969ada5763264c1",
     "product": "sha256-59c4740fc6e27f2669c9566a0fc6449267943ea776c0179edf6f2b57f8a4c9e2",
     "run": [
       "pcre2",
@@ -610,11 +610,11 @@
     "run": []
   },
   "go": {
-    "version": "1.27.4",
+    "version": "1.27.5",
     "license": "BSD-3-Clause",
     "by": "plan",
-    "plan": "sha256-05de16d8256e34903d583d35ed073eaf4984a4ae2691d01f0d553ca79207d7ff",
-    "product": "sha256-8b0304f4425af1bb682339079949f0b15d47d3c2ac4647e05f862be9a7882162",
+    "plan": "sha256-cd5d16016029e25b6dd1f730d17045f448141e5b8b7ec579d402a0a7e13921cb",
+    "product": "sha256-4158408b35a222471407fedc7757ccb0ae31d50d2a8df51b54dc0bcce3fe69aa",
     "run": []
   },
   "gperf": {
@@ -655,7 +655,7 @@
     "version": "15.1.0",
     "license": "MIT-Modern-Variant AND MIT",
     "by": "plan",
-    "plan": "sha256-d3c97f10dad947e4616687ed9f9d90d247bceca1183f3ce67d1403cd872c0d79",
+    "plan": "sha256-73668447da6cc023bfaaf883c6e2492b47b368c92ed0aace9132cbea0ea2ab24",
     "product": "sha256-3a7b917454e7c57031c82f3ce1c00e30251328093278dbff305ccc186291956a",
     "run": [
       "freetype",
@@ -747,7 +747,7 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-ac41b9860d2b87e0816785b12dff43dc09680e9e6e59e139025b104291844618",
+    "plan": "sha256-4d510956b85cb350a6e7756606ab76028a3cc0084ae7e3ba009db3202ea2f415",
     "product": "sha256-ee93ed1aead92d08598a0f5a8f919b054246dd7ce08b770e75c5914b6ba7cf98",
     "run": [
       "glib",
@@ -909,7 +909,7 @@
     "version": "17.0",
     "license": "LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-262fcad27df180eb72739fcede74d829df6b6c172d253bc5f91e7b91564d4f82",
+    "plan": "sha256-d874d3fb1ee6d14a7ee0326da81e8e3b75cf4747dfa3f3259d3aad3e59cab0f4",
     "product": "sha256-96f7ad27aac38c621cfa13ede1028b37695eba4a008fd13acc88b55eedd7fd63",
     "run": [
       "glib",
@@ -936,7 +936,7 @@
     "version": "4.9.7",
     "license": "BSD-3-Clause AND MIT",
     "by": "plan",
-    "plan": "sha256-2647acfd7f45ad48a00154607f7fbeed78c112ac24cbfe73c1d6d33960f8a8c1",
+    "plan": "sha256-38cc7be55da8cac3e08af647c8ced57e3e546d4068e86b8ebbb8596b8250c860",
     "product": "sha256-5ee68949f579ed0ce008954a657c788a0de12a0608fbbfd30c0049bfe7ac203e",
     "run": [
       "glib"
@@ -1512,7 +1512,7 @@
     "version": "1.58.3",
     "license": "LGPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-d260c2f3c46002097cc83f93022871466abd2f529bf164f144d71030a8395dda",
+    "plan": "sha256-b988b8060670a5f0347ca8717ef09a1085faa525c794f52e19d1509e123c3481",
     "product": "sha256-1c0b8cc3191bb9ab5b8fbf15360339e72311ef21590c67a18c0a3a153fbfaad2",
     "run": [
       "glib",
@@ -1551,11 +1551,11 @@
     ]
   },
   "pcre2": {
-    "version": "10.49",
+    "version": "10.50",
     "license": "BSD-3-Clause WITH PCRE2-exception",
     "by": "plan",
-    "plan": "sha256-e84fcf5fb25d9d4fa85e16bc9b17f4b196ad8db46d51196ec945a829b76e8c8c",
-    "product": "sha256-2865eb487beed29930b59c6cfd1d3d5cb56518368e82731120b8d92446a3d95a",
+    "plan": "sha256-a0d314be4cddee7ad824a64b6e917c003b63124c09e8ecb6b92dc0ed2aaac058",
+    "product": "sha256-7bab28fd17daa306b9ca90e9802c4d0aacecb27e980248615acd7c37d44a311b",
     "run": []
   },
   "perl": {
@@ -1570,7 +1570,7 @@
     "version": "1.6.11",
     "license": "MIT AND LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-81dff8a4c623e1a4be105a573f72d8f192aa34946f3e376af86643d15e1debb4",
+    "plan": "sha256-f01be7713c568c2914e39d9cb4ce10e81600f01ff5e99f9234c70767c9f5066a",
     "product": "sha256-cc20c2b73b7869540032e8e04fccb0ba25094e60ae9d3759442936bfee4074ab",
     "run": [
       "alsa-lib",
@@ -1603,7 +1603,7 @@
     "version": "3.7.0",
     "license": "GPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-36fa579419293a3bf07b07573a6c71ca3f05572a21bf5c332e1557ab1a004a4e",
+    "plan": "sha256-135008c5b9f092de2b771acff093e894d51339995c3d3814661c32e459a33765",
     "product": "sha256-737f11f47ba3720f45436fc48cc1d7bfdc9b2a6ecbd447cf5b2a54d24751afa9",
     "run": [
       "postgresql",
@@ -1636,7 +1636,7 @@
     "version": "11.1.1",
     "license": "GPL-3.0-only AND Apache-2.0 AND LGPL-3.0-or-later AND MIT",
     "by": "plan",
-    "plan": "sha256-499f4b4aedec434496781ac275c69717d6a21025fc63db2d4fe89646df30bfb2",
+    "plan": "sha256-7777e7513af90bd40fa2f80a2429a750b0733ca5475fb56a506085b931b9da74",
     "product": "sha256-f41e3758e6732a67b6095d81ab3db719abe4f18a09c42bcb2208ae0db3075e47",
     "run": [
       "gcc",
@@ -1680,8 +1680,8 @@
     "version": "9.9.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-667f091e3a0acd29d4f4fcf07dcbe98729ee1892a198764bbbf22a38098c7f1f",
-    "product": "sha256-b9fba6bc01ba83c19e82822343358bfc12db638d37fa28f26a3af654bc204344",
+    "plan": "sha256-d7939101937c869dcfb967f569951f25dc0bae0954188807d7b1ea02f84d6c5c",
+    "product": "sha256-138bde2b8ec30574c7a08866a944226969a8ef632a74e23481495a4a13380535",
     "run": [
       "gcc"
     ]
@@ -1739,7 +1739,7 @@
     "version": "11.1.4",
     "license": "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-3.0-only AND BSD-2-Clause-Patent AND MIT AND OpenSSL",
     "by": "plan",
-    "plan": "sha256-b6cc0ca7f2c6e66beee698b4ef95f50bb44d653d6474a75b94731eee26d6ee53",
+    "plan": "sha256-b365ddb4ec0c39754774674788cbe70052041fd8ce72a3b406350442931ed504",
     "product": "sha256-b85784ee0df5d5de8c4fc775f49657b36f12d5382b840056d806763d78f9f2b0",
     "run": [
       "glib",
@@ -1755,7 +1755,7 @@
     "version": "6.12.1",
     "license": "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND BSD-3-Clause AND MIT AND Zlib AND Libpng AND IJG AND CC0-1.0 AND BSL-1.0",
     "by": "plan",
-    "plan": "sha256-8d797141702cf6f8ec3ab0aa21316b1cffc979baaddd689c269a70f64ad7e18e",
+    "plan": "sha256-ab6c7581d222e85aee2ed022f596774a907537c371cfc1c0161de71c01627b9b",
     "product": "sha256-7fff5c147e8afdc62acc5c195e43ae88f7d6185949f191f1922c0e0f0523574e",
     "run": [
       "gcc",
@@ -1775,7 +1775,7 @@
     "version": "6.12.1",
     "license": "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND BSD-3-Clause",
     "by": "plan",
-    "plan": "sha256-833fe5e64ee003dab66d98a0fa99a1175711dfd6c0138583b6e1771d6dd1693d",
+    "plan": "sha256-1d15b95ddbf75f04d1e7a235fc1f7832c056f0d7a066233f043c67de2ddb75a1",
     "product": "sha256-5e1ff498f750122dc1f812d8ca577a003e487aa32597e8ddcc90235421d48745",
     "run": [
       "qtbase",
@@ -1786,7 +1786,7 @@
     "version": "6.12.1",
     "license": "GPL-3.0-only",
     "by": "plan",
-    "plan": "sha256-868f553f57d66697d52b145b8a58a63f015a2c675f385cc571059d9f39a361f7",
+    "plan": "sha256-68535e633444b9599c14d66f851c723a59a33ff2bbbf1d9e613e2ec1ebe81023",
     "product": "sha256-7dbbf509e77f680dd808f861c22bfb289d2fa0211f47c5fae663a5c5b1458f35",
     "run": [
       "qtbase",
@@ -1797,7 +1797,7 @@
     "version": "6.12.1",
     "license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
     "by": "plan",
-    "plan": "sha256-30e03e76815fd414d2134b495bb1cbb179aa83dfefde49c11c6a4923d8368893",
+    "plan": "sha256-27f6df306a3e6d06506393a09997baf118b6a0091d352bb8460c8aea0558828e",
     "product": "sha256-90f9e37fb2d54c9748159a70b31600b35d5222256559a19cd4e73e288c0cde83",
     "run": [
       "qtbase",
@@ -1819,8 +1819,8 @@
     "version": "0.20.0",
     "license": "BSD-2-Clause AND MIT AND BSD-3-Clause AND Apache-2.0 AND MPL-2.0",
     "by": "plan",
-    "plan": "sha256-e482e4a1826afa91f3cfc0b22e21f6db5cf7a1ba22c61204874fdbac94efc6d4",
-    "product": "sha256-4040dc15711794c83956bd553828ee603eebe39ac65e87f0583afd39f74fc031",
+    "plan": "sha256-8c10edf7517f427c2f8803ffb9547eb1d08b8005f1146e6d5a018018ea07e790",
+    "product": "sha256-1281fed76e723adff33baf1f9a894ca84225f442b6cce72d9f378df84f916589",
     "run": [
       "certs"
     ]
@@ -1846,8 +1846,8 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-c84da16e1bef3f289430910ad13c7f121de5954082bafc82bc8b1991fba92f2e",
-    "product": "sha256-4678037d8eae4a200533396257bdae79506b484c0b2e69c5091dae554469b6c4",
+    "plan": "sha256-89a6b376313f72ec31e535d66d2fe7ab7e98e041452c5093e451fc3ee53f7943",
+    "product": "sha256-d526aafa324ef293288eb4c01b93b8979fa7836044a1611e80c29a9d9ed357e1",
     "run": []
   },
   "rsync": {
@@ -1909,8 +1909,8 @@
     "version": "3.54.1",
     "license": "blessing",
     "by": "plan",
-    "plan": "sha256-10a7f0e06587c019199b68b711fbf756fbbaa1aace32374cbf627f49deb6bde5",
-    "product": "sha256-a3d56fb328ece4b4cdd8a6648d9a622f9ca87a71d198a010707c52b98adb51a7",
+    "plan": "sha256-1aefe1fa744e5ccbc244a960b329c97ba37d1a7e57c83d9d429f772f33ccb97d",
+    "product": "sha256-7cc3a7b5e5022103f986b6622eb16c675aebc295540c0970cb0a12162f40de81",
     "run": [
       "zlib"
     ]
@@ -2039,7 +2039,7 @@
     "version": "0.5.18",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-b49660d6e1d3eb96198a7c0af6d58a377c1f4fe19e9c329f73720c0298bb0fe9",
+    "plan": "sha256-2a5ac4457d62caeef1d9c57a96734bdee0aa9d7d598fad7468e43254114f35b4",
     "product": "sha256-43434cb0815fc79886c4897c86c98221e9b2c881483ab587ee65feb875b554cf",
     "run": [
       "glib",
@@ -2083,7 +2083,7 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-ffd792ca1aa5194edfcbc9d67eb9d378008ed455019af6c3b3fb3bfca690d342",
+    "plan": "sha256-97015d832a33704c3437a922cc0f6a05f3dc8a39395bf9a6ce5bd6d8194c822f",
     "product": "sha256-aebc9152756b29c7efc2699068bd68dc9e43b0c27fe06feebf0dc3f2ebdde72b",
     "run": [
       "bubblewrap",
