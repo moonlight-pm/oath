@@ -1,8 +1,8 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source go1.27.4.linux-amd64.tar.gz 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
-tag go1.27.4 commit 7b2881024c95a11ddb86663a616340aa3a88b67f tree 4b45ea39d42b413ed0790b28882abb96fc2f47e9
+source go1.27.5.linux-amd64.tar.gz 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+tag go1.27.5 commit f5502b774a978526436e7e00b1ddcdd37467d183 tree 7a033dbb44ce2db730b1f2c75706bd1faa8ccdeb
 signed no
-same 15638
+same 15653
 only-in-tag 14
 adds bin/go
 adds bin/gofmt

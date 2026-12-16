@@ -45,7 +45,7 @@
     },
     {
       "id": "pkg:go",
-      "hash": "sha256-8b0304f4425af1bb682339079949f0b15d47d3c2ac4647e05f862be9a7882162"
+      "hash": "sha256-4158408b35a222471407fedc7757ccb0ae31d50d2a8df51b54dc0bcce3fe69aa"
     },
     {
       "id": "pkg:grep",
