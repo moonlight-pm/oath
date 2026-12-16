@@ -238,6 +238,7 @@ fn seed_lists_host() {
     let oath = cat.get(&"pkg:oath".parse().unwrap()).unwrap();
     assert!(oath.meta.fixed);
     assert!(cat.get(&"pkg:zsh".parse().unwrap()).unwrap().meta.fixed, "the login shell");
+    assert!(cat.get(&"pkg:certs".parse().unwrap()).unwrap().meta.fixed, "CA roots");
     let curl = cat.get(&"pkg:curl".parse().unwrap()).unwrap();
     assert!(!curl.meta.fixed);
     // Seeding writes spec; status is the machine's to observe.

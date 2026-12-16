@@ -39,6 +39,7 @@ Not removable (`present=false` is refused):
 | `pkg:oath` | `oath` |
 | `pkg:openssh` | the SSH server `sshd` (R36), and `ssh`, `scp`, `sftp`, `ssh-keygen`, `sftp-server` |
 | `pkg:zsh` | `zsh`, `home`'s login shell |
+| `pkg:certs` | Oath's CA roots (R50), read by `curl`, OpenSSL, Go, Qt and `aws` |
 
 What the running `oath`'s base profile fixes is what counts: a package it
 does not fix can be removed, even one a machine was seeded with as fixed.
@@ -47,8 +48,8 @@ Present, and removable once nothing present needs them: `sed`, `grep`, `gawk`,
 `findutils`, `diffutils`, `tar`, `gzip`, `bzip2`, `procps` (`ps`, `pidof`,
 `free`, `top`, `kill`), `less`, `vim` (also `vi`), `iputils` (`ping`,
 `tracepath`, `arping`), `chrony` (`svc:time`), `dosfstools` (`mkfs.fat`), `curl`
-(Mbed TLS, CA bundle at `/oath/store/pkg/curl/live/ssl/cert.pem`),
-`bind` (`dig`, `host`, `nslookup`; no `named`), `certs` (Oath's CA roots, R50),
+(Mbed TLS; its `ssl/cert.pem` links to `pkg:certs`),
+`bind` (`dig`, `host`, `nslookup`; no `named`),
 and the libraries only they load: `mpfr`, `mbedtls`, `libuv`, `liburcu`, `libcap`.
 
 Present and held by a non-removable package, so apply refuses removing them:
@@ -567,13 +568,14 @@ Kerberos, FIDO, OCI and OpenID logins. A 9.x server has no `mysql_native_passwor
 account from 8.x moves to `caching_sha2_password`; the client keeps `mysql_native_password`,
 to log in to older servers.
 
-Go programs read their CA roots from `pkg:certs` (R50), through Go's own
-`crypto/x509`, unless `SSL_CERT_FILE` names others:
+Oath's CA roots live in `pkg:certs` (R50), fixed in `base`, at
 `/oath/store/pkg/certs/live/ssl/cert.pem`. It is Mozilla's roots for servers, from
 NSS's `certdata.txt`, less any with a distrust-after date and what
-`pkgs/certs/distrust.txt` names. curl and OpenSSL read `pkg:curl`'s own copy,
-Mozilla's bundle from curl.se, at `/oath/store/pkg/curl/live/ssl/cert.pem`
-(OpenSSL's `cert.pem` links to it). It keeps the roots `pkg:certs` leaves out.
+`pkgs/certs/distrust.txt` names. Go programs (`crypto/x509`), Qt and `aws` read
+it directly unless `SSL_CERT_FILE` names others; `pkg:curl`'s
+`/oath/store/pkg/curl/live/ssl/cert.pem` links to it with no `needs` pin (R77),
+and OpenSSL's `cert.pem` links to `curl`'s, so a distrust is one new `pkg:certs`
+pack with no rebuild.
 
 `sudo oath add postgis` takes PostGIS with PostgreSQL and its other needs. Its
 modules are in its own `lib/postgis/`, beside PostgreSQL's `lib/postgresql/` in

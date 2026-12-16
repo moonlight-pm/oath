@@ -139,7 +139,7 @@ descriptive fields and `source`.
   every later `oath update` refused ("changes not applied").
 - **Removable.** The seed profile lists fixed packages (`glibc`,
   `bash`, `coreutils`, `util-linux`, `iproute2`, `dhcpcd`, `btrfs`,
-  `oath`, `openssh`, `zsh`), recorded as `fixed` in their
+  `oath`, `openssh`, `zsh`, `certs`), recorded as `fixed` in their
   `meta.json`; `present=false` or `oath rm` on one of them is refused.
   A package the running `oath`'s `base` profile fixes counts as fixed
   without the mark (a machine updated to an image that added it made
@@ -362,15 +362,15 @@ and binutils (`pkg:gcc`, with gmp, mpfr and mpc); the GNU userland
 tar, gzip, xz, bzip2, make, procps-ng, less, vim with ncurses);
 util-linux, iproute2, iputils, dhcpcd, chrony, btrfs-progs
 (`pkg:btrfs`), OpenSSH (sshd, R36, with libxcrypt for `crypt(3)`;
-client, scp, sftp, ssh-keygen, sftp-server; with OpenSSL), dosfstools, curl (with the CA bundle at
-`/oath/store/pkg/curl/live/ssl/cert.pem`), BIND 9's dig, host and
+client, scp, sftp, ssh-keygen, sftp-server; with OpenSSL), dosfstools, curl (its
+`/oath/store/pkg/curl/live/ssl/cert.pem` links to `pkg:certs`, R77), BIND 9's dig, host and
 nslookup (`pkg:bind`, 2026-10-19), OpenSSL (its `ssl/cert.pem` links
-to curl's bundle) and the libraries they load
+to curl's) and the libraries they load
 (zlib, zstd, mbedTLS, libuv, liburcu, libcap); the kernel (`pkg:linux`) and firmware
 (individual linux-firmware blobs); kexec-tools (`pkg:kexec`, static)
 for the installer; and the build tools (`pkg:rust`, `pkg:go`, python, meson,
 ninja, perl, m4, flex, bison, bc, elfutils, pkgconf, patchelf).
-`pkg:certs`, Oath's CA roots (R50), is in `base`, from the release after 2026-11-09 (R77).
+`pkg:certs`, Oath's CA roots (R50), is fixed in `base` (joined `base` after 2026-11-09, R77; fixed so `curl` and OpenSSL never lose their bundle).
 In no profile: servers built from
 source (R49): Blocky, restic, rsync, `route`, `cell` with `crun` and
 `passt`, PostgreSQL and PostGIS with theirs, MySQL. Also in no profile: `aws` (R82), `bun` (R85) and `ffmpeg` (R88), built with `nasm`, `libclang` for bindgen (R91), and `blender` (R94), blender.org's own release with its libraries in its tree.

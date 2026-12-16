@@ -639,13 +639,14 @@ pub fn plan(
                 set[k] = v.clone();
             }
         }
-        // New to the profile, yet here: absent, as `oath build` leaves a
-        // product it made (novus's Sola apps, 2026-10-31). It is present
-        // as the profile has it; after that release, `present` is the
-        // owner's again.
+        // New to the profile or fixed by the output, yet here absent (as
+        // `oath build` leaves a product, or an owner unlinked a package before
+        // the base fixed it). It is present as the profile has it; after that
+        // release, `present` is the owner's again unless fixed.
         // Never the other way: one the owner linked before the profile
         // had it (a recipe it ships absent) stays linked.
-        if ran.is_new(&format!("pkg:{name}"), output.pinned.contains(name))
+        if (output.fixed.contains(name)
+            || ran.is_new(&format!("pkg:{name}"), output.pinned.contains(name)))
             && doc["present"] != json!(false)
             && cur["present"] == json!(false)
         {
@@ -1128,7 +1129,7 @@ mod tests {
         let built = json!({ "present": false, "hash": C });
         let machine = BTreeMap::from([
             ("sola-terminal".to_string(), built),
-            ("bash".to_string(), json!({ "present": false, "hash": B })),
+            ("cef".to_string(), json!({ "present": false, "hash": C })),
         ]);
         let mut r = release("2026-10-31T00:00:00Z", None);
         r.pinned = BTreeMap::from([("sola".into(), B.into())]);
@@ -1139,8 +1140,8 @@ mod tests {
             m.describe(),
             format!("pkg:sola-terminal {} (made present: new to the profile)", short(C))
         );
-        // bash was the release's: absent here is the owner's choice.
-        assert!(moves.iter().all(|m| m.id() != "pkg:bash"), "{moves:#?}");
+        // cef was the release's and is not fixed: absent here is the owner's choice.
+        assert!(moves.iter().all(|m| m.id() != "pkg:cef"), "{moves:#?}");
         // A recipe new to the profile, shipped absent, that the owner linked
         // already: it stays linked.
         let mut out = output();
@@ -1290,5 +1291,54 @@ mod tests {
         a.kernel = None;
         assert!(takes_reboot(Some(&a), &b), "a record that does not say its kernel");
         assert!(takes_reboot(None, &b), "no record");
+    }
+
+    #[test]
+    fn a_package_the_output_fixes_is_made_and_made_present() {
+        // The previous release's seed already listed pkg:certs, yet this
+        // machine lacks it (or has it absent). Because the new output fixes
+        // pkg:certs, the update creates it (or makes it present) instead of
+        // leaving it to the owner.
+        let mut was = release("2026-11-21T00:00:00Z", None);
+        was.seed = vec!["pkg:bash".into(), "pkg:certs".into()];
+        let ran = Ran::of(Some(&was));
+        let output = Output {
+            pins: vec![
+                ("bash".into(), A.into(), json!({ "present": true, "hash": A })),
+                ("certs".into(), B.into(), json!({ "present": true, "hash": B })),
+            ],
+            fixed: BTreeSet::from(["bash".into(), "certs".into()]),
+            pinned: BTreeSet::new(),
+            packs: BTreeMap::new(),
+            versions: BTreeMap::new(),
+        };
+        let keep = BTreeSet::new();
+
+        // Missing from machine: made because the output fixes it.
+        let missing_certs =
+            BTreeMap::from([("bash".to_string(), json!({ "present": true, "hash": A }))]);
+        let moves = plan(&missing_certs, &output, &ran, &keep, |_, _| true);
+        assert!(
+            matches!(
+                moves.as_slice(),
+                [Move::New { name, why: "the output fixes it", .. }] if name == "certs"
+            ),
+            "{moves:?}"
+        );
+
+        // Present as absent on machine: made present so apply will not refuse
+        // it as not removable.
+        let absent_certs = BTreeMap::from([
+            ("bash".to_string(), json!({ "present": true, "hash": A })),
+            ("certs".to_string(), json!({ "present": false, "hash": A })),
+        ]);
+        let moves = plan(&absent_certs, &output, &ran, &keep, |_, _| true);
+        assert!(
+            matches!(
+                moves.as_slice(),
+                [Move::Pin { name, set, .. }] if name == "certs" && set["present"] == json!(true)
+            ),
+            "{moves:?}"
+        );
     }
 }

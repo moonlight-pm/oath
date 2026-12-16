@@ -12,7 +12,7 @@ realization (`hash`).
 store. Do not set `present=false` on the base's fixed packages
 (`pkg:glibc`, `pkg:bash`, `pkg:coreutils`, `pkg:util-linux`,
 `pkg:iproute2`, `pkg:dhcpcd`, `pkg:btrfs`, `pkg:oath`, `pkg:openssh`,
-`pkg:zsh`); they cannot be removed either. Create a
+`pkg:zsh`, `pkg:certs`); they cannot be removed either. Create a
 `pkg` object with `oath new pkg:<name>` (`present` defaults to true)
 and remove one with `oath rm`
 (both take effect at `oath apply`); `oath build` creates the product's
@@ -157,7 +157,7 @@ The `base` profile ships present: the fixed ones above, one GNU tool
 for each job (coreutils, sed, grep, gawk, findutils, diffutils, tar,
 gzip, xz, bzip2, procps-ng, less, vim), ping, chrony, OpenSSH's client
 tools, dosfstools, curl, dig, host and nslookup (`pkg:bind`), openssl,
-the CA certificates (`pkg:certs`), and the libraries they load. It also
+and the libraries they load. It also
 has four recipes, absent (below): `pkg:claude-code`, `pkg:codex`,
 `pkg:grok-build` and `pkg:antigravity-cli`, each with its `-src`.
 A library a present package needs cannot be removed: apply refuses a

@@ -9,7 +9,8 @@
     "pkg:btrfs",
     "pkg:oath",
     "pkg:openssh",
-    "pkg:zsh"
+    "pkg:zsh",
+    "pkg:certs"
   ],
   "objects": {
     "host:local": {
@@ -241,7 +242,7 @@
     },
     "pkg:curl": {
       "present": true,
-      "description": "curl over Mbed TLS, with Mozilla's CA bundle (curl.se/ca).",
+      "description": "curl and libcurl over Mbed TLS, with pkg:certs' CA bundle.",
       "home": "https://curl.se/"
     },
     "pkg:bind": {

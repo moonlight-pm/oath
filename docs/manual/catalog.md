@@ -105,7 +105,7 @@ checks a cell's tree, which `cell run` then runs. `oath rm` of an object
 `oath new` made, before an apply has taken it, deletes it at once and
 says so (`removed: no apply had taken it`).
 `host`, `net`, `ssh`, `snap`, `dev` and `plan` objects cannot be
-created or removed this way, and the ten packages the `base` profile
+created or removed this way, and the eleven packages the `base` profile
 lists as `fixed` cannot be removed.
 `oath set plan:<name> --from-file <path>` files a plan, and
 `oath build` creates the product's `pkg` or `cell` object, absent, if
