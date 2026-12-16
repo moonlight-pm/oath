@@ -1137,9 +1137,6 @@ cpe = "cpe:2.3:a:pcre:pcre2"
 repo = "https://github.com/PCRE2Project/pcre2"
 tag = "pcre2-{version}"
 
-[pcre2.age_because]
-source = "10.50 (2026-12-15) is the only release with the fixes of PCRE2's 13 advisories of that day, among them two High out-of-bounds writes in JIT matching: GHSA-46fg-xrp3-pq67 (CVSS 8.4, every release through 10.49: a {0}-quantified group followed by identical copies overlaps the JIT stack frame and reached the saved return address, with code execution shown on x86-64) and GHSA-xp6h-2mfg-88g9 (CVSS 8.1, 10.47 to 10.49); Oath builds libpcre2-8 with JIT, and glib's GRegex and git's grep -P JIT-compile the patterns they are given"
-
 [pcre2.not_affected]
 "OSV-2026-343" = "in pcre2_fuzzsupport.c's 32-bit fuzz target (OSV; fixed upstream by e19e76ad): build.sh builds libpcre2-8 alone, without fuzz support"
 
