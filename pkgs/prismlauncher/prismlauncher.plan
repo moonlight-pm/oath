@@ -169,7 +169,7 @@
     },
     {
       "id": "pkg:pcre2",
-      "hash": "sha256-2865eb487beed29930b59c6cfd1d3d5cb56518368e82731120b8d92446a3d95a"
+      "hash": "sha256-7bab28fd17daa306b9ca90e9802c4d0aacecb27e980248615acd7c37d44a311b"
     },
     {
       "id": "pkg:pkgconf",

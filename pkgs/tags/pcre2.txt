@@ -1,7 +1,7 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source pcre2-10.49.tar.bz2 53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384
-tag pcre2-10.49 commit 6f9d7c1373262c541324a16a358785b33ef116cf tree f5a1495b9e14d7941757b8c76afab2a28b9da0e6
+source pcre2-10.50.tar.bz2 7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d
+tag pcre2-10.50 commit 0553d50c83f3862d5100518110f83ff7f7fe3e49 tree 4f3b21d0aa06306cc0c2f11ca046368b2157397c
 signed pgp BACF71F10404D5761C09D392021DE40BFB63B406
-same 458
-only-in-tag 89
-submodule deps/sljit 35
+same 625
+only-in-tag 161
+submodule deps/sljit 36

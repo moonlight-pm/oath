@@ -1,13 +1,13 @@
-version = "10.49"
+version = "10.50"
 license = "BSD-3-Clause WITH PCRE2-exception"
 description = "PCRE2, shared (8-bit, with JIT): glib's regular expressions."
 home = "https://github.com/PCRE2Project/pcre2"
 category = "base"
-purl = "pkg:github/PCRE2Project/pcre2@pcre2-10.49"
+purl = "pkg:github/PCRE2Project/pcre2@pcre2-10.50"
 build = []
 
 [[source]]
-url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"
-sha256 = "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
-sig = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2.sig"
+url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2"
+sha256 = "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
+sig = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2.sig"
 key = "pcre2"
