@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R57): when each package was published.
-pin 621e5e825943559b8e6bec76bf3906c1089aae6da2aa9de1530a3a2ecbf4b3b1
-checked 2026-12-04
+pin 5ccf9bf5491af609f0cad28e219022b7d175eb4061ecfc1cfdfe4dc8ebd096f8
+checked 2026-12-16
 source 2026-11-25T16:34:54-06:00
 module go charm.land/bubbles/v2 v2.2.2 2026-11-20T11:44:13Z moved from=v2.2.1
 module go charm.land/bubbletea/v2 v2.1.2 2026-11-18T08:44:36Z moved from=v2.1.0
@@ -143,9 +143,9 @@ module go go.opentelemetry.io/otel/log v1.47.0 2026-10-02T08:10:46Z new
 module go go.opentelemetry.io/otel/metric v1.47.0 2026-10-02T08:10:46Z moved from=v1.44.0
 module go go.opentelemetry.io/otel/trace v1.47.0 2026-10-02T08:10:46Z moved from=v1.44.0
 module go go.yaml.in/yaml/v3 v3.0.5 2026-07-26T14:51:55Z baseline
-module go golang.org/x/crypto v0.59.0 2026-11-11T07:23:42Z moved from=v0.58.0
+module go golang.org/x/crypto v0.60.0 2026-12-04T22:11:39Z moved from=v0.59.0
 module go golang.org/x/mod v0.42.0 2026-10-09T20:24:17Z moved from=v0.41.0
-module go golang.org/x/net v0.62.0 2026-10-27T19:00:16Z baseline
+module go golang.org/x/net v0.64.0 2026-12-08T21:49:24Z moved from=v0.62.0
 module go golang.org/x/sync v0.25.0 2026-10-15T16:17:03Z moved from=v0.24.0
 module go golang.org/x/sys v0.50.0 2026-11-06T19:57:40Z moved from=v0.49.0
 module go golang.org/x/term v0.48.0 2026-11-09T16:29:12Z moved from=v0.47.0

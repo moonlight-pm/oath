@@ -1430,14 +1430,14 @@ sha256 = "f2d70caa35f66283aec58b889af8c5f07c374c5934be27a738c1215263e19205"
 file = "gomod/go.yaml.in/yaml/v3/@v/v3.0.5.zip"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/crypto/@v/v0.59.0.mod"
-sha256 = "56b5c7e9254d137bc34876aa0d910f78fb0620f7302baa3ca278465a074ca94e"
-file = "gomod/golang.org/x/crypto/@v/v0.59.0.mod"
+url = "https://proxy.golang.org/golang.org/x/crypto/@v/v0.60.0.mod"
+sha256 = "25c02ae7b3768133bc5e104ad669c3413f6b0362bd659925ec2586361a1e947f"
+file = "gomod/golang.org/x/crypto/@v/v0.60.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/crypto/@v/v0.59.0.zip"
-sha256 = "b5cff645013a39d6b3348dce3c53eb452de71309f9a6831c5b12b3f8d6caf1d2"
-file = "gomod/golang.org/x/crypto/@v/v0.59.0.zip"
+url = "https://proxy.golang.org/golang.org/x/crypto/@v/v0.60.0.zip"
+sha256 = "9e6c799df7d9d95a47ca1773ba0d141ca6068059c9169bc79c18fe0e5b5e27a1"
+file = "gomod/golang.org/x/crypto/@v/v0.60.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/golang.org/x/mod/@v/v0.42.0.mod"
@@ -1450,14 +1450,14 @@ sha256 = "2770e372e42c30dd498d63bb094fe257edfad6882c611f8e0d82925feac159f3"
 file = "gomod/golang.org/x/mod/@v/v0.42.0.zip"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/net/@v/v0.62.0.mod"
-sha256 = "7bbcec6b6af859939ec01bbe5234e556c867bf80e171abc23ad16c2c8e3951fe"
-file = "gomod/golang.org/x/net/@v/v0.62.0.mod"
+url = "https://proxy.golang.org/golang.org/x/net/@v/v0.64.0.mod"
+sha256 = "c329a2874153bc269518b12a50b7c9deca0630f1cdd1cc97de3723fcf307cf7b"
+file = "gomod/golang.org/x/net/@v/v0.64.0.mod"
 
 [[source]]
-url = "https://proxy.golang.org/golang.org/x/net/@v/v0.62.0.zip"
-sha256 = "50e869800f4921e910eb6550369f937c7187d130a7f7f78a26ef9b589a7071a6"
-file = "gomod/golang.org/x/net/@v/v0.62.0.zip"
+url = "https://proxy.golang.org/golang.org/x/net/@v/v0.64.0.zip"
+sha256 = "d6118fb0b4e314f520d73c7e3eed71f5442cdeeb49e6ef141b8826f95d5080d7"
+file = "gomod/golang.org/x/net/@v/v0.64.0.zip"
 
 [[source]]
 url = "https://proxy.golang.org/golang.org/x/sync/@v/v0.25.0.mod"
