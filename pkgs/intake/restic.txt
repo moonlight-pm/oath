@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R57): when each package was published.
-pin 9fe51625b4d258ddaa49b1ea924cd2ae5bcaee6e018335bb312817f684787dd3
-checked 2026-12-04
+pin 49d430cdf132c118b3b1c369685f6b67f112634fbd1b626a4ad1bfa981ff97af
+checked 2026-12-16
 source 2026-11-19T12:22:02+01:00
 module go github.com/anacrolix/fuse v0.3.1 2024-06-11T06:18:49Z baseline
 module go github.com/cenkalti/backoff/v4 v4.3.0 2024-01-02T22:56:19Z baseline
@@ -31,11 +31,11 @@ module go github.com/tinylib/msgp v1.6.4 2026-03-16T20:23:41Z moved from=v1.6.1
 module go github.com/zeebo/xxh3 v1.1.0 2026-01-23T19:18:08Z baseline
 module go go.uber.org/automaxprocs v1.6.0 2024-09-23T17:47:22Z baseline
 module go go.yaml.in/yaml/v3 v3.0.5 2026-07-26T14:51:55Z moved from=v3.0.4
-module go golang.org/x/crypto v0.58.0 2026-10-09T16:24:17Z baseline
-module go golang.org/x/net v0.62.0 2026-10-27T19:00:16Z baseline
+module go golang.org/x/crypto v0.60.0 2026-12-04T22:11:39Z moved from=v0.58.0
+module go golang.org/x/net v0.64.0 2026-12-08T21:49:24Z moved from=v0.62.0
 module go golang.org/x/sync v0.25.0 2026-10-15T16:17:03Z moved from=v0.24.0
-module go golang.org/x/sys v0.49.0 2026-10-06T18:35:47Z baseline
-module go golang.org/x/term v0.47.0 2026-10-09T15:22:17Z baseline
-module go golang.org/x/text v0.43.0 2026-10-09T15:18:32Z baseline
+module go golang.org/x/sys v0.50.0 2026-11-06T19:57:40Z moved from=v0.49.0
+module go golang.org/x/term v0.48.0 2026-11-09T16:29:12Z moved from=v0.47.0
+module go golang.org/x/text v0.44.0 2026-11-09T16:29:39Z moved from=v0.43.0
 module go golang.org/x/time v0.16.0 2026-08-19T17:16:18Z moved from=v0.15.0
 module go gopkg.in/ini.v1 v1.67.3 2026-06-08T12:12:57Z new

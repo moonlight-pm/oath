@@ -1,0 +1,3 @@
+# Modules restic 0.20.0 pins behind their fixes: the lowest version with
+# the fix that is a week old (R57).
+golang.org/x/net v0.64.0             # CVE-2026-97044, CVE-2026-97047: IDNA and ReverseProxy trailers

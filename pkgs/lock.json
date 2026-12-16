@@ -105,8 +105,8 @@
     "version": "0.37.0",
     "license": "Apache-2.0 AND AGPL-3.0-only AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND CC0-1.0",
     "by": "plan",
-    "plan": "sha256-5c7b9fe6f1ac3e92813905ad17abd743ab5de6cf4897316de47a0338e522bf3d",
-    "product": "sha256-c8d33195e5ad7b02d330324b88431803bc7e52e5f6bd9d660c5534b437b758ef",
+    "plan": "sha256-0ea3441fad5555f3e5f4575c8f76276fe3b7c5770c7c212a1e0c736221e45e1d",
+    "product": "sha256-380382cbda6c6851980f380176bcc781c08eede515363a3921f197900ed11cda",
     "run": [
       "certs"
     ]
@@ -254,8 +254,8 @@
     "version": "2026.11.0",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause",
     "by": "plan",
-    "plan": "sha256-f8ecd11b21aa17df0bfda433c7dab747286dccdf43396b7739224c68662a1be0",
-    "product": "sha256-472460f2cd81174a27e07b46cbbc2abb444c866deacaf49a3ecb6b6f212240a3",
+    "plan": "sha256-20242decc08ae37ce27f2ff26c2cd12155ce9a229ad6560a07f05d5236efe828",
+    "product": "sha256-51eb198e3231dc64a6a73cb813d688ba45efb1b4f9104ef47787d94c66b5d35a",
     "run": [
       "certs"
     ]
@@ -544,8 +544,8 @@
     "version": "2.106.0",
     "license": "MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND MPL-2.0 AND ISC",
     "by": "plan",
-    "plan": "sha256-9cf2a0481b3166125a4db719640d469db2229c2269f43e03ac9b148abb9f0aac",
-    "product": "sha256-8ebaaad5fe5d8607e2bd80e899ac1982f4fd4f5e01a183bc97e6dfc06223fa86",
+    "plan": "sha256-9e522f79213811c745e699f5ebe14cc6dc78f519e0af6a67cd33dae9ad52c1dc",
+    "product": "sha256-ec1fe50a26a2d77bdc5d4f910ee0bb4bce8e15c321a8bf6248afe8c85b269a0b",
     "run": [
       "certs"
     ]
@@ -1819,8 +1819,8 @@
     "version": "0.20.0",
     "license": "BSD-2-Clause AND MIT AND BSD-3-Clause AND Apache-2.0 AND MPL-2.0",
     "by": "plan",
-    "plan": "sha256-8c10edf7517f427c2f8803ffb9547eb1d08b8005f1146e6d5a018018ea07e790",
-    "product": "sha256-1281fed76e723adff33baf1f9a894ca84225f442b6cce72d9f378df84f916589",
+    "plan": "sha256-86025e5522f522e80e7841537d73e7d589602439e9af5d0d1566e1956a231889",
+    "product": "sha256-1ddfb3797d89ce5781fb066d995645b9616316e82595940e2befca6a856c22ae",
     "run": [
       "certs"
     ]
