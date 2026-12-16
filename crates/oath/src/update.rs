@@ -1788,24 +1788,90 @@ fn bundle_root_files(stage: &Path) -> Result<Vec<String>> {
 }
 
 /// Each file written beside itself and renamed over, so a running program
-/// keeps its old file and nothing is ever half there.
+/// keeps its old file and nothing is ever half there. Uses `rename(2)`
+/// directly (never `mv` without `-T`), so replacing a symlink whose target is
+/// an existing directory replaces the symlink itself rather than moving
+/// `.oath-new` into the target directory.
 fn put_root_files(stage: &Path, files: &[&str]) -> Result<()> {
-    let script = format!(
-        "set -e\ncd {stage}\n\
-         find {files} ! -type d | while read -r f; do\n\
-         \tt=/$f\n\
-         \tmkdir -p \"$(dirname \"$t\")\"\n\
-         \tcp -a \"$f\" \"$t.oath-new\"\n\
-         \tmv -f \"$t.oath-new\" \"$t\"\n\
-         done\n\
-         if test -e /lib/oath/sudo; then chown 0:0 /lib/oath/sudo; chmod 4755 /lib/oath/sudo; fi\n\
-         mkdir -p {void}\nchown 0:0 {void}\nchmod 755 {void}\n",
-        stage = sh_quote(&stage.display().to_string()),
-        files =
-            files.iter().filter(|f| stage.join(f).exists()).copied().collect::<Vec<_>>().join(" "),
-        void = oath_core::seat::VOID_HOME,
-    );
-    sh(Command::new(find_bin("sh")).args(["-c", &script]))
+    use std::os::unix::fs::{chown, PermissionsExt};
+
+    put_root_files_into(stage, Path::new("/"), files)?;
+    let sudo = Path::new("/lib/oath/sudo");
+    if sudo.symlink_metadata().is_ok() {
+        chown(sudo, Some(0), Some(0))?;
+        fs::set_permissions(sudo, fs::Permissions::from_mode(0o4755))?;
+    }
+    let void = Path::new(oath_core::seat::VOID_HOME);
+    fs::create_dir_all(void)?;
+    chown(void, Some(0), Some(0))?;
+    fs::set_permissions(void, fs::Permissions::from_mode(0o755))?;
+    Ok(())
+}
+
+/// Copy every non-directory entry under `files` from `stage` into `dest`,
+/// staging each beside its target as `<dst>.oath-new` and replacing it with
+/// `rename(2)`.
+fn put_root_files_into(stage: &Path, dest: &Path, files: &[&str]) -> Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    let mut stack: Vec<PathBuf> = Vec::new();
+    for &f in files {
+        let rel = PathBuf::from(f);
+        if stage.join(&rel).symlink_metadata().is_ok() {
+            stack.push(rel);
+        }
+    }
+    let mut items = Vec::new();
+    while let Some(rel) = stack.pop() {
+        let src = stage.join(&rel);
+        let meta = fs::symlink_metadata(&src)?;
+        if meta.file_type().is_dir() {
+            let mut children = Vec::new();
+            for e in fs::read_dir(&src)? {
+                children.push(rel.join(e?.file_name()));
+            }
+            children.sort();
+            stack.extend(children.into_iter().rev());
+        } else {
+            items.push(rel);
+        }
+    }
+    for rel in items {
+        let src = stage.join(&rel);
+        let dst = dest.join(&rel);
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut tmp_os = dst.as_os_str().to_os_string();
+        tmp_os.push(".oath-new");
+        let tmp = PathBuf::from(tmp_os);
+        if let Ok(m) = fs::symlink_metadata(&tmp) {
+            if m.file_type().is_dir() {
+                fs::remove_dir_all(&tmp)?;
+            } else {
+                fs::remove_file(&tmp)?;
+            }
+        }
+        let meta = fs::symlink_metadata(&src)?;
+        if meta.file_type().is_symlink() {
+            let target = fs::read_link(&src)?;
+            std::os::unix::fs::symlink(&target, &tmp)?;
+        } else if meta.file_type().is_file() {
+            let mode = meta.permissions().mode() & 0o7777;
+            let mut from = fs::File::open(&src)?;
+            let mut to =
+                fs::OpenOptions::new().write(true).create_new(true).mode(mode).open(&tmp)?;
+            std::io::copy(&mut from, &mut to)?;
+            to.set_permissions(fs::Permissions::from_mode(mode))?;
+        } else {
+            return Err(Error::Msg(format!(
+                "{}: unexpected file type in update bundle",
+                src.display()
+            )));
+        }
+        fs::rename(&tmp, &dst)?;
+    }
+    Ok(())
 }
 
 fn finish(opts: &Opts, v: Value, text: &str) {
@@ -1830,10 +1896,6 @@ pub(crate) fn sh_out(c: &mut Command) -> Result<String> {
         return Err(Error::Msg(format!("{c:?}: {}", String::from_utf8_lossy(&out.stderr).trim())));
     }
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
-}
-
-fn sh_quote(s: &str) -> String {
-    format!("'{}'", s.replace('\'', r"'\''"))
 }
 
 pub(crate) fn is_mounted(p: &Path) -> bool {
@@ -1903,6 +1965,61 @@ mod tests {
                 "etc/later/x.conf"
             ]
         );
+    }
+
+    #[test]
+    fn put_root_files_replaces_symlink_to_directory_without_touching_its_target() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+
+        let d = tempfile::tempdir().unwrap();
+        let stage = d.path().join("stage");
+        let dest = d.path().join("dest");
+        let store_egl = d.path().join("store/nvidia/share/egl/egl_external_platform.d");
+        fs::create_dir_all(&store_egl).unwrap();
+        fs::write(store_egl.join("10_nvidia_wayland.json"), "{}\n").unwrap();
+
+        // Pre-existing root state: /etc/egl/egl_external_platform.d is a symlink
+        // to an existing directory in pkg:nvidia's store tree, and a stale
+        // .oath-new symlink-to-directory sits beside it.
+        fs::create_dir_all(dest.join("etc/egl")).unwrap();
+        symlink(&store_egl, dest.join("etc/egl/egl_external_platform.d")).unwrap();
+        symlink(&store_egl, dest.join("etc/egl/egl_external_platform.d.oath-new")).unwrap();
+
+        // Stage carries: the symlink to that directory, a 0600 file, a 0755
+        // binary, and a dangling symlink (sbin/init -> ../lib/oath/init).
+        fs::create_dir_all(stage.join("etc/egl")).unwrap();
+        symlink(&store_egl, stage.join("etc/egl/egl_external_platform.d")).unwrap();
+        fs::write(stage.join("etc/shadow"), "root:*:\n").unwrap();
+        fs::set_permissions(stage.join("etc/shadow"), fs::Permissions::from_mode(0o600)).unwrap();
+        fs::create_dir_all(stage.join("lib/oath")).unwrap();
+        fs::write(stage.join("lib/oath/init"), "init-v2").unwrap();
+        fs::set_permissions(stage.join("lib/oath/init"), fs::Permissions::from_mode(0o755))
+            .unwrap();
+        fs::create_dir_all(stage.join("sbin")).unwrap();
+        symlink("../lib/oath/init", stage.join("sbin/init")).unwrap();
+
+        let files = ["etc/egl", "etc/shadow", "sbin/init", "lib/oath"];
+        put_root_files_into(&stage, &dest, &files).unwrap();
+        put_root_files_into(&stage, &dest, &files).unwrap();
+
+        // The symlink was replaced atomically and nothing was moved into the
+        // target store directory.
+        assert_eq!(fs::read_link(dest.join("etc/egl/egl_external_platform.d")).unwrap(), store_egl);
+        assert!(dest.join("etc/egl/egl_external_platform.d.oath-new").symlink_metadata().is_err());
+        let store_entries: Vec<String> = fs::read_dir(&store_egl)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(store_entries, ["10_nvidia_wayland.json"]);
+
+        // Modes and dangling symlinks came across intact.
+        assert_eq!(fs::read_to_string(dest.join("etc/shadow")).unwrap(), "root:*:\n");
+        assert_eq!(fs::metadata(dest.join("etc/shadow")).unwrap().permissions().mode() & 0o7777, 0o600);
+        assert_eq!(
+            fs::read_link(dest.join("sbin/init")).unwrap(),
+            Path::new("../lib/oath/init")
+        );
+        assert_eq!(fs::read_to_string(dest.join("lib/oath/init")).unwrap(), "init-v2");
     }
 
     #[test]
