@@ -53,7 +53,7 @@
     },
     {
       "id": "pkg:icu",
-      "hash": "sha256-4dbcec67a197925216b338a2ac2676c3832638b9dbd6e8b573affcf3bf5de7f0"
+      "hash": "sha256-c166f94aa2bb887125bfa72e5a56707f0b2268852d07003e2507db712cfc4acd"
     },
     {
       "id": "pkg:json-c",
@@ -105,7 +105,7 @@
     },
     {
       "id": "pkg:proj",
-      "hash": "sha256-138bde2b8ec30574c7a08866a944226969a8ef632a74e23481495a4a13380535"
+      "hash": "sha256-873100503b8df7a212ec9debb48185a330513a85ab9f85e0a3005824312891f9"
     },
     {
       "id": "pkg:readline",
@@ -159,7 +159,7 @@
     },
     {
       "id": "pkg:proj",
-      "hash": "sha256-138bde2b8ec30574c7a08866a944226969a8ef632a74e23481495a4a13380535"
+      "hash": "sha256-873100503b8df7a212ec9debb48185a330513a85ab9f85e0a3005824312891f9"
     }
   ]
 }
