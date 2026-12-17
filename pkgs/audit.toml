@@ -40,9 +40,6 @@ tag = "{version}"
 skip = "Google's own binary: no CPE yet; its CVEs come from Google's notes"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
-[antigravity-cli.age_because]
-source = "1.5.31, published 2026-12-15, was requested by Joshua (2026-12-16) and carries security fixes from 1.5.10 through 1.5.31 (tool permission grant hardening, ANSI/control-character stripping and OAuth/upgrade URL validation on browser launch, and 0600 permissions for staged plugin mcp_config.json)"
-
 [at-spi2-core]
 cpe = "cpe:2.3:a:gnome:at-spi2-core"
 repo = "https://gitlab.gnome.org/GNOME/at-spi2-core"
@@ -220,6 +217,7 @@ osv = "Go:github.com/cloudflare/cloudflared"
 "CVE-2026-128086" = "OpenTelemetry's baggage.Parse and propagation.Baggage.Extract over a crafted W3C baggage header (GHSA-rrfc-gjm9-cgrj): cloudflared's only propagator is contrib's Jaeger (tracing/tracing.go line 62, otel.SetTextMapPropagator(Jaeger{})), which at propagators v0.22.0 reads uber-trace-id alone (Fields) and parses no baggage; nothing in its source calls baggage.Parse or propagation.Baggage"
 "GO-2026-6940" = "gobwas/ws allocated a frame's declared payload length before reading it, in ws.ReadFrame and wsutil.ReadMessage (GHSA-4xr6-hc3h-f6jq; fixed in v1.5.0 by internal/saferio): cloudflared's only use, websocket/connection.go, reads with wsutil.ReadClientBinary, whose readData at v1.2.1 reads a data frame with ioutil.ReadAll, which grows only as bytes arrive, and a control frame only after Reader.NextFrame's ws.CheckHeader has capped it at 125 bytes (read 2026-11-24 in v1.2.1's wsutil/helper.go and reader.go)"
 "GO-2026-6278" = "gorilla/websocket v1.5.3's newMaskKey takes math/rand.Uint32 (conn.go line 184), which Go's record calls weak: cloudflared is built with Go 1.27.4 from a go.mod at go 1.27.4 with no godebug line, so math/rand's top-level functions draw from runtime.rand (ChaCha8, seeded by the OS) and Seed is a no-op (math/rand/rand.go lines 321-337 and 400-403 at go1.27.4)"
+"GO-2026-7150" = "unbounded decompression in gobwas/ws's wsflate package alone (OSV's affected path github.com/gobwas/ws/wsflate, GHSA-w3c3-gp3p-3wxm): cloudflared 2026.11.0 imports github.com/gobwas/ws and its wsutil only (websocket/connection.go), and at v1.2.1 neither imports wsflate, which only a test and an example use"
 
 [cmake]
 cpe = "cpe:2.3:a:cmake_project:cmake"
@@ -522,6 +520,7 @@ compare_tag = "glibc-{version}"
 "CVE-2026-136270" = "OUTPUT_CHARSET reaching AT_SECURE programs (GLIBC-SA-2026-0033; fix 360590d3 on master), a variable only gettext reads: Oath's one setuid program is its own sudo (crates/oath-init/src/bin/sudo.rs), which calls no gettext and clears the environment but TERM and TZ before exec; the store keeps no setuid or setgid bit (crates/oath-core/src/pkg.rs, copy_tree) and util-linux builds with --disable-makeinstall-setuid"
 "CVE-2026-146837" = "catopen's LANG with '/' or '..' (GLIBC-SA-2026-0035, BZ 35137, no fix yet): it needs an attacker who sets LANG for another user's program, and Oath passes none: its sudo keeps only TERM and TZ, its sshd_config (crates/oath-core/src/ssh.rs) has no AcceptEnv, and glibc already ignores it for AT_SECURE programs; a user's own LANG reaches only that user's programs"
 "CVE-2026-146838" = "CP1255's MB_CUR_MAX of 1 in wcrtomb and wcsrtombs (GLIBC-SA-2026-0036; fix 622b721b on master): the record names yi_US as the one locale with that charset (and CP1258 as in none), and pkg:locales builds C.UTF-8 and en_US.UTF-8 alone (pkgs/locales/build.sh)"
+"CVE-2026-148716" = "the stub resolver's response rewriting with RES_NOAAAA set (the record, Low: a crash; BZ 35140, fixed on release/2.44/master as 130a7a71 on 2026-12-16): that option comes only from 'options no-aaaa' in /etc/resolv.conf, RES_OPTIONS or a program's own res_init, and Oath sets none: oath-core's net.rs writes nameserver lines alone, and dhcpcd's hook writes nameserver and search"
 
 [glibc-i386]
 cpe = "cpe:2.3:a:gnu:glibc"
@@ -553,6 +552,7 @@ compare_tag = "glibc-{version}"
 "CVE-2026-136270" = "OUTPUT_CHARSET reaching AT_SECURE programs (GLIBC-SA-2026-0033), read only by gettext: no i686 program on Oath is setuid or setgid, since the store keeps no such bit (crates/oath-core/src/pkg.rs, copy_tree); Oath's one setuid program is its own x86-64 sudo, as pkgs/glibc's entry says"
 "CVE-2026-146837" = "catopen's LANG with '/' or '..' (GLIBC-SA-2026-0035, BZ 35137, no fix yet): it needs an attacker who sets LANG for another user's program, and Oath passes none (pkgs/glibc's entry: sudo keeps only TERM and TZ, sshd has no AcceptEnv); a user's own LANG reaches only that user's programs"
 "CVE-2026-146838" = "CP1255's MB_CUR_MAX of 1 (GLIBC-SA-2026-0036): yi_US is the one locale with that charset (the record), and pkg:locales builds C.UTF-8 and en_US.UTF-8 alone"
+"CVE-2026-148716" = "the stub resolver with RES_NOAAAA set (the record, Low; BZ 35140, fixed on release/2.44/master as 130a7a71): that option comes only from 'options no-aaaa' in /etc/resolv.conf, RES_OPTIONS or a program's own res_init, and Oath sets none (pkgs/glibc's entry)"
 
 [glslang]
 cpe = "cpe:2.3:a:khronos:glslang"
@@ -940,6 +940,7 @@ compare_tag = "v{version}"
 "CVE-2026-99809" = "vfio-platform (vfio_platform_mmap): drivers/vfio/platform/Kconfig at v7.3.5 puts its menu under depends on ARM || ARM64 || COMPILE_TEST; Oath builds x86_64, and neither x86_64_defconfig nor linux.fragment sets COMPILE_TEST"
 "CVE-2026-99810" = "vfio-fsl-mc (vfio_fsl_mc_mmap): drivers/vfio/fsl-mc/Kconfig at v7.3.5 depends on FSL_MC_BUS, which needs ARCH_LAYERSCAPE or COMPILE_TEST (drivers/bus/fsl-mc/Kconfig); neither x86_64_defconfig nor linux.fragment sets COMPILE_TEST"
 "CVE-2026-99811" = "vfio-cdx (vfio_cdx_mmap): drivers/vfio/cdx/Kconfig at v7.3.5 depends on CDX_BUS, which needs OF && ARM64 or COMPILE_TEST (drivers/cdx/Kconfig); neither x86_64_defconfig nor linux.fragment sets COMPILE_TEST"
+"CVE-2026-145930" = "'Dirty Wrap', kTLS's record ring (tls_sw_sendmsg_locked) writing into spliced page cache (the record; oss-security 2026-12-16/3): the 7.3.8 build's .config has '# CONFIG_TLS is not set', so there is no tls module to load; fixed in 7.3.9"
 
 [linux-build]
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
@@ -981,9 +982,6 @@ repo = "https://github.com/Mbed-TLS/mbedtls"
 tag = "mbedtls-{version}"
 series = "3.6"
 
-[mbedtls.age_because]
-source = "3.6.8, published 2026-11-16 (its tag's commit is from 2026-11-09, under embargo), is the 3.6 line's only release with the fixes of its 21 advisories (its ChangeLog and release notes), among them CVE-2026-115490: a TLS 1.2 ServerHello carrying TLS 1.3's version made the client skip key establishment and finish a handshake that neither the PSK nor an ephemeral secret keys, which compromises the connection and, in some client configurations, lets a server be impersonated; curl, git and oath fetch through it"
-
 [mbedtls.not_affected]
 "CVE-2025-66442" = "a timing channel that only LLVM's select-optimize introduces (the record); build.sh compiles Mbed TLS with GCC"
 
@@ -1018,9 +1016,6 @@ tag = "mysql-{version}"
 # 9.7 is the LTS line, the last before calendar versioning; 26.7 and 26.10 are
 # Innovation releases (MySQL's manual; read 2026-11-10).
 series = "9.7"
-
-[mysql.age_because]
-source = "9.7.4.1 (released 2026-11-24) is the 9.7 line's only release with the fixes of Oracle's Critical Security Patch Update of November 2026 (oracle.com/security-alerts/cspunov2026.html, its MySQL appendix): CVE-2026-114952 (CVSS 9.1, the client programs, over the MySQL protocol with no authentication), CVE-2026-114949, 114950 and 114951 (7.2: replication, the optimizer, logging), CVE-2026-127428 (7.1, GIS) and CVE-2026-114953 (6.5, replication), each listed against 9.7.0 to 9.7.4"
 
 [nasm]
 cpe = "cpe:2.3:a:nasm:netwide_assembler"
@@ -1107,9 +1102,6 @@ cpe = "cpe:2.3:a:openssl:openssl"
 repo = "https://github.com/openssl/openssl"
 tag = "openssl-{version}"
 
-[openssl.age_because]
-source = "4.0.4 (2026-12-01) is the 4.0 line's only release with the fixes of OpenSSL's advisory of 2026-12-01, three of them Moderate: CVE-2026-120665 (ECH server name verification bypass after HelloRetryRequest), CVE-2026-120667 (heap buffer overflow re-encoding cached ASN.1 items above INT_MAX) and CVE-2026-123780 (unbounded ECH transcript growth), with CVE-2026-120666 (Low) and 11-24's four Lows; by Joshua's word of 2026-11-18 (above Low, it waits for no CEF rebuild) and the 2026-11-25 report's plan, to which he answered on 11-30 'go ahead and update everything else'. It rode the CEF rebuild of 2026-12-02, was held back at 4.0.3 on 12-03 while check/cases.toml's native-userland expected 'OpenSSL 4.0.3', and comes back once it expects 'OpenSSL 4.0.' (Joshua, 2026-12-03: 'do any updates'), with Linux 7.3.7 and libffi 3.8.2"
-
 [openssl.not_affected]
 "CVE-2019-0190" = "Apache httpd's mod_ssl renegotiation loop with OpenSSL 1.1.1 (the record): an httpd bug; Oath builds OpenSSL 4 and no httpd"
 
@@ -1182,9 +1174,6 @@ tag = "REL_{version_}"
 # by pg_upgrade or a dump, not by a pin; 18 has minor releases until 2030
 # (postgresql.org's versioning policy; read 2026-11-18, the day REL_19_0 appeared).
 series = "18"
-
-[postgresql.age_because]
-source = "18.7 (tag 2026-11-09, released 2026-11-12) is the 18.x line's only release with the fixes of PostgreSQL's security release of 2026-11-12 (postgresql.org/about/news/postgresql-187-1712-1616-1520-1425-and-19-rc-2-released-3442/, and its security page): 52 CVEs, among them CVE-2026-120142, 120143, 120144, 120145, 120149, 120150, 120151, 116314, 116329, 116330 and 116336 (CVSS 8.8: code run by an authenticated user, or by a crafted dump through pg_restore and psql)"
 
 [prismlauncher]
 cpe = "cpe:2.3:a:prismlauncher:prism_launcher"
@@ -1334,9 +1323,6 @@ skip = "Oath's own HTTP router (apps/route): nothing but Go's standard library, 
 cpe = "cpe:2.3:a:samba:rsync"
 repo = "https://github.com/RsyncProject/rsync"
 tag = "v{version}"
-
-[rsync.age_because]
-source = "3.5.2, published 2026-11-03, is the only release with the fix for CVE-2026-119741 (high, VulnCheck)"
 
 [rust]
 cpe = "cpe:2.3:a:rust-lang:rust"
@@ -1502,9 +1488,6 @@ cpe = "cpe:2.3:a:x.org:xwayland"
 dev_micro = 90
 compare_repo = "https://gitlab.freedesktop.org/xorg/xserver"
 compare_tag = "xwayland-{version}"
-
-[xwayland.age_because]
-source = "24.1.15, released 2026-11-10, is the only Xwayland release with the fixes in X.Org's advisory of that day: CVE-2026-109092, 109093, 109094, 109095, 109096, 109903 and 109904 (out-of-bounds reads and writes an X client can cause in the server: Xv, XTest, XRes, glamor)"
 
 [xwayland.not_affected]
 "CVE-2024-21886" = "fixed in Xwayland 23.2.4 (X.Org's advisory of 2024-01-16); Oath builds 24.1.14"
