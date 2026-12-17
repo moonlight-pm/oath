@@ -57,7 +57,7 @@
     },
     {
       "id": "pkg:icu",
-      "hash": "sha256-4dbcec67a197925216b338a2ac2676c3832638b9dbd6e8b573affcf3bf5de7f0"
+      "hash": "sha256-c166f94aa2bb887125bfa72e5a56707f0b2268852d07003e2507db712cfc4acd"
     },
     {
       "id": "pkg:libxml2",
@@ -139,7 +139,7 @@
     },
     {
       "id": "pkg:icu",
-      "hash": "sha256-4dbcec67a197925216b338a2ac2676c3832638b9dbd6e8b573affcf3bf5de7f0"
+      "hash": "sha256-c166f94aa2bb887125bfa72e5a56707f0b2268852d07003e2507db712cfc4acd"
     },
     {
       "id": "pkg:libxml2",

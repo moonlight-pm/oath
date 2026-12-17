@@ -1,5 +1,5 @@
 # Shared, with headers and pkg-config; no samples, tests or tools' man pages.
-# patches/: Oath's backport for CVE-2026-137326, a clone of the x11-compound-text
+# patches/: upstream's fix for CVE-2026-137326, a clone of the x11-compound-text
 # converter sharing its original's private data (the patch's header).
 tar -xf "$SRC/$SOURCES"
 cd icu/source
@@ -12,7 +12,7 @@ make -j"$JOBS"
 make install DESTDIR=/tmp/dest
 cp -a "/tmp/dest$LIVE/." /out/
 rm -rf /out/share/man "/out/$LIBDIR/icu"
-# The backport: a clone outlives its original, through a flush of the converter cache,
+# The fix: a clone outlives its original, through a flush of the converter cache,
 # converts as the original did, and closes without a double free.
 cat >/tmp/ct.c <<'EOF'
 #include <string.h>
