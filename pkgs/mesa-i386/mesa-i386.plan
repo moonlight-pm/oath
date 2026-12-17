@@ -29,11 +29,11 @@
     },
     {
       "id": "pkg:expat",
-      "hash": "sha256-644148c98aa057f00a000391135b5b452105aabe546f8a3d1d2955d622a03035"
+      "hash": "sha256-5ec0d7313bc6ad94043b40594a1f4f84b31ae58106567d3fedd725072a518485"
     },
     {
       "id": "pkg:expat-i386",
-      "hash": "sha256-b0f16b81187d87b8d9e156ae1779749a397514f14976aa6ba8765b5a95848451"
+      "hash": "sha256-e3c840032b16407469e618d6a1a4157b674d9d660d0be68d9a2d50e64d7fb97e"
     },
     {
       "id": "pkg:findutils",
@@ -231,7 +231,7 @@
     },
     {
       "id": "pkg:expat-i386",
-      "hash": "sha256-b0f16b81187d87b8d9e156ae1779749a397514f14976aa6ba8765b5a95848451"
+      "hash": "sha256-e3c840032b16407469e618d6a1a4157b674d9d660d0be68d9a2d50e64d7fb97e"
     },
     {
       "id": "pkg:gcc",
