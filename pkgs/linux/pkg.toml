@@ -3,20 +3,20 @@
 # and the initrd, not installed as a package. Bump the version and the
 # pin together. pkgs/glibc pins a tarball of its own (7.3) for the UAPI
 # headers; moving that one rebuilds glibc and everything built with it.
-version = "7.3.8"
+version = "7.3.9"
 license = "GPL-2.0-only WITH Linux-syscall-note"
 description = "The Linux kernel: boot/vmlinuz and lib/modules/<release>/."
 home = "https://www.kernel.org/"
 category = "kernel"
-purl = "pkg:generic/linux@7.3.8"
+purl = "pkg:generic/linux@7.3.9"
 build = ["m4", "flex", "bison", "perl", "pkgconf", "zlib", "elfutils", "bc"]
 
 # kernel.org's release tarball (an rc is only Linus's git.kernel.org
 # snapshot, unsigned).
 [[source]]
-url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
-sha256 = "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec"
+url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz"
+sha256 = "0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae"
 # kernel.org signs the uncompressed tar.
-sig = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.sign"
+sig = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.sign"
 key = "linux"
 decompress = "xz"

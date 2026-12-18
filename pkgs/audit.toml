@@ -885,6 +885,9 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
+[linux.age_because]
+source = "7.3.9 (kernel.org, 2026-12-14) is the only 7.3 release with the fixes for the kernel CNA's 251 records against 7.3.8 (12-16), which since 2026-12-18 carry CVSS scores, 62 of them High and one Critical, none in KEV, every EPSS under 0.01. Among those Oath builds: CVE-2026-146170 (CVSS 7.8, S:C: a chrooted task joining a user namespace gains CAP_SYS_CHROOT there and leaves its chroot), CVE-2026-146178 and its two siblings (folio refcount overflows through socket splice), CVE-2026-146199 (copy_process() failing after copy_mm() leaves p->mm set) and CVE-2026-146123 (ext4 direct-read kiocb use-after-free)"
+
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -946,6 +949,9 @@ compare_tag = "v{version}"
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
+
+[linux-build.age_because]
+source = "7.3.9, which moves with pkg:linux: linux.age_because"
 
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"
