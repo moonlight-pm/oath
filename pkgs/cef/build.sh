@@ -12,7 +12,8 @@
 # answers from CEF_TARBALL_COMMIT (the hash and commit number of CEF's 158.0.6);
 # Oath's Python has no POSIX semaphores (its configure found no /dev/shm), so
 # the mojom parser and Blink's bindings generator run in one process; fontconfig
-# and ANGLE link libuuid and libXi, which they never call and Oath does not ship.
+# and ANGLE link libuuid and libXi, which they never call and Oath does not ship;
+# upstream-CVE-*: Chromium's own fixes from a later milestone that CEF 158 lacks.
 # CEF's patcher fails the build on a hunk that does not apply; 158.0.6 refitted
 # its patches to Chromium 158.0.8127.89, Windows' occlusion tracker among them,
 # which Oath's own patch had dropped for .36.
