@@ -313,6 +313,40 @@ updates … let's just try to keep buccina up to date. do that now."
   report no longer warns that an update moving sshd will be undone; it says what
   the last run's log shows (`kept generation N`, or the undo).
 
+## Joshua's answers (2026-12-21)
+
+Act on these, and do not ask them again. Of the 12-21 report's five questions he
+said "affirm the 'waiting on joshua' items", which the session he told read as a yes
+to each.
+
+- **blocky 0.38.0:** `go github.com/ncruces/go-strftime` is in
+  `pkgs/intake/approved.txt`. Pin 0.38.0 (CVE-2026-152626), review every module
+  that moved, and send it out as a head.
+- **Prism Launcher 12.0.0 comes in unsigned:** pin it with `unsigned = "Prism tags
+  12.0.0 unsigned (a lightweight tag on a GitHub web-flow merge); the tarball is
+  checked file for file against the tag"`, with the tag comparison and a review of
+  `11.1.1..12.0.0`, and send it out as a head. His word covers 12.0.0: a later
+  release whose tag a key upstream names has signed goes as usual, and a later
+  unsigned one is a new question.
+- **CEF ahead of CEF's own release:** the next run builds CEF at branch `8195`'s
+  newest commit (Chrome 160 beta) as a long run, whatever step 3 says of release
+  candidates, since CEF skipped 159 and Chrome 159 fixed 22 Critical and 196 High.
+  The 12-16 report advised no; his yes stands. It covers this gap, until CEF ships
+  160 itself, which then goes as R67 has it; the next gap is a new question. The
+  report says to update canto first and that Sola's session rebuilds its packs
+  against API 16000.
+- **CEF's next rebuild also takes the toolchain,** whatever step 3 says of toolchain
+  rebuilds: `pkg:glibc` and `pkg:glibc-i386` at `release/2.44/master`'s newest
+  commit that day (`ee48e278` on 12-21, with the fixes for CVE-2026-121757,
+  CVE-2026-145112 and CVE-2026-146837), Python 3.15.3 with the 3.15 branch's fix
+  for CVE-2026-147483 (gh-163335) as an upstream patch, xz 5.8.5 and libffi 3.8.3,
+  each under the week rule and the review as any pin. His word covers that
+  rebuild, not later ones.
+- **Python builds its XML parser against `pkg:expat`:** at that rebuild,
+  `pkgs/python/build.sh` passes `--with-system-expat`, and `"expat"` goes in
+  `pkgs/python/pkg.toml`'s `build` and `run`. After it an expat fix reaches Python
+  through `/lib/libexpat.so.1`, with no new Python product.
+
 ## Never
 
 `sudo`, `ssh`, `oath` on any machine, `cargo make install` or `update`,
