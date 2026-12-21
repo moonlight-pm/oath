@@ -160,9 +160,12 @@ backport with the release or upstream's patch, and say so.
   stop. The runner then builds them and starts a second run, which finishes from
   step 4. Do the day's other fixes in that same batch. buccina takes the release
   at that run's end, whatever the hour (Joshua, 2026-11-30).
-- **A fix that rebuilds the toolchain** (gcc, glibc, binutils, rust) is still a
-  fix: do it the same way if it is known exploited or critical; otherwise report it
-  under "Waiting on Joshua" with what it would rebuild.
+- **A fix that rebuilds the toolchain** (gcc, glibc, binutils, rust) or the base
+  every plan builds with (Python, zlib, xz, libffi and the like) is still a fix: do
+  it the same way if it is known exploited or critical; otherwise it rides CEF's
+  next rebuild (R98, Joshua's standing word of 2026-12-21), under the week rule and
+  the review as any pin, and the report says what it rebuilt. It is not a question
+  for him.
 - `cargo test -p oath-make audit` if you edited `pkgs/audit.toml`.
 
 ### Every run: what needs a rebuild (R75)
@@ -220,7 +223,8 @@ Then, each section only if it has something:
   of this stuff really requires anything from me"): a new name for
   `pkgs/intake/approved.txt`, a signer upstream does not name, a pin stopped on new
   reach, a choice between policies. Each is one question he can answer yes or no,
-  with what you would do and the line to add. An item he has not answered is one
+  with what you would answer (he has gone by it: 2026-12-21), what you would do
+  and the line to add. An item he has not answered is one
   line on later nights, not the whole case again.
 - **For a session**: what is not his to do and not yours: an edit in `check/`,
   `crates/` or `.claude/`, a file to read with a tool the box lacks, a failed check.
@@ -316,36 +320,34 @@ updates … let's just try to keep buccina up to date. do that now."
 ## Joshua's answers (2026-12-21)
 
 Act on these, and do not ask them again. Of the 12-21 report's five questions he
-said "affirm the 'waiting on joshua' items", which the session he told read as a yes
-to each.
+said "affirm the 'waiting on joshua' items", and then: "What I mean is, to go with
+agent recommendations." So where a report gave its own advice, that advice is his
+answer.
 
-- **blocky 0.38.0:** `go github.com/ncruces/go-strftime` is in
-  `pkgs/intake/approved.txt`. Pin 0.38.0 (CVE-2026-152626), review every module
-  that moved, and send it out as a head.
-- **Prism Launcher 12.0.0 comes in unsigned:** pin it with `unsigned = "Prism tags
-  12.0.0 unsigned (a lightweight tag on a GitHub web-flow merge); the tarball is
-  checked file for file against the tag"`, with the tag comparison and a review of
-  `11.1.1..12.0.0`, and send it out as a head. His word covers 12.0.0: a later
-  release whose tag a key upstream names has signed goes as usual, and a later
-  unsigned one is a new question.
-- **CEF ahead of CEF's own release:** the next run builds CEF at branch `8195`'s
-  newest commit (Chrome 160 beta) as a long run, whatever step 3 says of release
-  candidates, since CEF skipped 159 and Chrome 159 fixed 22 Critical and 196 High.
-  The 12-16 report advised no; his yes stands. It covers this gap, until CEF ships
-  160 itself, which then goes as R67 has it; the next gap is a new question. The
-  report says to update canto first and that Sola's session rebuilds its packs
-  against API 16000.
-- **CEF's next rebuild also takes the toolchain,** whatever step 3 says of toolchain
-  rebuilds: `pkg:glibc` and `pkg:glibc-i386` at `release/2.44/master`'s newest
-  commit that day (`ee48e278` on 12-21, with the fixes for CVE-2026-121757,
-  CVE-2026-145112 and CVE-2026-146837), Python 3.15.3 with the 3.15 branch's fix
-  for CVE-2026-147483 (gh-163335) as an upstream patch, xz 5.8.5 and libffi 3.8.3,
-  each under the week rule and the review as any pin. His word covers that
-  rebuild, not later ones.
-- **Python builds its XML parser against `pkg:expat`:** at that rebuild,
-  `pkgs/python/build.sh` passes `--with-system-expat`, and `"expat"` goes in
-  `pkgs/python/pkg.toml`'s `build` and `run`. After it an expat fix reaches Python
-  through `/lib/libexpat.so.1`, with no new Python product.
+- **No CEF ahead of CEF's own release** (the 12-16 report's advice: Chrome 160 on
+  branch `8195` is a beta, and step 3 takes no release candidates). CEF skipped
+  159; CEF 160 goes as R67 has it when CEF ships it. Do not ask again for this gap.
+  A Chromium fix known exploited that no CEF release has is a new question.
+- **Python builds its XML parser against `pkg:expat`** (the 12-17 report's advice):
+  at the rebuild that next moves Python, `pkgs/python/build.sh` passes
+  `--with-system-expat`, and `"expat"` goes in `pkgs/python/pkg.toml`'s `build` and
+  `run`. After it an expat fix reaches Python through `/lib/libexpat.so.1`, with no
+  new Python product.
+- **The toolchain rides every CEF rebuild, a standing rule now (R98, step 3):**
+  "Make the standing rule." CEF's next rebuild takes `pkg:glibc` and
+  `pkg:glibc-i386` at `release/2.44/master`'s newest commit that day (`ee48e278` on
+  12-21, with the fixes for CVE-2026-121757, CVE-2026-145112 and CVE-2026-146837),
+  Python 3.15.3 with the 3.15 branch's fix for CVE-2026-147483 (gh-163335) as an
+  upstream patch, xz 5.8.5 and libffi 3.8.3.
+- **blocky 0.38.0** (the reports advised nothing; his yes): `go
+  github.com/ncruces/go-strftime` is in `pkgs/intake/approved.txt`. Pin 0.38.0
+  (CVE-2026-152626), review every module that moved, and send it out as a head.
+- **Prism Launcher 12.0.0 comes in unsigned** (the reports advised nothing; his
+  yes): pin it with `unsigned = "Prism tags 12.0.0 unsigned (a lightweight tag on a
+  GitHub web-flow merge); the tarball is checked file for file against the tag"`,
+  with the tag comparison and a review of `11.1.1..12.0.0`, and send it out as a
+  head. His word covers 12.0.0: a later release whose tag a key upstream names has
+  signed goes as usual, and a later unsigned one is a new question.
 
 ## Never
 
