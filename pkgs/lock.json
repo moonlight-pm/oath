@@ -32,8 +32,8 @@
     "version": "2.39.5",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND ISC AND OpenSSL AND PSF-2.0 AND blessing",
     "by": "plan",
-    "plan": "sha256-00533dcac5121d911739713328d24ce95dcfd1659f8eb2c060652b8287b1157b",
-    "product": "sha256-fff5c89c3db6f9ec301191c91159d921584057d759f5caf98c4bff4a13e2f264",
+    "plan": "sha256-707c70054a376b0ce358b1c49660af33989f855e4f938bc09c5ff3d74afe978e",
+    "product": "sha256-44c6d8a589e96821530a40a5febde6307ba8fc2e204711cc5028d3def150557f",
     "run": [
       "python",
       "certs",
@@ -411,8 +411,8 @@
     "version": "9.1",
     "license": "LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND ISC",
     "by": "plan",
-    "plan": "sha256-08e1ac4a6a50eeba858137910969ee736d318d4bdbc289ccdd27e13619675992",
-    "product": "sha256-2ce91e8b58e0c45f0729aeefd8d256312fffab6f7a7b98318aa73b2f55afc3a5",
+    "plan": "sha256-4ff89096f4ee1ce5bbeb10d205c31d059e6e68d69738d7d2b8b8eb4778e24166",
+    "product": "sha256-650b0834134b7bcb3a27a691c0f374e458aba9da474fe653902468ff1dbbc3cd",
     "run": [
       "openssl",
       "zlib",
@@ -1603,7 +1603,7 @@
     "version": "3.7.0",
     "license": "GPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-68acba4c571291398a9f50182465c43e3825422badb1baa1224f7a20d81ccfce",
+    "plan": "sha256-ad64814494428346fed18d09bee65b2aa0fbdcd03a98363fa43dbf4bd94f535f",
     "product": "sha256-737f11f47ba3720f45436fc48cc1d7bfdc9b2a6ecbd447cf5b2a54d24751afa9",
     "run": [
       "postgresql",
@@ -1680,8 +1680,8 @@
     "version": "9.9.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-5ccf6ebfbcb47fe95d7fd7241a55e68f20a82a583ad67eb256a3c54bc87783d1",
-    "product": "sha256-873100503b8df7a212ec9debb48185a330513a85ab9f85e0a3005824312891f9",
+    "plan": "sha256-13aa9ee99712d609ada4505f90c3f4fcee0f181647491d75532127533731e305",
+    "product": "sha256-cdfa042025b05c87dafe015e165d4b8f034e749ad6e90f4ecc48c787374a4105",
     "run": [
       "gcc"
     ]
@@ -1906,11 +1906,11 @@
     "run": []
   },
   "sqlite": {
-    "version": "3.54.1",
+    "version": "3.55.0",
     "license": "blessing",
     "by": "plan",
-    "plan": "sha256-7cd67bd421b3ab858e17b3e32899029df99fc8cf0f03bb4d01380965f96e9dab",
-    "product": "sha256-94b9843d67249618d4587edbd6f3ca24ce0a8ec00bf75936b7985f62741f9c9f",
+    "plan": "sha256-b61dff5d5f37e6c9b120162bfa3a2e6e61bddd6e69a1b81028b64e39a7cf2738",
+    "product": "sha256-278b3ed0fda41d36f9b5391273668084ad0d7b6c42289b40987f24c7a2e5f4a8",
     "run": [
       "zlib"
     ]

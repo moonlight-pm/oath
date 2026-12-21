@@ -4,17 +4,17 @@
 # here moves their plans. From the tag's tree on SQLite's GitHub mirror, not
 # the autoconf bundle, which is generated from it. Its configure and tools run
 # on the small Tcl (jimsh) the tree carries.
-version = "3.54.1"
+version = "3.55.0"
 license = "blessing"
 description = "SQLite, static: the library for programs that embed it, and the shell."
 home = "https://sqlite.org/"
 category = "base"
-purl = "pkg:generic/sqlite@3.54.1"
+purl = "pkg:generic/sqlite@3.55.0"
 build = ["zlib"]
 run = ["zlib"]
 
 [[source]]
-url = "https://github.com/sqlite/sqlite/archive/refs/tags/version-3.54.1.tar.gz"
-sha256 = "41bba7dd1793db5a7c2c24de168226d30c4cc969b3d786c353afe55e49d7e5bf"
-file = "sqlite-3.54.1.tar.gz"
+url = "https://github.com/sqlite/sqlite/archive/refs/tags/version-3.55.0.tar.gz"
+sha256 = "6ad9c4e99734c201fb92f59d8866dfd912ec9159c5cb61b07aa9b1c0608e2ec7"
+file = "sqlite-3.55.0.tar.gz"
 unsigned = "SQLite's git mirror has unsigned tags, and sqlite.org publishes hashes"
