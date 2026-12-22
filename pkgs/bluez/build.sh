@@ -1,9 +1,14 @@
 # BlueZ for svc:bluetooth: bluetoothd in libexec/bluetooth/, its D-Bus
 # policy in share/dbus-1/system.d/ (pkg:dbus's system bus reads it from
 # this slot), its state in /var/lib/bluetooth and /etc/bluetooth its
-# configuration directory (none ships: the defaults serve).
+# configuration directory (none ships: the defaults serve). patches/:
+# Oath's backport for CVE-2026-156494 (AVRCP's media player list), until
+# upstream fixes it.
 tar -xf "$SRC/$SOURCES"
 cd "bluez-$VERSION"
+for p in "$FILES"/patches/*.patch; do
+	patch -p1 -i "$p"
+done
 ./configure --prefix="$LIVE" --libexecdir="$LIVE/libexec" --sysconfdir=/etc --localstatedir=/var \
 	--with-dbusconfdir="$LIVE/share" --with-dbussystembusdir="$LIVE/share/dbus-1/system-services" \
 	--with-dbussessionbusdir="$LIVE/share/dbus-1/services" \

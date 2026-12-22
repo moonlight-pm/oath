@@ -13,7 +13,7 @@
     },
     {
       "id": "pkg:bluez",
-      "hash": "sha256-b56f752b27adb01f77f2bfea43db900880d10ff13ec78cc437703347a154e795"
+      "hash": "sha256-a18d2805e475826745151ded48fbd50fed28f3cf7a9082db241c518e447e480e"
     },
     {
       "id": "pkg:bzip2",
@@ -163,7 +163,7 @@
     },
     {
       "id": "pkg:bluez",
-      "hash": "sha256-b56f752b27adb01f77f2bfea43db900880d10ff13ec78cc437703347a154e795"
+      "hash": "sha256-a18d2805e475826745151ded48fbd50fed28f3cf7a9082db241c518e447e480e"
     },
     {
       "id": "pkg:dbus",
