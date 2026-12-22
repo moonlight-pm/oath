@@ -1,6 +1,6 @@
 # Prism Launcher: a Minecraft Java Edition launcher that keeps instances
 # (a version, a mod loader, mods, worlds) and installs mods and modpacks from
-# Modrinth and CurseForge. Built from its signed release tag against Qt 6 on
+# Modrinth and CurseForge. Built from its release tag against Qt 6 on
 # Wayland. Microsoft sign-in is a code typed on any device, shown with a QR
 # Code. Its own Java downloader and updater are off: Java is pkg:jre-21 (and
 # any other pkg:jre-* on the machine). The game's libraries, which Minecraft
@@ -8,14 +8,14 @@
 # Wayland, PipeWire, PulseAudio and ALSA from /lib, so those packs run with it.
 # bin/prismlauncher runs it in a bubblewrap box (R74): Prism's folder, the
 # display, sound, the GPU and pads, the network; not the rest of /home, /run
-# or /dev/uinput, and no sudo. Feral's GameMode is not on Oath: a stub header
-# says so, and Prism greys out its setting.
-version = "11.1.1"
+# or /dev/uinput, and no sudo. Feral's GameMode is not on Oath, and Prism
+# builds without it when it finds none (Launcher_ENABLE_GAMEMODE, since 12.0.0).
+version = "12.0.0"
 license = "GPL-3.0-only AND Apache-2.0 AND LGPL-3.0-or-later AND MIT"
 description = "Prism Launcher: Minecraft instances, mods and modpacks, in a box."
 home = "https://prismlauncher.org/"
 category = "games"
-purl = "pkg:github/PrismLauncher/PrismLauncher@11.1.1"
+purl = "pkg:github/PrismLauncher/PrismLauncher@12.0.0"
 build = [
 	"cmake", "ninja", "pkgconf", "qtbase", "qtsvg", "qtnetworkauth", "extra-cmake-modules",
 	"cmark", "libarchive", "tomlplusplus", "libqrencode", "zlib", "bzip2", "xz", "zstd",
@@ -29,16 +29,17 @@ run = [
 ]
 
 [[source]]
-url = "https://github.com/PrismLauncher/PrismLauncher/archive/refs/tags/11.1.1.tar.gz"
-file = "PrismLauncher-11.1.1.tar.gz"
-sha256 = "8a953c25afd0a62d2050edac9fe23d93dcaee27c94b4d1dc86740332c64d2497"
-git = "https://github.com/PrismLauncher/PrismLauncher"
-tag = "11.1.1"
-key = "flynn"
+url = "https://github.com/PrismLauncher/PrismLauncher/archive/refs/tags/12.0.0.tar.gz"
+file = "PrismLauncher-12.0.0.tar.gz"
+sha256 = "a844bef7a5de713ba5e3cccddb97d1ce266b105d109869dbb1af4c3657b39839"
+# Joshua's word, 2026-12-21: 12.0.0 alone; a later release whose tag a key
+# upstream names has signed goes as usual (pkgs/keys/flynn.asc signed 11.1.1).
+unsigned = "Prism tags 12.0.0 unsigned (a lightweight tag on a GitHub web-flow merge); the tarball is checked file for file against the tag"
 
-# libraries/libnbtplusplus, the submodule commit the signed tag's tree names.
+# libraries/libnbtplusplus, the submodule commit the 12.0.0 tag's tree names
+# (the same one 11.1.1's signed tag named).
 [[source]]
 url = "https://github.com/PrismLauncher/libnbtplusplus/archive/3538933614059f0f44388a2b16f3db25ce42285b.tar.gz"
 file = "libnbtplusplus-3538933614059f0f44388a2b16f3db25ce42285b.tar.gz"
 sha256 = "6c4dd30108f6966b9823e2c6ad530ce7124a06e1789e5ee7a67cf3a11bf91c3d"
-unsigned = "Prism's own fork, at the commit its signed 11.1.1 tag names for the submodule; GitHub's archive of that commit"
+unsigned = "Prism's own fork, at the commit its 12.0.0 tag names for the submodule (as 11.1.1's signed tag did); GitHub's archive of that commit"

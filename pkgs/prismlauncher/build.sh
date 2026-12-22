@@ -13,10 +13,8 @@ rmdir libraries/libnbtplusplus
 tar -xf "$SRC/libnbtplusplus-$nbt.tar.gz" -C libraries
 mv "libraries/libnbtplusplus-$nbt" libraries/libnbtplusplus
 
-# GameMode: the stub header in $FILES, as an interface target of that name.
+# GameMode: not found here, so Prism leaves it out (Launcher_ENABLE_GAMEMODE).
 f=CMakeLists.txt
-sed -i 's|^    pkg_check_modules(gamemode REQUIRED IMPORTED_TARGET gamemode)$|    add_library(gamemode INTERFACE)\n    target_include_directories(gamemode INTERFACE "'"$FILES"'")|' "$f"
-grep -q 'add_library(gamemode INTERFACE)' "$f"
 # D-Bus: Prism asks switcheroo-control for a laptop's discrete GPU over it,
 # and only with Qt's D-Bus module, which pkg:qtbase leaves out; it links
 # the module even when it was not found.

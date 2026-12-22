@@ -102,11 +102,11 @@
     ]
   },
   "blocky": {
-    "version": "0.37.0",
+    "version": "0.38.0",
     "license": "Apache-2.0 AND AGPL-3.0-only AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND CC0-1.0",
     "by": "plan",
-    "plan": "sha256-0ea3441fad5555f3e5f4575c8f76276fe3b7c5770c7c212a1e0c736221e45e1d",
-    "product": "sha256-380382cbda6c6851980f380176bcc781c08eede515363a3921f197900ed11cda",
+    "plan": "sha256-5a88a0e711f6082cdc2da139aed6e55b1ae9eafbac092df54366c60879c222cf",
+    "product": "sha256-00cf4c736969c4b79b81bac82047c6d86f3e02de5b59d8c4a23a49df12e83efe",
     "run": [
       "certs"
     ]
@@ -115,8 +115,8 @@
     "version": "5.88",
     "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-d3b2361d8cf2301eafd83c37cb0b1e3b113fafc80ab2d381c7ec6595ce45be0a",
-    "product": "sha256-b56f752b27adb01f77f2bfea43db900880d10ff13ec78cc437703347a154e795",
+    "plan": "sha256-61c6923abdf2f364953d68efc06817c9a25a6630417aa2e0947d9011f285caa7",
+    "product": "sha256-a18d2805e475826745151ded48fbd50fed28f3cf7a9082db241c518e447e480e",
     "run": [
       "glib",
       "dbus",
@@ -1570,7 +1570,7 @@
     "version": "1.6.11",
     "license": "MIT AND LGPL-2.1-or-later",
     "by": "plan",
-    "plan": "sha256-da2bb8cf46c720403c8d5383a9c5ba2ef14cbab5184a9af6d6b79530866f9b9d",
+    "plan": "sha256-e44f4e29ccafc291a3c604301206d72f610d4d5e7b57d600990a95eb65481917",
     "product": "sha256-cc20c2b73b7869540032e8e04fccb0ba25094e60ae9d3759442936bfee4074ab",
     "run": [
       "alsa-lib",
@@ -1633,11 +1633,11 @@
     ]
   },
   "prismlauncher": {
-    "version": "11.1.1",
+    "version": "12.0.0",
     "license": "GPL-3.0-only AND Apache-2.0 AND LGPL-3.0-or-later AND MIT",
     "by": "plan",
-    "plan": "sha256-3dcb464ad90630699dc744506e709fb450823e2dbcdae7de151586e98796f042",
-    "product": "sha256-f41e3758e6732a67b6095d81ab3db719abe4f18a09c42bcb2208ae0db3075e47",
+    "plan": "sha256-b3a4e99cde7036eabf04849ef78591a291c20e990c6c7c07e1d4bf7022dfca66",
+    "product": "sha256-8a0d4c12e426971b9f5214d4264a9b65ecac1a589dd9f40ab14d24882112ef8c",
     "run": [
       "gcc",
       "qtbase",
@@ -2039,7 +2039,7 @@
     "version": "0.5.18",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-5321e59b232c005332243f7f06ada8a06ff420e5e93bdbae06453f1190f43f82",
+    "plan": "sha256-d2d124e56ca6b0f11df1262eaaf803d8a1553a6a773b15ac04a2d5264f23c0b5",
     "product": "sha256-43434cb0815fc79886c4897c86c98221e9b2c881483ab587ee65feb875b554cf",
     "run": [
       "glib",
