@@ -58,6 +58,8 @@ tag = "{version}"
 
 [aws.not_affected]
 "GO-2026-6278" = "gorilla/websocket v1.5.3's newMaskKey takes math/rand.Uint32 (conn.go line 184), which Go's record calls weak: session-manager-plugin is built with Go 1.27.4 from a go.mod at go 1.25.0 with no godebug line, so math/rand's top-level functions draw from runtime.rand (ChaCha8, seeded by the OS) and Seed is a no-op (randseednop since 1.24; math/rand/rand.go lines 321-337 and 400-403 at go1.27.4)"
+"CVE-2026-144963" = "docutils' LaTeX writer (GHSA-c3cf-rq9c-2hg9): aws-cli 2.39.5 bundles docutils 0.19 and never uses that writer; it renders its own help with docutils' man page writer on Linux, its own text writers (bcdoc, autoprompt) and publish_doctree (awscli/help.py, autoprompt/doc.py, topictags.py at 2.39.5)"
+"CVE-2026-144966" = "docutils' HTML writers (GHSA-v94f-35v7-v735): aws-cli 2.39.5 uses html4css1 only in WindowsBrowserHelpRenderer (awscli/help.py line 327); on Linux, `aws help` renders its own reST with the man page writer and groff or mandoc"
 
 [bash]
 cpe = "cpe:2.3:a:gnu:bash"
