@@ -292,6 +292,9 @@ dev_odd = true
 compare_repo = "https://gitlab.freedesktop.org/dbus/dbus"
 compare_tag = "dbus-{version}"
 
+[dbus.not_affected]
+"CVE-2026-129257" = "file descriptors leaked through SCM_RIGHTS while dbus-daemon reads credentials 'on have_cmsgcred builds' (Red Hat's record): HAVE_CMSGCRED is set only where struct cmsgcred exists (dbus 1.16.6's meson.build), a BSD type glibc lacks, and Oath's dbus build log says 'Checking for type \"struct cmsgcred\" : NO'"
+
 [dhcpcd]
 cpe = "cpe:2.3:a:dhcpcd_project:dhcpcd"
 repo = "https://github.com/NetworkConfiguration/dhcpcd"
@@ -901,9 +904,6 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
-[linux.age_because]
-source = "7.3.10 (kernel.org, 2026-12-19) is the only 7.3 release with the fixes for the kernel CNA's 547 records against 7.3.9 (published 2026-12-22), 30 of them High and one Critical by CISA's scores. Among those Oath builds: CVE-2026-146253 (CVSS 7.8, udp: the SO_REUSEPORT in-use scan quitting early on non-identical sockets), CVE-2026-146249 (7.8, amdgpu: vm->tlb_seq callbacks racing, GPU page faults), CVE-2026-146343 (7.8, videobuf2: buffers visible to vb2_mmap() before they are initialized) and CVE-2026-146282 (7.2, SELinux: stale AVC entries after a policy change)"
-
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -966,9 +966,6 @@ skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
-[linux-build.age_because]
-source = "7.3.10, which moves with pkg:linux: linux.age_because"
-
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"
 names = ["llama.cpp"]
@@ -984,6 +981,7 @@ unchecked = "a tag for every merge, many a day, and no line to follow: its CVEs 
 "CVE-2026-131837" = "the record names only commit a678916; fixed upstream by 09452cde (PR #32133, tag b12405), which b13074 holds (tools/server/server-queue.h has n_inflight and release_inflight())"
 "CVE-2026-137567" = "ggml's RPC server, RPC_CMD_COPY_TENSOR (the record): build.sh sets -DGGML_RPC=OFF, and ggml/src/CMakeLists.txt adds ggml-rpc only when GGML_RPC is on; it builds only the llama-server target, not rpc-server"
 "CVE-2026-155920" = "ggml's RPC server again: deserialize_tensor() in ggml/src/ggml-rpc/ggml-rpc.cpp on a GRAPH_COMPUTE request (the record, VulnCheck); build.sh sets -DGGML_RPC=OFF and builds only llama-server, so that file is not compiled (as for CVE-2026-137567)"
+"CVE-2026-158483" = "ggml's RPC server a third time: rpc_server::deserialize_tensor() trusting undersized nb[0] strides on GRAPH_COMPUTE (the record, VulnCheck, ggml/src/ggml-rpc/ggml-rpc.cpp); build.sh sets -DGGML_RPC=OFF and builds only llama-server, so that file is not compiled (as for CVE-2026-137567)"
 
 [locales]
 skip = "glibc's locale data: its CVEs are pkg:glibc's"
@@ -1263,6 +1261,8 @@ compare_tag = "v{version}"
 "CVE-2018-16847" = "fixed by 87ad860c (2018-11-22, 'This is CVE-2018-16847'), before QEMU 3.1.0"
 "CVE-2023-2680" = "Red Hat's qemu-kvm for RHEL 9.1, an incomplete backport of CVE-2021-3750's fix (the record), not upstream QEMU"
 "CVE-2023-3180" = "virtio-crypto lengths: 11.1.2's hw/virtio/virtio-crypto.c rejects src len != dst len (fixed for 8.1.0)"
+"CVE-2026-128868" = "rtl8139's loopback DMA into its own hot-unplug register (Red Hat's record, QEMU issue 4854): fixed by 4ffa1217 'hw/net/rtl8139: Limit DMA transfers to plain memory' (its message: 'Fixes: CVE-2026-128868'), in 11.1.4 as 522408e1 and in 11.2.0"
+"CVE-2026-137688" = "vhost-net re-arming a vring on a freed bounce buffer (Red Hat's record, QEMU issue 4940): the path needs the kernel's vhost-net (a tap netdev with vhost=on opens /dev/vhost-net), and Oath's kernel has '# CONFIG_VHOST_NET is not set' (linux-build's .config, 7.3.9 and 7.3.10)"
 
 [qtbase]
 cpe = "cpe:2.3:a:qt:qt"

@@ -279,11 +279,11 @@
     "run": []
   },
   "codex": {
-    "version": "0.172.0",
+    "version": "0.178.0",
     "license": "Apache-2.0 AND (Unlicense OR MIT) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause AND Zlib",
     "by": "plan",
-    "plan": "sha256-36322759177ad8fca805b8574a3e10a7c65beacf65b7e239fd52d0b37c26d62c",
-    "product": "sha256-9ed74cc9a2b1a4b912d7a1f9deac84eccb7167824d1b8ef4d95d67f333eefd25",
+    "plan": "sha256-df473430885f6f2da24c5237a938d48499fdbaec9ff91dd82b36fa91e3fef73d",
+    "product": "sha256-c7822be8a238aafd3f10d0d8f4be3691914ce9de4bbf80ac3c805b15abbd0e0d",
     "run": []
   },
   "coreutils": {
@@ -1255,19 +1255,19 @@
     ]
   },
   "linux": {
-    "version": "7.3.9",
+    "version": "7.3.10",
     "license": "GPL-2.0-only WITH Linux-syscall-note",
     "by": "plan",
-    "plan": "sha256-c592947a76a4e29c515dc8202c787613e5a4f156e7dc09622ba6410869b7c551",
-    "product": "sha256-153abdc07a3e6156da695160eba8b1101d11fa365839d2b9142444fbaa6b6e6f",
+    "plan": "sha256-e8dcdc7ae80741e8bfbccbdc9aa0b5ebeb18f64657fc8a27f55c38e71e5d6f9c",
+    "product": "sha256-01f7ddcc2639cab652ab6c85ff37bbd404210720ffa48c4e03d7920a48be830f",
     "run": []
   },
   "linux-build": {
-    "version": "7.3.9",
+    "version": "7.3.10",
     "license": "GPL-2.0-only WITH Linux-syscall-note",
     "by": "plan",
-    "plan": "sha256-7ca7a1eb6080c41ef298b4e0b3dd705ce82b448403d3d7e2f7b9df48983396ae",
-    "product": "sha256-31815d548dd975ca8f0867bc8a46e68e010974dbb9e44a6d2036ccee299eea9b",
+    "plan": "sha256-8c6907d2c3bfc64e74747c31109f0826285ce17a15859f2106c39b5229a83880",
+    "product": "sha256-a31054d0e16538c45ecb17fbd236bb5ecd8e05cd28693b3c61ada08a37fa0d4c",
     "run": [
       "elfutils"
     ]
@@ -1472,8 +1472,8 @@
     "version": "595.104.02",
     "license": "LicenseRef-NVIDIA-Driver",
     "by": "plan",
-    "plan": "sha256-362c3a840dee9ee1bd01640c0e9a1f729d02542f4e5d80519f81f2ea3220a691",
-    "product": "sha256-5ea63f1aea878d261db05e601550b931215c56e49361965b596c4d5fd90de213",
+    "plan": "sha256-5bb582a33d73e7635b3c7faf3f6b325d846d748f27c461a3e64535d7a7123782",
+    "product": "sha256-8aab64b7975f57b68dc406ceea1a38bae798b79ebd6864f473601fee338078f4",
     "run": [
       "gcc",
       "libdrm",
@@ -1603,8 +1603,8 @@
     "version": "3.7.0",
     "license": "GPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-ad64814494428346fed18d09bee65b2aa0fbdcd03a98363fa43dbf4bd94f535f",
-    "product": "sha256-737f11f47ba3720f45436fc48cc1d7bfdc9b2a6ecbd447cf5b2a54d24751afa9",
+    "plan": "sha256-5ae99a431120477862b1e3999774bc379d1fa674891bcef5eb4497bfef539937",
+    "product": "sha256-e9d6db2bb0880031ab80728a0248169f383dca1f7e7a94b3f811df9d277e9626",
     "run": [
       "postgresql",
       "gcc",
@@ -1677,11 +1677,11 @@
     ]
   },
   "proj": {
-    "version": "9.9.0",
+    "version": "9.9.1",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-13aa9ee99712d609ada4505f90c3f4fcee0f181647491d75532127533731e305",
-    "product": "sha256-cdfa042025b05c87dafe015e165d4b8f034e749ad6e90f4ecc48c787374a4105",
+    "plan": "sha256-4d3f0870ee8289c9b690431bf4cb0cc5b2b041966c14596bbc451a07387f61a0",
+    "product": "sha256-881d834024bee97cfeb7be33e2ca70c88fae099a12883ac865dfa6572ec46531",
     "run": [
       "gcc"
     ]
@@ -1736,11 +1736,11 @@
     "run": []
   },
   "qemu": {
-    "version": "11.1.4",
+    "version": "11.2.0",
     "license": "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-3.0-only AND BSD-2-Clause-Patent AND MIT AND OpenSSL",
     "by": "plan",
-    "plan": "sha256-b365ddb4ec0c39754774674788cbe70052041fd8ce72a3b406350442931ed504",
-    "product": "sha256-b85784ee0df5d5de8c4fc775f49657b36f12d5382b840056d806763d78f9f2b0",
+    "plan": "sha256-a0ac972afef4336ac702c8e3577480fd77982d8646ce635512d4d54cf824fab5",
+    "product": "sha256-1505d47b893d8731dd134265815f3dd05740870ae3197706ca23c9826dbcd334",
     "run": [
       "glib",
       "pixman",
