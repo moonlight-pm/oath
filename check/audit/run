@@ -1,7 +1,8 @@
 #!/bin/sh
 # The daily security audit (R48). `svc:audit` on buccina runs this at midnight
-# (host:local.timezone) as `home`: one headless Claude Code run with the
-# `oath-audit` skill scans, fixes and checks, in a box (check/audit/box, R77). This,
+# (host:local.timezone) as `home`: one headless Antigravity CLI (`agy`,
+# `gemini-4-neon-xhigh`) run with the `oath-audit` skill scans, fixes and checks,
+# in a box (check/audit/box, R77). This,
 # outside the box, then lands its commits, pushes, publishes, mails its report to
 # Joshua and moves buccina to the newest release and heads, with a reboot when
 # anything moved. Never novus or canto. A rebuild that can pass what a command may last (CEF and what moves
@@ -55,13 +56,14 @@ find "$dir" -maxdepth 1 -type d -name 'dl-*' -mtime +7 -exec rm -rf {} +
 start=$(git rev-parse HEAD)
 prompt=$(sed -e "s|@DAY@|$day|g" -e "s|@REPORT@|$report|g" -e "s|@PUBLISH@|$publish|g" \
     check/audit/prompt.md)
-boxed claude -p "$prompt" --settings check/audit/settings.json --permission-mode dontAsk \
+boxed agy -p "$prompt" --model gemini-4-neon-xhigh --effort xhigh \
+    --settings check/audit/settings.json --dangerously-skip-permissions \
     --output-format text </dev/null >"$log" 2>&1
 rc=$?
 
-# A command stops at 6 h (BASH_MAX_TIMEOUT_MS in settings.json). A run whose
-# rebuild can take longer leaves its pins in the tree and a draft report, and
-# writes `long`; this builds them, and a second run checks and commits.
+# A rebuild that can take hours (CEF and what moves with it) leaves its pins in
+# the tree and a draft report, and writes `long`; this builds them, and a second
+# run checks and commits.
 built=
 if [ -s "$long" ]; then
     boxed cargo make pkgs -j 8 >>"$log" 2>&1
@@ -69,7 +71,8 @@ if [ -s "$long" ]; then
     rm -f "$long"
     prompt=$(sed -e "s|@DAY@|$day|g" -e "s|@REPORT@|$report|g" -e "s|@PUBLISH@|$publish|g" \
         -e "s|@LOG@|$log|g" -e "s|@BUILT@|$built|g" check/audit/prompt-long.md)
-    boxed claude -p "$prompt" --settings check/audit/settings.json --permission-mode dontAsk \
+    boxed agy -p "$prompt" --model gemini-4-neon-xhigh --effort xhigh \
+        --settings check/audit/settings.json --dangerously-skip-permissions \
         --output-format text </dev/null >>"$log" 2>&1
     rc=$?
 fi

@@ -6,9 +6,8 @@ description: The daily security audit of every Oath package (R48) — scan, tria
 # Oath security audit (R48)
 
 `svc:audit` runs `check/audit/run` on buccina at midnight Mountain as
-`home`: one headless run of this skill in a box (`check/audit/box`, R77), with the
-permissions in `check/audit/settings.json` (anything not listed is refused; nobody is
-there to ask). Joshua's standing word (2026-10-31): fix what is found,
+`home`: one headless run of this skill (`agy`, `gemini-4-neon-xhigh`) in a box (`check/audit/box`, R77), with
+`check/audit/settings.json` (nobody is there to ask). Joshua's standing word (2026-10-31): fix what is found,
 publish the fix, and buccina takes it; the runner mails him your report
 and then updates and reboots buccina. novus and canto are never yours. His word
 of 2026-11-04 (R67): lessen the need for his approval. So what this skill lets
@@ -88,7 +87,7 @@ CVE records use, its repo and tag, or `skip` and why).
 
 Order: known exploited (`kev`), then `affected`, then EPSS. For each hit,
 check it against upstream before believing it: the CVE record's
-references, the project's security page or release notes (WebFetch), and
+references, the project's security page or release notes (`curl` or `search_web`), and
 `pkgs/<name>/build.sh` for what Oath builds and turns off. Then one of:
 
 - **Not affected**: another product with the name, a platform Oath does
@@ -110,7 +109,7 @@ references, the project's security page or release notes (WebFetch), and
   from upstream if you can; else it goes under "Waiting on Joshua".
 
 Every run, for each package with `newer`: read upstream's release notes
-back to the pin (WebFetch), both its release page (a forge's, such as GitHub's)
+back to the pin (`curl` or `search_web`), both its release page (a forge's, such as GitHub's)
 and the ChangeLog or NEWS the project ships, since a fix can be named in only one:
 bluez's memory-safety fixes in 5.88 were on its release page and not in its
 ChangeLog. A release that names a security fix is a fixed
@@ -179,7 +178,7 @@ cargo make pkgs --stale
 It lists each package built against something the lock has since replaced, and what
 moved: a dependency that changed without everything that builds with it being built.
 `nothing needs a rebuild` ends this step. Otherwise rebuild them with `cargo make pkgs
--j 8`, giving the command a `timeout` of 21600000 (6 hours). If CEF is listed, it takes the path above: with a
+-j 8` (which may take up to 6 hours). If CEF is listed, it takes the path above: with a
 CEF-bound fix due within a week, build the others by name and leave CEF for that
 rebuild; with none due, write the names to `build/audit/long` and stop, as above, with
 no pins to move. Say which in the report.

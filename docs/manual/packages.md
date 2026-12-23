@@ -934,7 +934,7 @@ cannot be read. A newer release is a prompt to read its notes, not a
 finding: only one that names a security fix moves the pin.
 
 On buccina, `svc:audit` runs it daily at midnight through `check/audit/run`:
-a headless Claude Code run of the `oath-audit` skill, in a box
+a headless Antigravity CLI (`agy`, `gemini-4-neon-xhigh`) run of the `oath-audit` skill, in a box
 (`check/audit/box`, R77), triages the hits, upgrades to upstream's fixed release
 (or applies upstream's patch, or a backport marked `oath-backport-CVE-…`), commits
 and checks. Outside the box the runner then lands those commits, pushes and
@@ -945,12 +945,12 @@ probation; the runner keeps it by logging in to buccina from buccina (`ssh
 home@127.0.0.1 sudo oath keep`, with `home@buccina` in its `ssh:local`), so a new
 sshd that lets nobody in is still undone. Each run also puts the findings on the
 origin (`cargo make audit --publish`).
-The box holds no key but its own Claude token, `~/.config/oath/claude-token` (mode 600), which
-lasts a year. Without it the run mails that it did not run; to make one, run
-`claude setup-token` and save what it prints there.
+The box holds no key but its own Antigravity OAuth token, `~/.config/oath/agy-token` (mode 600).
+Without it the run mails that it did not run; to make one, sign in with
+`agy login --no-browser` and copy `~/.gemini/antigravity-cli/antigravity-oauth-token-unified` there.
 Every run, fix or no fix, it also runs `cargo make pkgs --stale`, which lists
 each package built against something the lock has since replaced, and rebuilds
-those (R75); a command may last 6 hours.
+those (R75).
 
 On a machine, `oath audit [pkg:<name>]` reads the report
 `cargo make audit --publish` put on the origin (`audit/latest.json`), from the
