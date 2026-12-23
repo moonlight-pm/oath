@@ -1,16 +1,16 @@
 # The build host's emulator (R32): `cargo make run|check|install --qemu`
 # on an Oath machine. Not in any profile.
-version = "11.1.4"
+version = "11.2.0"
 license = "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-3.0-only AND BSD-2-Clause-Patent AND MIT AND OpenSSL"
 description = "QEMU: qemu-system-x86_64 with KVM and user networking, qemu-img, and the x86 firmware of its release (SeaBIOS, iPXE, edk2's OVMF)."
 home = "https://www.qemu.org/"
 category = "machines"
-purl = "pkg:generic/qemu@11.1.4"
+purl = "pkg:generic/qemu@11.2.0"
 build = ["meson", "ninja", "python", "pkgconf", "glib", "pixman", "zlib", "libslirp", "flex", "bison"]
 run = ["glib", "pixman", "zlib", "libslirp", "bzip2", "zstd", "gcc"]
 
 [[source]]
-url = "https://download.qemu.org/qemu-11.1.4.tar.xz"
-sha256 = "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458"
-sig = "https://download.qemu.org/qemu-11.1.4.tar.xz.sig"
+url = "https://download.qemu.org/qemu-11.2.0.tar.xz"
+sha256 = "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
+sig = "https://download.qemu.org/qemu-11.2.0.tar.xz.sig"
 key = "qemu"

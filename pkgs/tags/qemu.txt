@@ -1,25 +1,26 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source qemu-11.1.4.tar.xz 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
-tag v11.1.4 commit d82d183997549b1c62836a19621dad1cb48fbaf5 tree 50fdc442e38a6107c793fce29fbcbf5c68006603
-signed pgp 64AA2AB531D56903366BFEF982AA4A243B1E9478
-same 11255
+source qemu-11.2.0.tar.xz baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5
+tag v11.2.0 commit 88504569ca0b866453260fbc01f7990bbbf40b47 tree 29199f00b05fbcda4a907e71076e42b8f9202a23
+signed pgp 7A481E78868B4DB6A85A05C064DF38E8AF7E215F
+same 11679
 only-in-tag 0
 submodule roms/QemuMacDrivers 23
 submodule roms/SLOF 591
-submodule roms/edk2 39001
+submodule roms/edk2 21063
+submodule roms/hexagon-hypervisor 1707
 submodule roms/ipxe 1802
 submodule roms/openbios 720
 submodule roms/opensbi 473
 submodule roms/qboot 39
 submodule roms/qemu-palcode 38
 submodule roms/seabios 280
-submodule roms/seabios-hppa 322
+submodule roms/seabios-hppa 323
 submodule roms/skiboot 3179
 submodule roms/u-boot 17983
 submodule roms/u-boot-sam460ex 1847
 submodule roms/vbootrom 60
-submodule tests/lcitool/libvirt-ci 324
-from gnulib 2
+submodule tests/lcitool/libvirt-ci 320
+from gnulib 3
 adds subprojects/berkeley-softfloat-3/.gitignore
 adds subprojects/berkeley-softfloat-3/.meson-subproject-wrap-hash.txt
 adds subprojects/berkeley-softfloat-3/COPYING.txt
@@ -843,18 +844,10 @@ adds subprojects/libvfio-user/test/test-lspci.sh
 adds subprojects/libvfio-user/test/unit-tests.c
 adds subprojects/libvfio-user/test/valgrind.supp
 adds subprojects/packagecache/anyhow-1.0.98.tar.gz
-adds subprojects/packagecache/arbitrary-int-1.2.7.tar.gz
-adds subprojects/packagecache/attrs-0.2.9.tar.gz
-adds subprojects/packagecache/bilge-0.2.0.tar.gz
-adds subprojects/packagecache/bilge-impl-0.2.0.tar.gz
-adds subprojects/packagecache/either-1.12.0.tar.gz
-adds subprojects/packagecache/foreign-0.3.1.tar.gz
-adds subprojects/packagecache/itertools-0.11.0.tar.gz
-adds subprojects/packagecache/libc-0.2.162.tar.gz
+adds subprojects/packagecache/attrs-0.2.10.tar.gz
+adds subprojects/packagecache/libc-0.2.189.tar.gz
 adds subprojects/packagecache/probe-0.5.2.tar.gz
-adds subprojects/packagecache/proc-macro-error-1.0.4.tar.gz
-adds subprojects/packagecache/proc-macro-error-attr-1.0.4.tar.gz
 adds subprojects/packagecache/proc-macro2-1.0.95.0.tar.gz
-adds subprojects/packagecache/quote-1.0.36.0.tar.gz
+adds subprojects/packagecache/quote-1.0.47.tar.gz
 adds subprojects/packagecache/syn-2.0.104.0.tar.gz
-adds subprojects/packagecache/unicode-ident-1.0.12.tar.gz
+adds subprojects/packagecache/unicode-ident-1.0.24.tar.gz
