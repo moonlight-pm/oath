@@ -901,6 +901,9 @@ series = "7.3"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
 
+[linux.age_because]
+source = "7.3.10 (kernel.org, 2026-12-19) is the only 7.3 release with the fixes for the kernel CNA's 547 records against 7.3.9 (published 2026-12-22), 30 of them High and one Critical by CISA's scores. Among those Oath builds: CVE-2026-146253 (CVSS 7.8, udp: the SO_REUSEPORT in-use scan quitting early on non-identical sockets), CVE-2026-146249 (7.8, amdgpu: vm->tlb_seq callbacks racing, GPU page faults), CVE-2026-146343 (7.8, videobuf2: buffers visible to vb2_mmap() before they are initialized) and CVE-2026-146282 (7.2, SELinux: stale AVC entries after a policy change)"
+
 [linux.not_affected]
 "CVE-2026-99314" = "ALSA's us122l driver (sound/usb/usx2y/us122l.c): CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment, which has SND_USB_AUDIO only"
 "CVE-2026-99315" = "ALSA's us122l driver: CONFIG_SND_USB_US122L is set by neither x86_64_defconfig nor linux.fragment"
@@ -962,6 +965,9 @@ compare_tag = "v{version}"
 skip = "pkg:linux's own tree, for outside modules: its CVEs are pkg:linux's"
 compare_repo = "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
 compare_tag = "v{version}"
+
+[linux-build.age_because]
+source = "7.3.10, which moves with pkg:linux: linux.age_because"
 
 [llama-cpp]
 cpe = "cpe:2.3:a:ggml:llama.cpp"
