@@ -286,8 +286,6 @@ after the 11-25 to 11-30 reports' "Waiting on Joshua"):
   buccina's update, and since 12-03 keeps it when it goes on probation. Report an
   update that was undone in the next run's first lines.
 
-Still his to answer: the kernel's move from 7.3.y to 7.4.y.
-
 ## From a session (2026-12-03)
 
 Joshua that day, of the 12-01 to 12-03 reports: "check the latest audit and do any
@@ -347,6 +345,17 @@ answer.
   with the tag comparison and a review of `11.1.1..12.0.0`, and send it out as a
   head. His word covers 12.0.0: a later release whose tag a key upstream names has
   signed goes as usual, and a later unsigned one is a new question.
+
+## Joshua's answers (2026-12-23)
+
+Act on these, and do not ask them again:
+
+- **QEMU's four open guest-escape records** (`xhci` CVE-2026-132203, `e1000`
+  CVE-2026-144214, `virtio-pci` CVE-2026-148665, `virtio-gpu` CVE-2026-157256):
+  leave them for upstream's fix with no Oath backports. Keep them under **Seen**
+  until upstream lands fixes, which then go in as upstream patches or a release.
+- **Linux stays on `7.3.y`** until `7.3.y` ends (or unless Oath needs something
+  new in `7.4.y`). Do not ask again about moving to `7.4.y` until `7.3.y` is EOL.
 
 ## Never
 
