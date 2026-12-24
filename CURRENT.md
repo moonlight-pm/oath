@@ -4,9 +4,9 @@ The only session handoff. Keep it under 80 lines: at most five Now
 items, each ending in the next concrete step. Replace text; do not
 append history (git has it).
 
-**As of:** 2026-12-21 · **Review:** [briefing](https://claude.ai/artifact/PoPUy1UxBpQdcuPBkDonTL)
+**As of:** 2026-12-24 · **Review:** [briefing](https://claude.ai/artifact/PoPUy1UxBpQdcuPBkDonTL)
 · **novus:** [tracker](https://claude.ai/artifact/LSm9uH7rrfsWJiEN8p1Egi)
-· decisions R1–R98 in [docs/decisions.md](docs/decisions.md)
+· decisions R1–R99 in [docs/decisions.md](docs/decisions.md)
 
 ## Now
 
@@ -51,7 +51,7 @@ append history (git has it).
    linked by `oath-bus` (facts and calls, no leader, each peer opting in), found by a LAN beacon; updates announced on the bus and taken automatically, asking only on a desk. Step 2 (membership, beacon, links, facts; `svc:oath-bus`, the `peer` kind, `oath consort`) is built on branch `consort` (2026-11-13), not on master, and conflicts with it now; aulos and canto run it as a `pkg:oath` overlay (`--keep pkg:oath` at an update). Joshua held it out of the 2026-11-16 publish. Next: his word to merge, which puts `svc:oath-bus` in the next release for every machine.
 
 **State:** phases 1–7 are done (6 on 2026-10-27, [hosts/buccina.md](hosts/buccina.md)); 8 and 9
-are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13074 `8527f21d…` and `pkg:writ` `aebc9152…` with split GGUFs and `--ple-cpu`/`--lazy`/`--cpu-moe`, heads published 2026-12-14; OpenRouter); next: long use.
+are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, R99, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13074 `8527f21d…`, `pkg:writ` `aebc9152…` on origin; `--no-box` host mode built in `apps/writ` 2026-12-24, awaiting package build/install); next: long use.
 
 ## Machines
 

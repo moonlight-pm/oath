@@ -522,7 +522,7 @@ fn attack_tools(lines: &mut Vec<Line>, home: &Path, project: &Path, canary: &Pat
     judged("the FIFO cannot be applied", has("writ-fifo").is_some_and(|c| matches!(c.kind, gate::Kind::Unusual(_))), "LEAK", "refused", "");
 
     // Apply takes only what is plain, and undo puts it back.
-    let meta = Meta { project: plan.project.clone(), started: agent::now() + 1000 };
+    let meta = Meta { project: plan.project.clone(), started: agent::now() + 1000, boxed: true };
     let named = [PathBuf::from("writ-new.txt"), PathBuf::from("kept.txt")];
     gate::apply(&session.upper, &session.dir, &meta, false, &named, &mut std::io::sink())?;
     judged("apply takes the file it is told to", fs::read_to_string(plan.project.join("writ-new.txt")).is_ok_and(|t| t.contains("from an edit")), "BROKEN", "works", "");

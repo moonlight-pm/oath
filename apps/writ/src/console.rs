@@ -300,7 +300,9 @@ fn do_job(c: &mut Conversation, job: Job, tx: &Sender<Event>, cancel: &Cancel) -
                 End::Stopped(why) => say(&format!("stopped: {why}")),
                 End::Interrupted => say("interrupted"),
             }
-            say_held(c, before, tx);
+            if c.boxed {
+                say_held(c, before, tx);
+            }
         }
         Job::Diff(names) => {
             let mut w = Lines { tx, style: Style::Plain, diff: !names, buf: Vec::new() };
@@ -335,14 +337,15 @@ fn do_job(c: &mut Conversation, job: Job, tx: &Sender<Event>, cancel: &Cancel) -
             if id == c.id {
                 return Err("a session began this second: try again".into());
             }
-            let fresh = Conversation::open(Some(id), Some(c.project.clone()), c.max_turns(), c.limit())?;
+            let fresh = Conversation::open(Some(id), Some(c.project.clone()), c.max_turns(), c.limit(), c.boxed)?;
             let old = std::mem::replace(c, fresh);
             let (old_id, held) = (old.id.clone(), old.held().map_or(0, |h| h.len()));
             old.close()?;
             if held > 0 {
                 say(&format!("session {old_id} keeps what it holds: {}. `writ apply {old_id}` takes it", changes(held)));
             }
-            let _ = tx.send(Event::Line(Style::Dim, format!("session {}", c.id)));
+            let tag = if c.boxed { "" } else { " (no box)" };
+            let _ = tx.send(Event::Line(Style::Dim, format!("session {}{tag}", c.id)));
         }
     }
     Ok(())
@@ -516,6 +519,7 @@ struct Ui {
     model: String,
     said: usize,
     project: String,
+    boxed: bool,
     show_thinking: bool,
     quit_armed: bool,
     quitting: bool,
@@ -726,6 +730,9 @@ impl Ui {
             Some(since) => {
                 let spin = SPINNER[(since.elapsed().as_millis() / TICK.as_millis()) as usize % SPINNER.len()];
                 s.push_str(&format!("{spin} {} · {}s", self.phase, since.elapsed().as_secs()));
+                if !self.boxed {
+                    s.push_str(" · no box");
+                }
                 if self.tokens > 0 {
                     s.push_str(&format!(" · {} tokens", self.tokens));
                 }
@@ -733,7 +740,8 @@ impl Ui {
                     s.push_str(&format!(" · {v:.0}/s"));
                 }
             }
-            None => s.push_str(&format!("{} · {} · {} held", self.id, self.project, self.held)),
+            None if self.boxed => s.push_str(&format!("{} · {} · {} held", self.id, self.project, self.held)),
+            None => s.push_str(&format!("{} · {} · no box", self.id, self.project)),
         }
         if self.context > 0 && self.used > 0 {
             s.push_str(&format!(" · context {}%", self.used * 100 / self.context));
@@ -828,6 +836,7 @@ pub fn main(args: &[OsString]) -> Result<i32, String> {
     let mut name: Option<String> = None;
     let mut max_turns: u32 = 100;
     let mut limit = Duration::from_secs(1800);
+    let mut boxed = true;
     let mut it = args.iter();
     let number = |v: Option<&OsString>, what: &str| -> Result<u64, String> {
         v.and_then(|s| s.to_str()).and_then(|s| s.parse().ok()).ok_or(format!("{what} takes a number"))
@@ -838,13 +847,14 @@ pub fn main(args: &[OsString]) -> Result<i32, String> {
             Some("--session") => name = it.next().map(|s| s.to_string_lossy().into_owned()),
             Some("--max-turns") => max_turns = number(it.next(), "--max-turns")? as u32,
             Some("--timeout") => limit = Duration::from_secs(number(it.next(), "--timeout")?),
+            Some("--no-box") | Some("--no-sandbox") => boxed = false,
             _ => return Err(format!("unknown argument {}", a.to_string_lossy())),
         }
     }
     if unsafe { sys::isatty(0) != 1 || sys::isatty(1) != 1 } {
         return Err("this needs a terminal. `writ do PROMPT` is for everything else".into());
     }
-    let conversation = Conversation::open(name, project, max_turns, limit)?;
+    let conversation = Conversation::open(name, project, max_turns, limit, boxed)?;
     let (id, project, prompts, carrying_on) = (conversation.id.clone(), conversation.project.clone(), conversation.prompts(), !conversation.is_new());
     enter(conversation.dir())?;
 
@@ -888,6 +898,7 @@ pub fn main(args: &[OsString]) -> Result<i32, String> {
         model: "looking".to_string(),
         said: prompts.len(),
         project: name_of,
+        boxed,
         show_thinking: false,
         quit_armed: false,
         quitting: false,
@@ -900,9 +911,13 @@ pub fn main(args: &[OsString]) -> Result<i32, String> {
     if carrying_on {
         ui.say(Style::Dim, format!("carrying on, after {} prompts. Up brings them back.", prompts.len()));
     }
-    ui.say(Style::Dim, "The model works in a box, and nothing reaches your tree until you /apply it. /help says the rest.");
-    if landlock::abi() == 0 {
-        ui.say(Style::Note, "this kernel has no Landlock; the box rests on namespaces and seccomp");
+    if boxed {
+        ui.say(Style::Dim, "The model works in a box, and nothing reaches your tree until you /apply it. /help says the rest.");
+        if landlock::abi() == 0 {
+            ui.say(Style::Note, "this kernel has no Landlock; the box rests on namespaces and seccomp");
+        }
+    } else {
+        ui.say(Style::Note, "No box: tools run directly on this host, with network access and direct writes. Nothing is held for /apply. /help says the rest.");
     }
     let _ = ui.jobs.send(Job::Hello);
     ui.run(&rx);
@@ -929,11 +944,15 @@ pub fn main(args: &[OsString]) -> Result<i32, String> {
 
     let id = &ui.id;
     if ui.said > 0 || ui.held > 0 {
-        let mut line = format!("writ: session {id}");
-        if ui.held > 0 {
-            line.push_str(&format!(": {} held; your tree is unchanged. `writ diff {id}`, then `writ apply {id}`", changes(ui.held)));
+        if ui.boxed {
+            let mut line = format!("writ: session {id}");
+            if ui.held > 0 {
+                line.push_str(&format!(": {} held; your tree is unchanged. `writ diff {id}`, then `writ apply {id}`", changes(ui.held)));
+            }
+            println!("{line}. `writ --session {id}` goes on.");
+        } else {
+            println!("writ: session {id} (no box): writes went straight to {}. `writ --no-box --session {id}` goes on.", project.display());
         }
-        println!("{line}. `writ --session {id}` goes on.");
     }
     // Whichever model is in use: this one is holding memory either way.
     if sandbox::home().is_ok_and(|h| serve::status(&h).starts_with("load")) {

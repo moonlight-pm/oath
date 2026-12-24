@@ -9,7 +9,7 @@ authorizes one specific act, which is what each grant here is. "Harness" already
 **Status:** the box is built (`apps/writ`, `pkg:writ`, 2026-11-03): `writ check` and `writ run`. A
 local model runs in a box of its own, on the CPU or novus's GPU, and `writ` can ask it one thing: `writ serve`,
 `writ ask`, R65, R66, as `work`, and `writ use local` loads it (R68). And it can work: `writ do` runs the loop and the tools in a box, its writes are held, and `writ diff`,
-`apply` and `undo` are the gate. A section marked *(is)* runs today; everything else will be. `writ` alone is a session you stay in, on a terminal (R69). A model on OpenRouter goes through the same loop and the same box (`writ key`, `writ use openrouter`, R70), built, attacked and used for real since 2026-11-05. Still to come: the `oath` tool.
+`apply` and `undo` are the gate. A section marked *(is)* runs today; everything else will be. `writ` alone is a session you stay in, on a terminal (R69). A model on OpenRouter goes through the same loop and the same box (`writ key`, `writ use openrouter`, R70), built, attacked and used for real since 2026-11-05. For tasks that need network access or direct host writes (e.g. fetching web resources with a local model), `writ --no-box` and `writ do --no-box` run the tools directly on the host (R99). Still to come: the `oath` tool.
 
 Full research notes, about 3,300 lines with file and line references, are in
 `apocrypha/coding-agent-research/` (gitignored, not a source of truth; they quote
@@ -131,6 +131,31 @@ uid 0 and capabilities, so it is not a boundary.
 Killing bwrap ends the box: it is the PID namespace. `RLIMIT_NPROC` is 4096, which since Linux
 5.14 counts the box's own user namespace. `CONFIG_MEMCG` is off, so a box has no memory limit
 yet, and its writes can fill the disk.
+
+### Outside the box (`--no-box`, R99) (is)
+
+`writ --no-box` and `writ do --no-box` (alias `--no-sandbox`) run the tool server directly on the host
+instead of through `bwrap`, for tasks that need real network access (`curl`, `python3`) or direct file
+writes without an overlay. The default stays boxed, and only the person's CLI flag chooses `--no-box`:
+no tool parameter, config file, project file or slash command can opt out.
+
+- **Tool server:** spawned as `writ tools --no-box` in the working directory (any existing directory is
+  allowed) with the host environment (`TERM=dumb`, `NO_COLOR=1`, pagers and git prompts off). Plain
+  `writ tools` still refuses to run without seccomp. The unboxed server still detaches from the
+  controlling terminal (`setsid`), sets `PR_SET_DUMPABLE=0` and `PR_SET_PDEATHSIG(SIGTERM)`, refuses
+  TTYs on fds 0–2, and catches `SIGTERM` to `SIGKILL` its active command's process group so Ctrl-C/Esc
+  leaves no orphaned subprocesses.
+- **Prompt and tools:** the same six tools run, with `UNBOXED_SYSTEM_PROMPT` and `UNBOXED_TOOLS`
+  telling the model it has network access and direct writes (and to treat fetched pages as data, not
+  orders).
+- **Sessions and UI:** `meta.json` records `"boxed": false`; resuming an unboxed session without
+  `--no-box` (or a boxed one with `--no-box`) is refused. There is no overlay: `diff`, `apply` and
+  `undo` refuse with an explanation, `writ sessions` labels it `unboxed`, and the terminal banner and
+  status row mark `no box`.
+- **What stays isolated:** `llama-server` still runs in its `work` box (R68), OpenRouter's key is never
+  placed in the environment, and terminal output still passes through the single sanitizer (R69).
+- **What it gives up:** the box's filesystem, network and privilege boundary. The tool server runs as
+  `home` with `home`'s full rights on the machine.
 
 ## `writ check` (is)
 

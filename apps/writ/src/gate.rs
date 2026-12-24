@@ -473,6 +473,9 @@ pub fn diff_main(args: &[OsString]) -> Result<i32, String> {
     let session = existing(&id, &sandbox::home()?)?;
     let _hold = session.lock()?;
     let meta = Meta::load(&session.dir)?;
+    if !meta.boxed {
+        return Err(format!("session {id} ran outside the box; its writes went straight to {}", meta.project.display()));
+    }
     let list = changes(&session.upper, &meta.project)?;
     show(&session.upper, &meta.project, &list, names_only, &mut std::io::stdout());
     Ok(0)
@@ -489,9 +492,14 @@ pub fn sessions(home: &Path, out: &mut dyn Write) -> Result<i32, String> {
     for e in fs::read_dir(&dir).into_iter().flatten().flatten() {
         let id = e.file_name().to_string_lossy().into_owned();
         let Ok(meta) = Meta::load(&e.path()) else { continue };
-        let upper = e.path().join("upper");
-        let held = changes(&upper, &meta.project).map(|c| c.len().to_string()).unwrap_or_else(|_| "?".into());
-        found.push((meta.started, format!("{}  {held} changes  {}", term::scrub(&id), name(&meta.project))));
+        let summary = if meta.boxed {
+            let upper = e.path().join("upper");
+            let held = changes(&upper, &meta.project).map(|c| c.len().to_string()).unwrap_or_else(|_| "?".into());
+            format!("{held} changes")
+        } else {
+            "unboxed".into()
+        };
+        found.push((meta.started, format!("{}  {summary}  {}", term::scrub(&id), name(&meta.project))));
     }
     found.sort();
     for (_, t) in &found {
@@ -710,6 +718,9 @@ pub fn apply_main(args: &[OsString]) -> Result<i32, String> {
     let session = existing(&id, &sandbox::home()?)?;
     let _hold = session.lock()?;
     let meta = Meta::load(&session.dir)?;
+    if !meta.boxed {
+        return Err(format!("session {id} ran outside the box; its writes went straight to {}", meta.project.display()));
+    }
     apply(&session.upper, &session.dir, &meta, all, &named, &mut std::io::stdout())
 }
 
@@ -777,6 +788,9 @@ pub fn undo_main(args: &[OsString]) -> Result<i32, String> {
     let session = existing(id, &sandbox::home()?)?;
     let _hold = session.lock()?;
     let meta = Meta::load(&session.dir)?;
+    if !meta.boxed {
+        return Err(format!("session {id} ran outside the box; its writes went straight to {}", meta.project.display()));
+    }
     undo(&session.dir, &meta.project, &mut std::io::stdout())
 }
 
@@ -965,7 +979,7 @@ mod tests {
             r == 0
         }
         fn meta(&self) -> Meta {
-            Meta { project: self.real.clone(), started: now() + 1000 }
+            Meta { project: self.real.clone(), started: now() + 1000, boxed: true }
         }
         fn dir(&self) -> PathBuf {
             self.root.join("session")
@@ -1175,7 +1189,7 @@ mod tests {
         t.upper("a", "session's");
         t.upper("b", "fine");
         fs::create_dir_all(t.dir()).unwrap();
-        let meta = Meta { project: t.real.clone(), started: 0 };
+        let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
         let e = apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink()).unwrap_err();
         assert!(e.contains("a changed in your tree"), "{e}");
         assert_eq!(t.text("a"), "owner's");
@@ -1187,7 +1201,7 @@ mod tests {
         let t = T::new("twice");
         t.upper("a", "one");
         fs::create_dir_all(t.dir()).unwrap();
-        let meta = Meta { project: t.real.clone(), started: 0 };
+        let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
         apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink()).unwrap();
         t.upper("a", "two");
         apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink()).unwrap();
@@ -1207,7 +1221,7 @@ mod tests {
         };
         point(&t.upper, "one");
         fs::create_dir_all(t.dir()).unwrap();
-        let meta = Meta { project: t.real.clone(), started: 0 };
+        let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
         let apply_all = || apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink());
         apply_all().unwrap();
         point(&t.upper, "two");
@@ -1345,7 +1359,7 @@ mod tests {
         assert_eq!(t.text("a"), "now a");
         assert_eq!(t.text("b"), "was b");
         // To the next apply, what undo put back is the session's, and what it left is the owner's.
-        let meta = Meta { project: t.real.clone(), started: 0 };
+        let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
         let e = apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink()).unwrap_err();
         assert!(e.contains("c changed in your tree") && !e.contains("b changed"), "{e}");
         // The next undo goes on from a, and does not offer again what the first one did.
@@ -1382,7 +1396,7 @@ mod tests {
         assert!(e.starts_with("stopped at a: "), "{e}");
         assert_eq!(String::from_utf8(said).unwrap(), "q changed after it was applied, and stays\np changed after it was applied, and stays\n");
         // To the next apply, what the first apply left at p is not the session's now.
-        let meta = Meta { project: t.real.clone(), started: 0 };
+        let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
         let e = apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink()).unwrap_err();
         assert!(e.contains("p changed in your tree") && e.contains("q changed in your tree"), "{e}");
         // An apply from here is newer than what undo left, and is taken back with the rest.
@@ -1496,7 +1510,7 @@ mod tests {
                 t.real("a", "owner's");
             }
             fs::create_dir_all(t.dir()).unwrap();
-            let meta = Meta { project: t.real.clone(), started: 0 };
+            let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
             let e = apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink()).unwrap_err();
             assert_eq!(e, "nothing was applied:\n  a changed in your tree since this session began\n  a/x goes through a, which is not a directory");
         }
@@ -1515,7 +1529,7 @@ mod tests {
         assert_eq!(fs::read_link(t.real.join("l")).unwrap(), Path::new("a"));
         // From here every mtime is since the session began, so only what the session recorded
         // tells what undo put back from the owner's change.
-        let meta = Meta { project: t.real.clone(), started: 0 };
+        let meta = Meta { project: t.real.clone(), started: 0, boxed: true };
         let apply_all = || apply(&t.upper, &t.dir(), &meta, true, &[], &mut std::io::sink());
         apply_all().unwrap();
         assert_eq!(t.text("a"), "now a");
@@ -1574,5 +1588,19 @@ mod tests {
         for p in ["src/main.rs", "README.md", "src/lib.go"] {
             assert!(!runs_later(Path::new(p)), "{p}");
         }
+    }
+
+    #[test]
+    fn sessions_lists_unboxed_sessions() {
+        let home = std::env::temp_dir().join(format!("writ-sessions-unboxed-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&home);
+        let dir = home.join(".local/share/writ/sessions/s1");
+        fs::create_dir_all(dir.join("upper")).unwrap();
+        Meta::begin(&dir, Path::new("/tmp/downloads"), false).unwrap();
+        let mut out = Vec::new();
+        sessions(&home, &mut out).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        assert!(text.contains("s1  unboxed  /tmp/downloads"), "{text}");
+        let _ = fs::remove_dir_all(&home);
     }
 }

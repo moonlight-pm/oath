@@ -42,6 +42,7 @@ bottom are redrawn. Off a terminal it prints its usage.
 | `--session NAME` | a new session, `s` and the time | Name the session, or go on with one |
 | `--max-turns N` | 100 | Turns of the model for one prompt |
 | `--timeout SECS` | 1800 | For one turn of the model |
+| `--no-box` | off | Run tools directly on this host, outside the box, with network access and direct writes (`--no-sandbox` is an alias) |
 
 A session name is letters, digits, `.`, `_` and `-`, and does not start
 with `.`.
@@ -99,8 +100,8 @@ session with no prompts leaves nothing behind.
 ## writ do and writ ask
 
 `writ do [OPTIONS] PROMPT` runs one prompt until the model stops, for
-scripts. It takes `--project`, `--session`, `--max-turns` and
-`--timeout` as above, and `--thinking` to print the model's thinking
+scripts. It takes `--project`, `--session`, `--max-turns`, `--timeout`
+and `--no-box` as above, and `--thinking` to print the model's thinking
 too. The model's text goes to stdout. `[ok]`, `[no]`, `[usage]` and
 `[writ]` lines go to stderr, and then what is held and the session's
 name. It exits 0 when the model finished, 1 when it was stopped and 2
@@ -210,6 +211,32 @@ directories named `.ssh`, `.gnupg` or `.aws`. The search does not go
 into `.git`, `target` or `node_modules`. The list is a convenience: a
 secret under another name reaches the box, and what the model reads
 reaches its provider.
+
+### Outside the box (`--no-box`)
+
+Pass `--no-box` (or `--no-sandbox`) to `writ` or `writ do` when the task
+needs real network access (such as fetching files with `curl` or
+`python3`) or direct writes to disk without an overlay:
+
+```
+cd ~/downloads
+writ --no-box
+```
+
+Outside the box, the six tools run directly as `home` in the working
+directory (any directory is allowed), with the host's network and
+environment (`TERM=dumb` and pagers off). Writes take effect immediately
+and there is no `/diff`, `/apply` or `/undo`; the status row shows
+`no box`, and `writ sessions` lists the session as `unboxed`. A session
+cannot switch between boxed and unboxed: resume an unboxed session with
+`--no-box --session NAME`. Ctrl-C or Esc still stops a running command
+and its child processes, and the local `llama-server` still runs in its
+own `work` box.
+
+Because there is no sandbox, commands run with your full host rights
+(including `sudo` and `$HOME`). Prefer boxed mode unless the task needs
+network or direct writes, and watch what the model runs when pointing it
+at untrusted websites.
 
 ### writ run
 

@@ -15,6 +15,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -73,6 +74,55 @@ pub const TOOLS: &[Tool] = &[
         parameters: r#"{"type":"object","properties":{"command":{"type":"string"},"timeout":{"type":"integer","description":"Seconds. Default 120, at most 600."}},"required":["command"]}"#,
     },
 ];
+
+pub const UNBOXED_TOOLS: &[Tool] = &[
+    Tool {
+        name: "read",
+        description: "Read a text file. Long files come in windows: the answer says the next offset. You must read a file before you edit or overwrite it.",
+        parameters: r#"{"type":"object","properties":{"path":{"type":"string","description":"The file, relative to the working directory or absolute."},"offset":{"type":"integer","description":"The first line to read, from 1."},"limit":{"type":"integer","description":"How many lines. At most 2000."}},"required":["path"]}"#,
+    },
+    Tool {
+        name: "edit",
+        description: "Replace one exact piece of a file. `old` must appear exactly once: copy it from the file, with enough around it to be unique, and no more than you need.",
+        parameters: r#"{"type":"object","properties":{"path":{"type":"string"},"old":{"type":"string","description":"The text to replace."},"new":{"type":"string","description":"What to put there."}},"required":["path","old","new"]}"#,
+    },
+    Tool {
+        name: "write",
+        description: "Create a file, or replace one you have read. Parent directories are made.",
+        parameters: r#"{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"]}"#,
+    },
+    Tool {
+        name: "grep",
+        description: "Search file contents with an extended regular expression. Gives file:line:text, skipping .git, target and node_modules.",
+        parameters: r#"{"type":"object","properties":{"pattern":{"type":"string"},"path":{"type":"string","description":"A file or directory. Default: the working directory."}},"required":["pattern"]}"#,
+    },
+    Tool {
+        name: "glob",
+        description: "Find files by name, with * and ? within a name and ** across directories. A pattern with no slash matches at any depth.",
+        parameters: r#"{"type":"object","properties":{"pattern":{"type":"string"},"path":{"type":"string","description":"Where to look. Default: the working directory."}},"required":["pattern"]}"#,
+    },
+    Tool {
+        name: "shell",
+        description: "Run a command with /bin/sh in the working directory, directly on the host with network access and no sandbox. There is no terminal, so nothing can prompt. Gives the exit code and output; long output keeps its start and end, and the answer names a file with the rest.",
+        parameters: r#"{"type":"object","properties":{"command":{"type":"string"},"timeout":{"type":"integer","description":"Seconds. Default 120, at most 600."}},"required":["command"]}"#,
+    },
+];
+
+pub fn list(boxed: bool) -> &'static [Tool] {
+    if boxed { TOOLS } else { UNBOXED_TOOLS }
+}
+
+/// The process group of a running child command, so SIGTERM in unboxed mode takes the whole group.
+static ACTIVE_PGID: AtomicI32 = AtomicI32::new(0);
+static TERMINATED: AtomicBool = AtomicBool::new(false);
+
+extern "C" fn on_term(_: i32) {
+    TERMINATED.store(true, Ordering::SeqCst);
+    let pgid = ACTIVE_PGID.load(Ordering::SeqCst);
+    if pgid > 0 {
+        unsafe { sys::kill(-pgid, sys::SIGKILL) };
+    }
+}
 
 fn hash_of(bytes: &[u8]) -> u64 {
     let mut h = DefaultHasher::new();
@@ -544,6 +594,11 @@ fn capture(mut c: Command, secs: u64, spills: &mut u32) -> Result<Captured, Stri
     c.stdin(Stdio::null()).stdout(writer).stderr(other).process_group(0);
     let mut child = c.spawn().map_err(|e| format!("cannot run it: {e}"))?;
     drop(c);
+    let pgid = child.id() as i32;
+    ACTIVE_PGID.store(pgid, Ordering::SeqCst);
+    if TERMINATED.load(Ordering::SeqCst) {
+        unsafe { sys::kill(-pgid, sys::SIGKILL) };
+    }
     *spills += 1;
     let spill_to = std::env::temp_dir().join(format!("writ-output-{}-{spills}", std::process::id()));
     let out = Arc::new(Mutex::new(Output::default()));
@@ -561,15 +616,22 @@ fn capture(mut c: Command, secs: u64, spills: &mut u32) -> Result<Captured, Stri
     });
     let deadline = Instant::now() + Duration::from_secs(secs);
     let (status, timed_out) = loop {
+        if TERMINATED.load(Ordering::SeqCst) {
+            unsafe { sys::kill(-pgid, sys::SIGKILL) };
+            let _ = child.wait();
+            ACTIVE_PGID.store(0, Ordering::SeqCst);
+            return Err("interrupted".into());
+        }
         if let Some(st) = child.try_wait().map_err(|e| e.to_string())? {
             break (st, false);
         }
         if Instant::now() > deadline {
-            unsafe { sys::kill(-(child.id() as i32), sys::SIGKILL) };
+            unsafe { sys::kill(-pgid, sys::SIGKILL) };
             break (child.wait().map_err(|e| e.to_string())?, true);
         }
         std::thread::sleep(Duration::from_millis(10));
     };
+    ACTIVE_PGID.store(0, Ordering::SeqCst);
     // What it started may hold the pipe open. Its output so far is what there is.
     let grace = Instant::now() + Duration::from_secs(1);
     while !out.lock().unwrap().finished && Instant::now() < grace {
@@ -595,11 +657,29 @@ pub fn answer(id: u64, result: &Result<String, String>) -> String {
     obj([("id", n(id)), ("ok", Value::Bool(ok)), ("text", s(&text))]).text()
 }
 
-/// The server, in a box and nowhere else.
-pub fn main() -> ! {
-    if unsafe { sys::prctl(sys::PR_GET_SECCOMP, 0i64, 0i64, 0i64, 0i64) } != 2 {
-        eprintln!("writ tools runs only in a box");
-        std::process::exit(inner::REFUSED_TO_START);
+/// The server, in a box by default, or directly on the host with `--no-box`.
+pub fn main(args: &[OsString]) -> ! {
+    let boxed = match args {
+        [] => true,
+        [a] if a == "--no-box" => false,
+        _ => {
+            eprintln!("writ tools: bad arguments");
+            std::process::exit(inner::REFUSED_TO_START);
+        }
+    };
+    if boxed {
+        if unsafe { sys::prctl(sys::PR_GET_SECCOMP, 0i64, 0i64, 0i64, 0i64) } != 2 {
+            eprintln!("writ tools runs only in a box");
+            std::process::exit(inner::REFUSED_TO_START);
+        }
+    } else {
+        for fd in 0..3 {
+            if unsafe { sys::isatty(fd) } == 1 {
+                eprintln!("writ tools: a terminal reached the tool server");
+                std::process::exit(inner::REFUSED_TO_START);
+            }
+        }
+        unsafe { sys::signal(sys::SIGTERM, on_term as *const () as usize) };
     }
     // A command must not be able to open this process's pipes through /proc and answer in its name.
     unsafe { sys::prctl(sys::PR_SET_DUMPABLE, 0i64, 0i64, 0i64, 0i64) };
@@ -609,6 +689,9 @@ pub fn main() -> ! {
     let mut stdout = std::io::stdout();
     let mut line = Vec::new();
     loop {
+        if TERMINATED.load(Ordering::SeqCst) {
+            std::process::exit(0);
+        }
         line.clear();
         match stdin.by_ref().take(MAX_CALL as u64 + 1).read_until(b'\n', &mut line) {
             Ok(0) | Err(_) => std::process::exit(0),
@@ -623,6 +706,9 @@ pub fn main() -> ! {
         let tool = call.get("tool").and_then(|v| v.str()).unwrap_or("");
         let empty = Value::Obj(Vec::new());
         let result = state.call(tool, call.get("args").unwrap_or(&empty));
+        if TERMINATED.load(Ordering::SeqCst) {
+            std::process::exit(0);
+        }
         let mut reply = answer(id, &result);
         reply.push('\n');
         if stdout.write_all(reply.as_bytes()).and_then(|_| stdout.flush()).is_err() {
@@ -871,5 +957,16 @@ mod tests {
         ] {
             assert!(st.call(tool, &a).is_err(), "{tool}");
         }
+    }
+
+    #[test]
+    fn unboxed_tools_match_names_and_advertise_network() {
+        let boxed_names: Vec<&str> = TOOLS.iter().map(|t| t.name).collect();
+        let unboxed_names: Vec<&str> = UNBOXED_TOOLS.iter().map(|t| t.name).collect();
+        assert_eq!(boxed_names, unboxed_names);
+        let boxed_shell = list(true).iter().find(|t| t.name == "shell").unwrap();
+        let unboxed_shell = list(false).iter().find(|t| t.name == "shell").unwrap();
+        assert!(boxed_shell.description.contains("no network"));
+        assert!(unboxed_shell.description.contains("network access") && !unboxed_shell.description.contains("no network"));
     }
 }

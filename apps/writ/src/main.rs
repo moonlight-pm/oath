@@ -58,6 +58,7 @@ Options for writ, on a terminal:
   --session NAME   Name the session, or go on with one. Default: a new one.
   --max-turns N    For one prompt. Default: 100.
   --timeout SECS   For one turn of the model. Default: 1800.
+  --no-box         Run tools directly on this host, outside the box, with network and direct writes.
 
 Options for run:
   --project DIR    The project, mounted as an overlay. Default: this directory.
@@ -105,8 +106,9 @@ Options for do:
   --max-turns N    Default: 100.
   --timeout SECS   For one turn of the model. Default: 1800.
   --thinking       Show the model's thinking too.
+  --no-box         Run tools directly on this host, outside the box, with network and direct writes.
 
-Writes in a box never reach the real tree until you apply them.
+Writes in a box never reach the real tree until you apply them; with --no-box they happen directly.
 ";
 
 /// A secret in this process must stay out of `/proc/<pid>/mem`, `environ` and core files,
@@ -165,7 +167,7 @@ fn run(args: &[OsString]) -> Result<i32, String> {
     };
     // A session kept is one `diff`, `apply` and `undo` can find, and `writ sessions` lists.
     if keep {
-        agent::Meta::begin(&session.dir, &plan.project)?;
+        agent::Meta::begin(&session.dir, &plan.project, true)?;
     }
     if landlock::abi() == 0 {
         eprintln!("writ: this kernel has no Landlock; the box rests on namespaces and seccomp");
@@ -335,7 +337,7 @@ fn main() {
         Some("probe-one") => probe::one(rest.first().and_then(|a| a.to_str())),
         Some("probe-serve") => serve::probe(rest),
         Some("probe-net") => openrouter::probe(rest),
-        Some("tools") => tools::main(),
+        Some("tools") => tools::main(rest),
         // As `work`, through sudo.
         Some("serve-work") => stage(serve::work_main, rest),
         Some("serve-check") => stage(serve::check_main, rest),
