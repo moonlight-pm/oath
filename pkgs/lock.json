@@ -32,7 +32,7 @@
     "version": "2.39.5",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND ISC AND OpenSSL AND PSF-2.0 AND blessing",
     "by": "plan",
-    "plan": "sha256-707c70054a376b0ce358b1c49660af33989f855e4f938bc09c5ff3d74afe978e",
+    "plan": "sha256-cc13bba55af1f3745431f6a1e566790183e880e702d71fbb3e8cbcdc1c6e0c4e",
     "product": "sha256-44c6d8a589e96821530a40a5febde6307ba8fc2e204711cc5028d3def150557f",
     "run": [
       "python",
@@ -758,8 +758,8 @@
     "version": "710",
     "license": "GPL-3.0-or-later OR BSD-2-Clause",
     "by": "plan",
-    "plan": "sha256-e71d86f8d1d0649406efb90b7b0d15a5b5e48a2952727294588b493a124e2fed",
-    "product": "sha256-279774ecaaf0cffbc97019221bbf71bea9172d173bed3a76f78017e1f1ffe565",
+    "plan": "sha256-f9f110e101b7207e48a807fb046f7ade1d26a7d9b8caa4da6f0059c17cdcc00d",
+    "product": "sha256-0cca2061132656f8322b5daa25e56eab69ab3515af2c311dcf955eed173eedf9",
     "run": [
       "ncurses"
     ]
