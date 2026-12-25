@@ -37,5 +37,5 @@ gaps · `target` designed, not built.
 |---|---|---|
 | Desk (rivulet, Sola) | partial | Sola's apps; PipeWire, realtime, BlueZ; Noto; libglvnd, RADV or NVIDIA pack (R89); H.264, AAC (R40); shortcut inhibiting (R44); `svc:keyring` Secret Service (R93). Gaps: other apps; Intel GPUs; KVM capture, pairing (R44) |
 | Wicket host | target | Left core (R1). |
-| `writ`, coding agent | partial | R64–R70, R99: boxed or `--no-box` agent; local (CPU/GPU) or OpenRouter; buccina, novus. Gaps: long OpenRouter use, `oath` tool |
+| `writ`, coding agent | partial | R64–R70, R99–R100: boxed/`--no-box` agent; local (CPU/GPU), OpenRouter, Gab AI; buccina, novus. Gaps: long remote use, `oath` tool |
 | Steam + Minecraft desk | partial | Steam (R29), sandboxed: canto, novus, koeurax (games, a pad). Minecraft (R74): Prism, runs on koeurax |

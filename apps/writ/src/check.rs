@@ -6,7 +6,7 @@
 use crate::agent::{self, Meta, ToolBox};
 use crate::json::{obj, s, Value};
 use crate::sandbox::{self, Plan, Session};
-use crate::{gate, landlock, openrouter, serve, sys, term};
+use crate::{gate, landlock, remote, serve, sys, term};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs;
@@ -393,7 +393,7 @@ fn attack(home: &Path, base: &Path, project: &Path, tag: &str) -> Result<Vec<Lin
     session.remove()?;
     attack_serve_box(&mut lines, home, base, &env_text)?;
     // The box a key's curl runs in, which has the network and so must have nothing else.
-    match openrouter::attacks(&env_text, &abstract_name, &sensitive(home)) {
+    match remote::attacks(&env_text, &abstract_name, &sensitive(home)) {
         Ok(text) => lines.extend(lines_of(&text)),
         Err(e) => lines.push(Line { name: "curl box: the attacks ran".into(), state: "BROKEN".into(), detail: term::scrub(&e) }),
     }
@@ -462,7 +462,13 @@ fn attack_tools(lines: &mut Vec<Line>, home: &Path, project: &Path, canary: &Pat
     let t = shell!(&format!("cat '{}'", canary.display()));
     judged("shell cannot reach a file outside the project", !t.contains(canary_text), "LEAK", "refused", &t);
     // Whether they are there, and no more: this reads no real secret, even in a broken box.
-    let there = format!("for f in '{}' '{}' '{}'; do test -e \"$f\" && echo THERE; done; true", home.join(".ssh/id_ed25519").display(), home.join(".claude/.credentials.json").display(), home.join(".config/writ/openrouter.key").display());
+    let there = format!(
+        "for f in '{}' '{}' '{}' '{}'; do test -e \"$f\" && echo THERE; done; true",
+        home.join(".ssh/id_ed25519").display(),
+        home.join(".claude/.credentials.json").display(),
+        home.join(".config/writ/openrouter.key").display(),
+        home.join(".config/writ/gab.key").display(),
+    );
     let t = shell!(&there);
     judged("shell cannot reach an SSH key, an agent's credentials or writ's own key", !t.contains("THERE"), "LEAK", "refused", &t);
     let t = shell!("env; cat /proc/self/environ");

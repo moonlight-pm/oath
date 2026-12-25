@@ -6,7 +6,7 @@ append history (git has it).
 
 **As of:** 2026-12-24 · **Review:** [briefing](https://claude.ai/artifact/PoPUy1UxBpQdcuPBkDonTL)
 · **novus:** [tracker](https://claude.ai/artifact/LSm9uH7rrfsWJiEN8p1Egi)
-· decisions R1–R99 in [docs/decisions.md](docs/decisions.md)
+· decisions R1–R100 in [docs/decisions.md](docs/decisions.md)
 
 ## Now
 
@@ -51,7 +51,7 @@ append history (git has it).
    linked by `oath-bus` (facts and calls, no leader, each peer opting in), found by a LAN beacon; updates announced on the bus and taken automatically, asking only on a desk. Step 2 (membership, beacon, links, facts; `svc:oath-bus`, the `peer` kind, `oath consort`) is built on branch `consort` (2026-11-13), not on master, and conflicts with it now; aulos and canto run it as a `pkg:oath` overlay (`--keep pkg:oath` at an update). Joshua held it out of the 2026-11-16 publish. Next: his word to merge, which puts `svc:oath-bus` in the next release for every machine.
 
 **State:** phases 1–7 are done (6 on 2026-10-27, [hosts/buccina.md](hosts/buccina.md)); 8 and 9
-are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, R99, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13074 `8527f21d…`, `pkg:writ` `b4dce190…` with `--no-box` host mode, head published 2026-12-24; OpenRouter); next: long use.
+are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, R99–R100, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13074 `8527f21d…`, `pkg:writ` `b4dce190…` with `--no-box`, head published 2026-12-24; remote providers OpenRouter + Gab AI on master, not yet published as a head); next: publish `pkg:writ` head and test live Gab AI calls.
 
 ## Machines
 

@@ -1,10 +1,10 @@
 //! Reaching a model. A `curl` child does the talking, so writ has no TLS or HTTP of its own, and
 //! a key lives in that child and here only: it goes in on curl's stdin, never in an argument or
-//! the environment. A local server and OpenRouter differ by a few lines of curl's config, and by
-//! where curl runs: for OpenRouter, in a box of its own (`openrouter::curl_in_box`).
+//! the environment. A local server and remote providers differ by a few lines of curl's config, and
+//! by where curl runs: for any remote provider, in a box of its own (`remote::curl_in_box`).
 
 use crate::chat::{self, Assembler, Delta, Turn};
-use crate::{json, openrouter, sys};
+use crate::{json, remote, sys};
 use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
@@ -16,14 +16,13 @@ use std::time::Duration;
 pub const CURL: &str = "/bin/curl";
 /// curl refuses a longer line of config, and the body is one line.
 const MAX_BODY: usize = 8 << 20;
-/// The one host a key goes to. Local servers and OpenRouter share the path after this.
-const OPENROUTER: &str = "https://openrouter.ai/api";
 /// A catalog of every model is about a megabyte.
 const MAX_FETCH: u64 = 16 << 20;
 /// How curl says what the program needs to know of a reply, apart from its bytes and its words.
 const SAID: &str = "writ-reply";
-const WRITE_OUT: &str = "write-out = \"%{stderr}\\nwrit-reply %{http_code} %header{retry-after}\\n\"\n";
-/// OpenRouter sends a comment every so often while a model is slow, so this long with nothing at all
+const HEADER: &str = "writ-header";
+const WRITE_OUT: &str = "write-out = \"%{stderr}\\nwrit-reply %{http_code} %header{retry-after}\\nwrit-header routed %header{x-gab-routed-model}\\nwrit-header reset %header{x-ratelimit-reset}\\n\"\n";
+/// Remote providers send comments or chunks while a model is slow, so this long with nothing at all
 /// is a connection that has died.
 const SILENT_SECS: u64 = 300;
 
@@ -48,18 +47,32 @@ impl Cancel {
 pub enum Endpoint {
     /// A server of ours on a Unix socket: `writ serve`.
     Local(PathBuf),
-    /// OpenRouter, and the key, which only its catalog does without.
-    OpenRouter(Option<String>),
-    /// A test's server on a socket, and a key to send it.
+    /// A remote HTTPS provider whose host is compiled into `remote::Provider`, with an optional
+    /// Bearer key (only public catalogs go without) and optional extra request headers.
+    Remote {
+        provider: remote::Provider,
+        key: Option<String>,
+        headers: Vec<(String, String)>,
+    },
+    /// A test's server on a socket, with a key and optional extra request headers.
     #[cfg(test)]
-    Fake(PathBuf, String),
+    Fake(PathBuf, String, Vec<(String, String)>),
 }
 
-/// What curl said of a reply: its status, how long it asks to be left alone, and how curl ended.
+impl Endpoint {
+    fn is_remote(&self) -> bool {
+        matches!(self, Endpoint::Remote { .. })
+    }
+}
+
+/// What curl said of a reply: its status, how long it asks to be left alone, any routed model or
+/// rate-limit reset header, and how curl ended.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Reply {
     pub status: Option<u16>,
     pub retry_after: Option<u64>,
+    pub rate_limit_reset: Option<u64>,
+    pub routed_model: Option<String>,
     pub exit: Option<i32>,
 }
 
@@ -81,8 +94,17 @@ fn quote(v: &str) -> String {
     out
 }
 
+fn check_header(name: &str, value: &str) -> Result<(), String> {
+    let ok_name = !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+    let ok_val = !value.is_empty() && value.len() <= 256 && value.bytes().all(|b| (0x20..=0x7e).contains(&b) && !matches!(b, b'"' | b'\\'));
+    if !ok_name || !ok_val {
+        return Err(format!("invalid header {name:?}"));
+    }
+    Ok(())
+}
+
 /// Where a request goes, as curl's config. Nothing but a path comes from the caller, and it follows
-/// a host fixed here, so no answer can send a key anywhere else.
+/// a host fixed in `remote::Provider`, so no answer can send a key anywhere else.
 fn place(endpoint: &Endpoint, path: &str) -> Result<String, String> {
     if !path.starts_with('/') {
         return Err(format!("{path:?} is not a path"));
@@ -93,15 +115,27 @@ fn place(endpoint: &Endpoint, path: &str) -> Result<String, String> {
     };
     let mut c = match endpoint {
         Endpoint::Local(socket) => on_socket(socket)?,
-        Endpoint::OpenRouter(key) => {
-            let mut c = format!("url = {}\nproto = \"=https\"\ntlsv1.2\ngloboff\nconnect-timeout = 30\n", quote(&format!("{OPENROUTER}{path}")));
+        Endpoint::Remote { provider, key, headers } => {
+            let url = format!("{}{path}", provider.base_url());
+            let mut c = format!("url = {}\nproto = \"=https\"\ntlsv1.2\ngloboff\nconnect-timeout = 30\n", quote(&url));
             if let Some(key) = key {
                 c.push_str(&format!("header = {}\n", quote(&format!("Authorization: Bearer {key}"))));
+            }
+            for (k, v) in headers {
+                check_header(k, v)?;
+                c.push_str(&format!("header = {}\n", quote(&format!("{k}: {v}"))));
             }
             c
         }
         #[cfg(test)]
-        Endpoint::Fake(socket, key) => format!("{}header = {}\n", on_socket(socket)?, quote(&format!("Authorization: Bearer {key}"))),
+        Endpoint::Fake(socket, key, headers) => {
+            let mut c = format!("{}header = {}\n", on_socket(socket)?, quote(&format!("Authorization: Bearer {key}")));
+            for (k, v) in headers {
+                check_header(k, v)?;
+                c.push_str(&format!("header = {}\n", quote(&format!("{k}: {v}"))));
+            }
+            c
+        }
     };
     c.push_str("max-redirs = 0\n");
     Ok(c)
@@ -119,7 +153,7 @@ fn config(endpoint: &Endpoint, body: &str, limit: Duration) -> Result<String, St
     let mut c = place(endpoint, "/v1/chat/completions")?;
     c.push_str(&format!("max-time = {}\n", limit.as_secs()));
     c.push_str(WRITE_OUT);
-    if matches!(endpoint, Endpoint::OpenRouter(_)) {
+    if endpoint.is_remote() {
         c.push_str(&format!("speed-limit = 1\nspeed-time = {SILENT_SECS}\n"));
     }
     c.push_str("header = \"Content-Type: application/json\"\n");
@@ -132,7 +166,7 @@ fn config(endpoint: &Endpoint, body: &str, limit: Duration) -> Result<String, St
 /// on stderr being read.
 fn start_curl(endpoint: &Endpoint, flags: &[&str], config: &str) -> Result<(std::process::Child, std::thread::JoinHandle<String>), String> {
     let mut command = match endpoint {
-        Endpoint::OpenRouter(_) => openrouter::curl_in_box(flags)?,
+        Endpoint::Remote { .. } => remote::curl_in_box(flags)?,
         _ => {
             let mut c = Command::new(CURL);
             c.env_clear().args(flags);
@@ -158,21 +192,30 @@ fn start_curl(endpoint: &Endpoint, flags: &[&str], config: &str) -> Result<(std:
 }
 
 /// What curl wrote on stderr: the reply's facts, and the rest, which is for a person.
-fn read_said(said: &str) -> (Option<u16>, Option<u64>, String) {
-    let (mut status, mut retry_after) = (None, None);
+fn read_said(said: &str) -> (Reply, String) {
+    let mut reply = Reply::default();
     let mut rest = Vec::new();
     for line in said.lines() {
-        match line.strip_prefix(SAID).and_then(|l| l.strip_prefix(' ')) {
-            Some(facts) => {
-                let mut words = facts.split_whitespace();
-                status = words.next().and_then(|s| s.parse().ok()).filter(|s| *s != 0);
-                retry_after = words.next().and_then(|s| s.parse().ok());
+        if let Some(facts) = line.strip_prefix(SAID).and_then(|l| l.strip_prefix(' ')) {
+            let mut words = facts.split_whitespace();
+            reply.status = words.next().and_then(|s| s.parse().ok()).filter(|s| *s != 0);
+            reply.retry_after = words.next().and_then(|s| s.parse().ok());
+        } else if let Some(h) = line.strip_prefix(HEADER).and_then(|l| l.strip_prefix(' ')) {
+            let mut parts = h.splitn(2, ' ');
+            let key = parts.next().unwrap_or("");
+            let val = parts.next().unwrap_or("").trim();
+            if !val.is_empty() {
+                match key {
+                    "routed" => reply.routed_model = Some(val.to_string()),
+                    "reset" => reply.rate_limit_reset = val.parse().ok(),
+                    _ => {}
+                }
             }
-            None if !line.trim().is_empty() => rest.push(line),
-            None => {}
+        } else if !line.trim().is_empty() {
+            rest.push(line);
         }
     }
-    (status, retry_after, rest.join("\n"))
+    (reply, rest.join("\n"))
 }
 
 /// Send one request and read one turn back.
@@ -222,26 +265,27 @@ pub fn exchange<F: FnMut(Delta)>(
         assembler.push(&buf[..n], &mut on);
     }
     let status = child.wait().map_err(|e| e.to_string())?;
-    let (http, retry_after, said) = read_said(&errors.join().unwrap_or_default());
+    let (mut reply, said) = read_said(&errors.join().unwrap_or_default());
+    reply.exit = status.code();
     let transport = (!status.success()).then(|| match status.code() {
         _ if stopped => "interrupted".to_string(),
         Some(c) if !said.is_empty() => format!("curl exited with {c}: {said}"),
         Some(c) => format!("curl exited with {c}"),
         None => "curl was killed".to_string(),
     });
-    Ok((assembler.finish(transport), Reply { status: http, retry_after, exit: status.code() }))
+    Ok((assembler.finish(transport), reply))
 }
 
 /// One small GET: what the server answered, and its status. No answer at all is the error.
 pub fn get(endpoint: &Endpoint, path: &str) -> Result<(u16, Vec<u8>), String> {
-    let time = if matches!(endpoint, Endpoint::OpenRouter(_)) { 60 } else { 10 };
+    let time = if endpoint.is_remote() { 60 } else { 10 };
     let c = format!("{}max-time = {time}\n{WRITE_OUT}", place(endpoint, path)?);
     let (mut child, errors) = start_curl(endpoint, &["-q", "--silent", "--show-error", "--config", "-"], &c)?;
     let mut out = Vec::new();
     child.stdout.take().ok_or("no stdout")?.take(MAX_FETCH).read_to_end(&mut out).map_err(|e| e.to_string())?;
     let ended = child.wait().map_err(|e| e.to_string())?;
-    let (status, _, said) = read_said(&errors.join().unwrap_or_default());
-    match status {
+    let (reply, said) = read_said(&errors.join().unwrap_or_default());
+    match reply.status {
         Some(s) if ended.success() => Ok((s, out)),
         _ => Err(if said.is_empty() { format!("nothing answered {path}") } else { said }),
     }
@@ -354,26 +398,45 @@ mod tests {
 
     #[test]
     fn a_key_goes_in_the_config_with_one_host_and_https_only() {
-        let key = "sk-or-v1-abc".to_string();
-        let c = config(&Endpoint::OpenRouter(Some(key)), "{}", Duration::from_secs(9)).unwrap();
+        let or = |key: Option<&str>| Endpoint::Remote { provider: remote::Provider::OpenRouter, key: key.map(str::to_string), headers: vec![] };
+        let gab = |key: Option<&str>, headers: Vec<(&str, &str)>| Endpoint::Remote {
+            provider: remote::Provider::Gab,
+            key: key.map(str::to_string),
+            headers: headers.into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+        };
+        let c = config(&or(Some("sk-or-v1-abc")), "{}", Duration::from_secs(9)).unwrap();
         assert!(c.contains("header = \"Authorization: Bearer sk-or-v1-abc\"\n"), "{c}");
         assert!(c.contains("url = \"https://openrouter.ai/api/v1/chat/completions\"\n"), "{c}");
         assert!(c.contains("proto = \"=https\"\n") && c.contains("max-redirs = 0\n"), "{c}");
         assert_eq!(c.matches("\nurl = ").count() + usize::from(c.starts_with("url = ")), 1, "{c}");
-        // A key cannot carry another line of config, should a file ever hold one.
-        let c = config(&Endpoint::OpenRouter(Some("k\nurl = \"http://attacker\"".to_string())), "{}", Duration::from_secs(9)).unwrap();
+        // Gab AI pins its own compiled-in host and sends validated extra headers.
+        let c = config(&gab(Some("gab-key"), vec![("X-Gab-Session-Id", "s123")]), "{}", Duration::from_secs(9)).unwrap();
+        assert!(c.contains("url = \"https://gab.ai/v1/chat/completions\"\n"), "{c}");
+        assert!(c.contains("header = \"Authorization: Bearer gab-key\"\n"), "{c}");
+        assert!(c.contains("header = \"X-Gab-Session-Id: s123\"\n"), "{c}");
+        // A key or header cannot carry another line of config.
+        let c = config(&or(Some("k\nurl = \"http://attacker\"")), "{}", Duration::from_secs(9)).unwrap();
         assert!(!c.contains("\nurl = \"http://attacker"), "{c}");
-        let c = place(&Endpoint::OpenRouter(None), "/v1/models").unwrap();
+        assert!(config(&gab(Some("k"), vec![("X-Gab-Session-Id", "s1\nurl = http://attacker")]), "{}", Duration::from_secs(9)).is_err());
+        assert!(config(&gab(Some("k"), vec![("Bad Header", "s1")]), "{}", Duration::from_secs(9)).is_err());
+        let c = place(&or(None), "/v1/models").unwrap();
         assert!(!c.contains("Authorization"), "{c}");
-        assert!(place(&Endpoint::OpenRouter(None), "@evil").is_err());
+        assert!(place(&or(None), "@evil").is_err());
     }
 
     #[test]
     fn what_curl_says_of_a_reply_is_apart_from_what_it_says_to_a_person() {
-        assert_eq!(read_said("writ-reply 200 "), (Some(200), None, String::new()));
-        assert_eq!(read_said("curl: (22) nope\n\nwrit-reply 429 7"), (Some(429), Some(7), "curl: (22) nope".to_string()));
-        assert_eq!(read_said("curl: (7) refused\n\nwrit-reply 000 "), (None, None, "curl: (7) refused".to_string()));
-        assert_eq!(read_said("writ-reply 503 Wed, 21 Oct 2026 07:28:00 GMT"), (Some(503), None, String::new()));
+        assert_eq!(read_said("writ-reply 200 \nwrit-header routed \nwrit-header reset \n"), (Reply { status: Some(200), ..Reply::default() }, String::new()));
+        assert_eq!(
+            read_said("curl: (22) nope\n\nwrit-reply 429 7\nwrit-header routed \nwrit-header reset 1798159999\n"),
+            (Reply { status: Some(429), retry_after: Some(7), rate_limit_reset: Some(1798159999), ..Reply::default() }, "curl: (22) nope".to_string())
+        );
+        assert_eq!(
+            read_said("writ-reply 200 \nwrit-header routed claude-sonnet-5-6\nwrit-header reset \n"),
+            (Reply { status: Some(200), routed_model: Some("claude-sonnet-5-6".into()), ..Reply::default() }, String::new())
+        );
+        assert_eq!(read_said("curl: (7) refused\n\nwrit-reply 000 "), (Reply::default(), "curl: (7) refused".to_string()));
+        assert_eq!(read_said("writ-reply 503 Wed, 21 Oct 2026 07:28:00 GMT"), (Reply { status: Some(503), ..Reply::default() }, String::new()));
     }
 
     /// A server here, a real curl, and what it would take to see the key from outside.
@@ -412,16 +475,17 @@ mod tests {
             s.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{stream}", stream.len()).as_bytes()).unwrap();
             (String::from_utf8_lossy(&got).into_owned(), argv, env)
         });
-        let e = Endpoint::Fake(path, key.clone());
+        let e = Endpoint::Fake(path, key.clone(), vec![("X-Gab-Session-Id".into(), "s1".into())]);
         let (turn, reply) = exchange(&e, "{}", Duration::from_secs(20), None, &Cancel::default(), |_| {}).unwrap();
         let (head, argv, env) = server.join().unwrap();
         assert!(head.contains(&format!("Bearer {key}")), "{head}");
+        assert!(head.contains("X-Gab-Session-Id: s1"), "{head}");
         assert!(String::from_utf8_lossy(&argv).contains("curl"));
         for seen in [argv, env] {
             assert!(!String::from_utf8_lossy(&seen).contains(&key));
         }
         assert_eq!(turn.finish, chat::Finish::Stop);
-        assert_eq!(reply, Reply { status: Some(200), retry_after: None, exit: Some(0) });
+        assert_eq!(reply, Reply { status: Some(200), exit: Some(0), ..Reply::default() });
         std::fs::remove_dir_all(&d).unwrap();
     }
 

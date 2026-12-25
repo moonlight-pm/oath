@@ -1,7 +1,7 @@
 //! writ, Oath's coding agent (R64). Everything a model drives runs in a box, with no network, no
 //! home, no terminal and no way to `sudo`. The model is a local one, served from a box of its own
-//! (R65), or one on OpenRouter, reached by a curl in a box of its own. The real tree does not change
-//! until the owner says so. `docs/specs/writ.md` has the design.
+//! (R65), or one on a remote provider (OpenRouter or Gab AI), reached by a curl in a box of its
+//! own. The real tree does not change until the owner says so. `docs/specs/writ.md` has the design.
 
 mod agent;
 mod chat;
@@ -13,8 +13,8 @@ mod inner;
 mod json;
 mod landlock;
 mod model;
-mod openrouter;
 mod probe;
+mod remote;
 mod sandbox;
 mod screen;
 mod seccomp;
@@ -43,7 +43,8 @@ Usage:
   writ use                     Which model is in use.
   writ use local [OPTIONS]     Switch to the local model, and make sure it is loaded.
   writ use openrouter [MODEL]  Switch to a model on OpenRouter, as openrouter.ai/models names it.
-  writ key                     Take an OpenRouter key, unseen, and keep it for this account only.
+  writ use gab [MODEL]         Switch to a model on Gab AI (e.g. arya, auto, or --list [FILTER]).
+  writ key [PROVIDER]          Take a provider key (openrouter or gab), unseen, for this account only.
   writ llama start|stop|status The local server by hand. Stopping it frees what it held.
   writ serve --model FILE      Run a server here, as `work`, in a box, on a socket only you can reach.
   writ ask [OPTIONS] PROMPT    Ask the model in use one thing. It can run nothing.
@@ -86,11 +87,12 @@ Options for use local and serve:
 `writ do` and `writ ask` load the chosen model if it is not loaded, and it stays loaded until
 `writ llama stop`.
 
-Options for use openrouter:
-  --budget DOLLARS What one session may spend before it stops. Default: 1. A key's own limit is
-                   what stops everything, so give it a low one.
+Options for use openrouter / gab:
+  --list [FILTER]  List tool-capable models from the provider's catalog.
+  --budget N       What one session may spend before it stops (dollars on OpenRouter, default 1;
+                   credits on Gab AI, default 100). A key or account limit is what stops everything.
 
-With a model on OpenRouter, what it reads leaves this machine. Each request asks for routes that
+With a remote model, what it reads leaves this machine. OpenRouter requests ask for routes that
 promise to keep nothing, which cannot be checked from here.
 
 Options for ask:
@@ -270,13 +272,13 @@ fn ask(args: &[OsString]) -> Result<i32, String> {
             let prompt = prompt.ok_or("writ ask needs a prompt")?;
             let home = sandbox::home()?;
             let tools: &'static [chat::Tool] = if tool { &[model::READ_FILE] } else { &[] };
-            match openrouter::chosen(&home)? {
-                openrouter::Choice::OpenRouter(o) => {
+            match remote::chosen(&home)? {
+                remote::Choice::Remote(o) => {
                     let mut show = show;
-                    let mut mind = openrouter::Hosted::for_question(o, &home, limit, tools, record.clone());
+                    let mut mind = remote::Hosted::for_question(o, &home, limit, tools, record.clone());
                     agent::Mind::turn(&mut mind, &[chat::message("user", &prompt)], max_tokens, &mut show)?
                 }
-                openrouter::Choice::Local => {
+                remote::Choice::Local => {
                     serve::ensure_loaded(&home, &mut |t| eprintln!("writ: {t}"), &model::Cancel::default())?;
                     let socket = serve::socket(&home);
                     let body = chat::request("local", &[chat::message("user", &prompt)], tools, max_tokens)?;
@@ -299,8 +301,9 @@ fn ask(args: &[OsString]) -> Result<i32, String> {
     if let Some(u) = &turn.usage {
         let speed = u.tokens_per_second.map(|s| format!(", {s:.1} tokens/s")).unwrap_or_default();
         let cost = u.cost.map(|c| format!(", ${c:.4}")).unwrap_or_default();
+        let credits = u.credits.map(|c| format!(", {}", remote::format_credits(c))).unwrap_or_default();
         let via = u.provider.as_deref().map(|p| format!(", by {}", term::scrub(p))).unwrap_or_default();
-        eprintln!("[usage] {} in, {} out, {} cached{speed}{cost}{via}", u.prompt_tokens, u.completion_tokens, u.cached_tokens);
+        eprintln!("[usage] {} in, {} out, {} cached{speed}{cost}{credits}{via}", u.prompt_tokens, u.completion_tokens, u.cached_tokens);
     }
     match &turn.finish {
         Finish::Stop | Finish::ToolCalls => Ok(0),
@@ -336,7 +339,7 @@ fn main() {
         Some("probe") => probe::main(rest),
         Some("probe-one") => probe::one(rest.first().and_then(|a| a.to_str())),
         Some("probe-serve") => serve::probe(rest),
-        Some("probe-net") => openrouter::probe(rest),
+        Some("probe-net") => remote::probe(rest),
         Some("tools") => tools::main(rest),
         // As `work`, through sudo.
         Some("serve-work") => stage(serve::work_main, rest),
@@ -370,8 +373,8 @@ fn main() {
         Some("apply") => session_verb(|| gate::apply_main(rest)),
         Some("undo") => session_verb(|| gate::undo_main(rest)),
         Some("sessions") => session_verb(gate::sessions_main),
-        Some("use") => session_verb(|| openrouter::use_main(rest)),
-        Some("key") => session_verb(|| openrouter::key_main(rest)),
+        Some("use") => session_verb(|| remote::use_main(rest)),
+        Some("key") => session_verb(|| remote::key_main(rest)),
         Some("llama") => session_verb(|| serve::llama_main(rest)),
         Some("ask") => {
             harden();

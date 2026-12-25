@@ -7,7 +7,7 @@ use crate::json::{self, n, obj, s, Value};
 use crate::sandbox::{self, Plan, Session};
 use crate::tools::{self, MAX_ANSWER, SHELL_MAX_SECS, TOOLS};
 use crate::model::Cancel;
-use crate::openrouter::{self, Choice, Hosted};
+use crate::remote::{self, Choice, Hosted};
 use crate::{gate, landlock, model, serve, sys, term};
 use std::ffi::OsString;
 use std::fs;
@@ -687,8 +687,9 @@ impl Report for Plain {
         self.end_line();
         let speed = u.tokens_per_second.map(|v| format!(", {v:.0} tokens/s")).unwrap_or_default();
         let cost = u.cost.map(|v| format!(", ${v:.4}")).unwrap_or_default();
+        let credits = u.credits.map(|v| format!(", {}", remote::format_credits(v))).unwrap_or_default();
         let via = u.provider.as_deref().map(|p| format!(", by {}", term::scrub(p))).unwrap_or_default();
-        eprintln!("[usage] {} in ({} cached), {} out{speed}{cost}{via}", u.prompt_tokens, u.cached_tokens, u.completion_tokens);
+        eprintln!("[usage] {} in ({} cached), {} out{speed}{cost}{credits}{via}", u.prompt_tokens, u.cached_tokens, u.completion_tokens);
     }
 
     fn message(&mut self, m: &Value) {
@@ -815,7 +816,7 @@ impl Conversation {
     pub fn prompt<R: Report>(&mut self, prompt: &str, report: &mut R, cancel: &Cancel) -> Result<End, String> {
         let _running = self.session.lock()?;
         // Before anything happens, so a prompt that cannot go stays the person's to send again.
-        let choice = openrouter::chosen(&self.home)?;
+        let choice = remote::chosen(&self.home)?;
         match &choice {
             Choice::Local => {
                 report.phase("loading the model");
@@ -823,7 +824,7 @@ impl Conversation {
                     return if cancel.fired() { Ok(End::Interrupted) } else { Err(e) };
                 }
             }
-            Choice::OpenRouter(_) => openrouter::check_key_file(&self.home)?,
+            Choice::Remote(o) => remote::check_key_file(&self.home, o.provider)?,
         }
         let mut tools = if self.boxed {
             let plan = Plan::new(&self.project, &self.session, &self.home)?;
@@ -857,7 +858,7 @@ impl Conversation {
                 let context = server_context(&socket);
                 Box::new(LocalModel { endpoint: model::Endpoint::Local(socket), context, limit: self.limit, cancel: cancel.clone(), tools: tool_list })
             }
-            Choice::OpenRouter(o) => Box::new(Hosted::for_session(o, &self.home, &self.id, &self.session.dir, self.limit, cancel.clone(), tool_list)),
+            Choice::Remote(o) => Box::new(Hosted::for_session(o, &self.home, &self.id, &self.session.dir, self.limit, cancel.clone(), tool_list)),
         };
         report.context(mind.context());
         let mut hands = BoxHands { tools };

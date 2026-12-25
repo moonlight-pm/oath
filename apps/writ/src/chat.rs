@@ -1,5 +1,5 @@
-//! Chat Completions: the request, and the stream back into one turn. Local models and OpenRouter
-//! speak it alike. What matters most here is what is refused: a call the model did not finish
+//! Chat Completions: the request, and the stream back into one turn. Local models and remote
+//! providers speak it alike. What matters most here is what is refused: a call the model did not finish
 //! never runs, however much of it arrived. Only a stream that ran to its `[DONE]`, after a
 //! reason to stop, with arguments that parse, gives calls to run.
 
@@ -36,9 +36,11 @@ pub struct Usage {
     pub cached_tokens: u64,
     /// In dollars, where a provider says.
     pub cost: Option<f64>,
+    /// In credits, where a provider bills by credit (such as Gab AI).
+    pub credits: Option<f64>,
     /// Local servers report their speed.
     pub tokens_per_second: Option<f64>,
-    /// Who ran it, where a router says: who was sent what the model read.
+    /// Who ran it, where a router says: who was sent what the model read, or which model `auto` chose.
     pub provider: Option<String>,
 }
 
@@ -346,6 +348,7 @@ fn usage(u: &Value, timings: Option<&Value>) -> Usage {
             .and_then(|v| v.u64())
             .unwrap_or(0),
         cost: u.get("cost").and_then(|v| v.f64()),
+        credits: u.get("credits_used").and_then(|v| v.f64()),
         tokens_per_second: timings.and_then(|t| t.get("predicted_per_second")).and_then(|v| v.f64()),
         provider: None,
     }
@@ -396,11 +399,10 @@ pub fn message(role: &str, content: &str) -> Value {
 /// than the session.
 pub const WRITTEN_BY: &str = "written_by";
 
-/// A conversation as one model is sent it: `Some` a hosted one by name, `None` a local one. Reasoning
-/// goes back to the model that wrote it, unchanged, as some hosts demand, and to no other, since a
-/// signed block means nothing to it. A hosted API wants null for no words beside a call, and takes no
-/// empty message at all.
-pub fn for_model(messages: &[Value], model: Option<&str>) -> Vec<Value> {
+/// A conversation as a hosted model is sent it: `replay` is the model name whose reasoning should
+/// go back unchanged, or `None` to send strictly standard OpenAI Chat Completions messages. A
+/// hosted API wants null for no words beside a call, and takes no empty message at all.
+pub fn for_hosted(messages: &[Value], replay: Option<&str>) -> Vec<Value> {
     let mut out = Vec::with_capacity(messages.len());
     for m in messages {
         let Value::Obj(pairs) = m else {
@@ -411,18 +413,39 @@ pub fn for_model(messages: &[Value], model: Option<&str>) -> Vec<Value> {
             out.push(m.clone());
             continue;
         }
-        let hosted = model.is_some();
-        let empty = hosted && m.get("content").and_then(|c| c.str()).is_some_and(str::is_empty);
+        let empty = m.get("content").and_then(|c| c.str()).is_some_and(str::is_empty);
         if empty && m.get("tool_calls").is_none() {
             continue;
         }
-        let mine = hosted && m.get(WRITTEN_BY).and_then(|w| w.str()) == model;
+        let mine = replay.is_some() && m.get(WRITTEN_BY).and_then(|w| w.str()) == replay;
         let kept = pairs.iter().filter(|(k, _)| match k.as_str() {
             WRITTEN_BY => false,
             "reasoning" | "reasoning_details" => mine,
             _ => true,
         });
         out.push(Value::Obj(kept.map(|(k, v)| (k.clone(), if empty && k == "content" { Value::Null } else { v.clone() })).collect()));
+    }
+    out
+}
+
+/// A conversation as one model is sent it: `Some` a hosted one that replays its own reasoning,
+/// `None` a local one.
+pub fn for_model(messages: &[Value], model: Option<&str>) -> Vec<Value> {
+    if let Some(writer) = model {
+        return for_hosted(messages, Some(writer));
+    }
+    let mut out = Vec::with_capacity(messages.len());
+    for m in messages {
+        let Value::Obj(pairs) = m else {
+            out.push(m.clone());
+            continue;
+        };
+        if m.get("role").and_then(|r| r.str()) != Some("assistant") {
+            out.push(m.clone());
+            continue;
+        }
+        let kept = pairs.iter().filter(|(k, _)| !matches!(k.as_str(), WRITTEN_BY | "reasoning" | "reasoning_details"));
+        out.push(Value::Obj(kept.map(|(k, v)| (k.clone(), v.clone())).collect()));
     }
     out
 }
@@ -760,6 +783,28 @@ mod tests {
         assert_eq!(hosted[1].get("content"), Some(&Value::Null));
         assert_eq!(hosted[2], message("tool", ""));
         assert_eq!(for_model(&m, None), m);
+        // Hosted without reasoning replay still normalizes empty content and strips reasoning.
+        let with_reasoning = [assistant(r#""content":"","tool_calls":[{"id":"1"}],"reasoning":"hm","written_by":"one""#), assistant(r#""content":"""#)];
+        let plain = for_hosted(&with_reasoning, None);
+        assert_eq!(plain.len(), 1);
+        assert_eq!(plain[0].get("content"), Some(&Value::Null));
+        assert!(plain[0].get("reasoning").is_none() && plain[0].get(WRITTEN_BY).is_none());
+    }
+
+    #[test]
+    fn a_credit_billed_stream_gives_credits_used_and_cached_tokens() {
+        let stream = concat!(
+            r#"data: {"id":"chatcmpl-1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"ok"},"finish_reason":null}]}"#, "\n\n",
+            r#"data: {"id":"chatcmpl-1","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":400,"completion_tokens":12,"total_tokens":412,"prompt_tokens_details":{"cached_tokens":300},"credits_used":3}}"#, "\n\n",
+            "data: [DONE]\n\n"
+        );
+        let t = turn_of(stream.as_bytes(), None);
+        assert_eq!(t.finish, Finish::Stop);
+        assert_eq!(t.content, "ok");
+        let u = t.usage.unwrap();
+        assert_eq!((u.prompt_tokens, u.completion_tokens, u.cached_tokens), (400, 12, 300));
+        assert_eq!(u.cost, None);
+        assert_eq!(u.credits, Some(3.0));
     }
 
     #[test]

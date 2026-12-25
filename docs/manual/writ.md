@@ -3,9 +3,9 @@
 `writ` is Oath's coding agent. A model works on one project from inside
 a box with no network, no home and no way to `sudo`, and what it writes
 is held in a session until you apply it. The model is a local one served
-by `llama-server`, or one on OpenRouter that `writ use openrouter` names;
-until then it is the local one, as no OpenRouter model is built in.
-`writ` runs as `home`.
+by `llama-server`, or one on a remote provider (OpenRouter or Gab AI)
+that `writ use` names; until then it is the local one, as no remote
+model is built in. `writ` runs as `home`.
 
 ```
 cd ~/hamlet
@@ -27,7 +27,7 @@ sudo oath add writ      # pkg:writ, with pkg:bubblewrap where it is missing
 Each comes at the newest head a key in `host:local.publishers` may sign
 for it, and is applied at once; `oath update` moves each to its newest
 head ([Packages](packages.md)). `writ --help` lists the verbs and their
-options. A model is one more step: see Local models or OpenRouter below.
+options. A model is one more step: see Local models or Remote providers below.
 
 ## A session
 
@@ -64,7 +64,8 @@ with `.`.
 | `/undo` | Take back what `/apply` did |
 | `/use` | Which model |
 | `/use local [OPTIONS]` | Switch to the local one, and make sure it is loaded |
-| `/use openrouter [MODEL] [--budget DOLLARS]` | Switch to one on OpenRouter |
+| `/use openrouter [MODEL] [--budget DOLLARS]` | Switch to OpenRouter (`--list [FILTER]` lists ZDR tool models) |
+| `/use gab [MODEL] [--budget CREDITS]` | Switch to Gab AI (`--list [FILTER]` lists tool models) |
 | `/llama [start\|stop]` | The local server by hand |
 | `/sessions` | Every session, and what each holds |
 | `/new` | A new session; this one stays as it is |
@@ -389,59 +390,81 @@ No port is open: `home` reaches it through a socket in
 `~/.local/share/writ/llama`, a directory only `home` can enter, where
 its log also is.
 
-## OpenRouter
+## Remote providers
+
+`writ` supports remote models on **OpenRouter** (`openrouter`) and **Gab AI**
+(`gab`, alias `gab.ai`). Each provider keeps its own mode-600 key file under
+`~/.config/writ/` and its own compiled-in HTTPS host, so a key can never be
+sent to another host.
 
 ```
-writ key                                    # take a key, unseen
-writ use openrouter AUTHOR/NAME --budget 2  # switch to a model
-writ use                                    # which model is in use
-writ use local                              # back
+writ key                                     # OpenRouter key, unseen
+writ key gab                                 # Gab AI key, unseen
+writ use openrouter --list deepseek          # list OpenRouter ZDR tool models
+writ use openrouter AUTHOR/NAME --budget 2   # switch to OpenRouter (dollars)
+writ use gab --list abliterated              # list Gab AI tool models
+writ use gab arya --budget 100               # switch to Gab AI (credits)
+writ use                                     # which model is in use
+writ use local                               # back to the local model
 ```
 
-`writ key` reads the key without showing it, or from a pipe, and asks
-OpenRouter about it. It keeps nothing OpenRouter refuses, and a line
-like `NAME=value` is not a key. It says what is left of the key's limit,
-or that the key has none. The key is in
-`~/.config/writ/openrouter.key`, mode 600. `writ` reads it for each
-request and refuses the file if it is a link, another account's, or
-readable by anyone else. It never enters the box.
+`writ key [openrouter|gab]` (with no provider, OpenRouter) reads the key
+without showing it, or from a pipe, and asks the provider about it
+(`/v1/key` on OpenRouter; `/v1/credits` on Gab AI). It keeps nothing the
+provider refuses, and a line like `NAME=value` is not a key. OpenRouter
+keys live in `~/.config/writ/openrouter.key` and Gab AI keys in
+`~/.config/writ/gab.key`, mode 600. `writ` reads the key for each request
+and refuses the file if it is a link, another account's, or readable by
+anyone else. Keys never enter the project box.
 
-`writ use openrouter AUTHOR/NAME`, as openrouter.ai/models writes it,
-reads OpenRouter's public list of routes when you run it, and at no
-other time. It refuses a model with no route that promises to keep
-nothing and offers tools, and otherwise says what leaves the machine,
-the range of prices and what is left on the key. The model's context is
-the smallest among those routes. What it settles on goes in
-`~/.config/writ/use.json`. With no name it keeps the model in use, so
-`--budget` alone changes a budget.
+What the model reads leaves this machine, for the chosen provider and the
+upstream host it picks. With no model name, `writ use <provider> --budget N`
+keeps the model in use on that provider and changes only its budget.
 
-What the model reads leaves this machine, for OpenRouter and the host
-it picks. Every request asks for routes that keep nothing, with no way
-to turn that off, and the promise cannot be checked from here.
+- **OpenRouter:** `writ use openrouter AUTHOR/NAME` reads OpenRouter's
+  public ZDR route list when you run it, refuses models with no route
+  that promises to keep nothing and offers tools, and uses the smallest
+  context among those routes. Every request asks for zero-data-retention
+  routes (`zdr: true`, `data_collection: "deny"`, `require_parameters: true`),
+  with no way to turn that off; the promise cannot be checked from here.
+- **Gab AI:** `writ use gab MODEL` reads Gab AI's public `/v1/models`
+  catalog when you run it (accepting either a catalog `id` like `arya` or
+  `auto`, or an alias like `gab/auto`), refuses models that do not offer
+  text, streaming and function calling, and shows base credit cost and
+  account credits. Sessions send `X-Gab-Session-Id` for prompt-cache
+  stickiness, and when `auto` routes to a model, `X-Gab-Routed-Model`
+  appears in the status row and `[usage]`.
 
-curl talks to `https://openrouter.ai/api` from a box of its own: `/bin`,
-`/lib`, `/oath/store`, `/etc/resolv.conf`, `/etc/hosts`,
+curl talks to `https://openrouter.ai/api` or `https://gab.ai` from a box
+of its own: `/bin`, `/lib`, `/oath/store`, `/etc/resolv.conf`, `/etc/hosts`,
 `/etc/nsswitch.conf` and a 16 MiB `/tmp`, with no home. Where the kernel
 has Landlock, TCP reaches only ports 443 and 53. The key is on curl's
 stdin, never in its arguments or environment.
 
 A failed request is tried again at most three times, when it is known
 to help: a lost connection, a stream cut off, 408, 429, 500, 502–504,
-520–524 or 529, after `Retry-After` up to 300 seconds, or after 2, 5
-and 15. What came of a failed try is dropped from the conversation. Any
-other failure stops the prompt, with its reason.
+520–524 or 529, after `Retry-After` (or `X-RateLimit-Reset` on 429) up to
+300 seconds, or after 2, 5 and 15. What came of a failed try is dropped
+from the conversation. Any permanent error (401, 402, 403, 404, exhausted
+credits or a daily rate limit resetting more than 300 seconds away) stops
+the prompt at once, with its reason.
 
 ### Budget
 
-A session stops before a turn once what it has spent reaches its
-budget, which is $1 unless `--budget` says. What it has spent is in the
-session's `spent` file, so it holds across a restart. A turn's cost is
-known when it ends, so a session can pass its budget by one turn. A
-turn that finishes without saying what it cost stops the prompt, and a
-turn that fails is not counted. `writ use openrouter --budget DOLLARS`,
-or `/use openrouter --budget DOLLARS` in the session, sets a new budget,
-and the session goes on. The key's own limit, set at
-openrouter.ai/settings/keys, is what stops everything.
+A session stops before a turn once what it has spent reaches its budget:
+
+- **OpenRouter:** $1 unless `--budget DOLLARS` says, kept in the session's
+  `spent` file across restarts. A turn that finishes without saying what
+  it cost stops the prompt; a failed turn is not counted. Set a low spend
+  limit on the key itself at openrouter.ai/settings/keys.
+- **Gab AI:** 100 credits unless `--budget CREDITS` says, kept in the
+  session's `credits` file across restarts. Included models (`arya`,
+  `auto`) and streams that omit `credits_used` do not stop the session;
+  reported `credits_used` accumulate against the budget.
+
+A turn's spend is known when it ends, so a session can pass its budget by
+one turn. `/use openrouter --budget DOLLARS` or `/use gab --budget CREDITS`
+raises it and lets the session go on.
 
 ## What this does not stop
 
@@ -455,10 +478,11 @@ openrouter.ai/settings/keys, is what stops everything.
 
 | Path | Holds |
 |------|-------|
-| `~/.local/share/writ/sessions/<id>/` | `upper`, `transcript.jsonl`, `meta.json`, `undo.jsonl`, `undo/`, `restored.jsonl`, `spent`, `stderr` |
+| `~/.local/share/writ/sessions/<id>/` | `upper`, `transcript.jsonl`, `meta.json`, `undo.jsonl`, `undo/`, `restored.jsonl`, `spent`, `credits`, `stderr` |
 | `~/.local/share/writ/models/` | Local models |
 | `~/.local/share/writ/llama/` | The local server's sockets and log |
 | `~/.config/writ/use.json` | The model in use |
 | `~/.config/writ/local.json` | The local model's settings |
-| `~/.config/writ/openrouter.key` | The key |
+| `~/.config/writ/openrouter.key` | OpenRouter key |
+| `~/.config/writ/gab.key` | Gab AI key |
 | `~/.cache/writ/` | `writ check`'s project, removed after each run |

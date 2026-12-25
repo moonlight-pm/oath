@@ -2,14 +2,14 @@
 
 Oath's coding agent (R64): in Rust, in the Oath repo, for writing apps and OS tools on Oath
 machines. It runs in and as `home`, without fear of key leaks, or of tool calls that do
-damage or reveal secrets. A local model is its first provider (R65), then OpenRouter. The name is a sealed order that
+damage or reveal secrets. A local model is its first provider (R65), then remote providers (OpenRouter, R70; Gab AI, R100). The name is a sealed order that
 authorizes one specific act, which is what each grant here is. "Harness" already means
 `cargo make check` in this repo, so this file says "agent".
 
 **Status:** the box is built (`apps/writ`, `pkg:writ`, 2026-11-03): `writ check` and `writ run`. A
 local model runs in a box of its own, on the CPU or novus's GPU, and `writ` can ask it one thing: `writ serve`,
 `writ ask`, R65, R66, as `work`, and `writ use local` loads it (R68). And it can work: `writ do` runs the loop and the tools in a box, its writes are held, and `writ diff`,
-`apply` and `undo` are the gate. A section marked *(is)* runs today; everything else will be. `writ` alone is a session you stay in, on a terminal (R69). A model on OpenRouter goes through the same loop and the same box (`writ key`, `writ use openrouter`, R70), built, attacked and used for real since 2026-11-05. For tasks that need network access or direct host writes (e.g. fetching web resources with a local model), `writ --no-box` and `writ do --no-box` run the tools directly on the host (R99). Still to come: the `oath` tool.
+`apply` and `undo` are the gate. A section marked *(is)* runs today; everything else will be. `writ` alone is a session you stay in, on a terminal (R69). Remote models on OpenRouter (`writ key`, `writ use openrouter`, R70) and Gab AI (`writ key gab`, `writ use gab`, R100) go through the same loop and curl's own box; OpenRouter has been used for real since 2026-11-05, and Gab AI's public catalog and auth checks ran on 2026-12-24 (live completions await a key). For tasks that need network access or direct host writes (e.g. fetching web resources with a local model), `writ --no-box` and `writ do --no-box` run the tools directly on the host (R99). Still to come: the `oath` tool.
 
 Full research notes, about 3,300 lines with file and line references, are in
 `apocrypha/coding-agent-research/` (gitignored, not a source of truth; they quote
@@ -252,13 +252,13 @@ already in the scrollback does not reflow when the window changes size.
 
 ## The key (is)
 
-- `~/.config/writ/openrouter.key`, 0600, opened `O_NOFOLLOW`, and refused if it is a link, another account's, readable
-  by anyone else, or anything but one line fit for a header, and a `NAME=value` line is not a key: OpenRouter would only refuse it, which misleads (2026-11-05, when one was written by hand). `writ key` takes it unseen, or from a pipe, and saves nothing
-  OpenRouter refuses. It is read for each request and not kept. The core is non-dumpable, which blocks `/proc/*/environ`
+- One 0600 key file per remote provider under `~/.config/writ/` (`openrouter.key`, `gab.key`), opened `O_NOFOLLOW`, and refused if it is a link, another account's, readable
+  by anyone else, or anything but one line fit for a header, and a `NAME=value` line is not a key: providers would only refuse it, which misleads (2026-11-05, when one was written by hand). `writ key [openrouter|gab]` (bare `writ key` is OpenRouter) takes it unseen, or from a pipe, and saves nothing
+  the provider refuses. It is read for each request and not kept. The core is non-dumpable, which blocks `/proc/*/environ`
   and `/proc/*/mem` from same-uid processes, and every child's environment is built from empty.
 - HTTP is `/bin/curl` (Mbed TLS) as a child: the header through `--config -` on stdin, never argv or environment, which a
-  test checks by reading a real curl's `/proc` while it is connected; `--proto =https`; `--max-redirs 0`; one host compiled
-  in, with only a path after it from writ. No TLS crate and no async runtime, which is what `oath update` does already.
+  test checks by reading a real curl's `/proc` while it is connected; `--proto =https`; `--max-redirs 0`; each provider's host compiled
+  in (`remote::Provider`), with only a path after it from writ, so a provider's key can never be sent to another host. No TLS crate and no async runtime, which is what `oath update` does already.
 - **curl's box:** it holds the key while it talks, so it has little else: `/bin`, `/lib`, the store (its certificates are
   there), and only the three files of `/etc` that resolve a name. No home, no `/oath` but the store, a tmpfs, an empty
   environment, the same second stage as any box, and through Landlock TCP only to 443 and 53, and no listening. `writ check`
@@ -444,13 +444,13 @@ ISTA's `IQ3_XXS` was the cleanest both times, and the larger files, run once eac
 
 A single prompt varied by up to a third with what the desk was doing, so these are means of four. `IQ3_XXS-mtp` with drafting then did the planted bug in 4 turns and the real fix in 8 turns, 5,864 tokens and 5.1 minutes at 25 tokens/s, keeping 65% of the drafts; its 200 tests pass and its message does not repeat the line. The server held 12.5 GiB, and the card never had less than 6.7 GiB free. The wait after a load stayed: its planted bug took 260 s.
 
-## OpenRouter (is)
+## Remote providers (is)
 
-R70. `writ use openrouter AUTHOR/NAME [--budget DOLLARS]` switches to a model, and `writ use local` back; what it settled on
-is in `~/.config/writ/use.json`. No model is compiled in. It reads OpenRouter's public list of routes then, when a person
-chooses, and never at a start, and refuses a model with no route that keeps nothing and offers tools. It keeps the smallest
-context among those routes, since any can be chosen, and says what leaves the machine, the range of prices and what is left
-on the key. The status row shows what the session has spent and who ran the last turn.
+R70, R100. `apps/writ/src/remote.rs` owns remote providers behind `remote::Provider`: each provider pins its HTTPS base URL in code, keeps its own 0600 key file under `~/.config/writ/`, shares curl's Landlock box and retry loop, and saves the chosen provider, model, limits and budget in `~/.config/writ/use.json`. No model is compiled in; `writ use <provider> --list [FILTER]` queries the provider's public catalog for tool-capable models.
+
+### OpenRouter (R70)
+
+`writ use openrouter AUTHOR/NAME [--budget DOLLARS]` switches to a model, and `writ use local` back. It reads OpenRouter's public list of routes then, when a person chooses, and never at a start, and refuses a model with no route that keeps nothing and offers tools. It keeps the smallest context among those routes, since any can be chosen, and says what leaves the machine, the range of prices and what is left on the key. The status row shows what the session has spent and who ran the last turn.
 
 **Its stream is from real captures** (`testdata/openrouter-*.sse`, 2026-11-05). What has not happened for real is still from the
 documentation: a rate limit, a failed stream and a retry, which the tests run with a real curl against a fake server.
@@ -486,6 +486,15 @@ documentation: a rate limit, a failed stream and a retry, which the tests run wi
 (400 is the reported failure), Kimi's schema rules and its `index`, GLM's `tool_stream`, Qwen's `enable_thinking`, stripping
 leaked DSML from history, `max_price`. All are from other agents' source. None came up on the real calls of 2026-11-05, each
 on one or a few hosts, so a host that does need one is still possible. Without `cache_control`, Claude costs more than it would.
+
+### Gab AI (R100)
+
+`writ key gab` (alias `gab.ai`) validates a key against `GET https://gab.ai/v1/credits`, refuses 401/403 without saving, and reports available monthly and purchased credits. `writ use gab MODEL [--budget CREDITS]` reads Gab's public `GET https://gab.ai/v1/models` catalog, matches by `id` or `aliases` (storing the canonical `id`), refuses models lacking `capabilities.text`, `capabilities.streaming` or `capabilities.function_calling`, caps `max_tokens` at 32,768 (keeping smaller model limits like `auto`'s 8,192), and shows base credit cost and Plus requirements.
+
+- **Endpoint and headers:** `POST https://gab.ai/v1/chat/completions` with `stream: true` and `stream_options: {"include_usage": true}`. Sessions send `X-Gab-Session-Id: <id>` to keep prompt cache sticky across turns, and curl's `write-out` captures `X-Gab-Routed-Model` (shown when `auto` routes to a concrete model) and `X-RateLimit-Reset` (a Unix timestamp on 429; waits past 300 s stop immediately instead of retrying a daily cap).
+- **Messages:** standard OpenAI Chat Completions (`content: null` beside `tool_calls`, no empty assistant messages, no OpenRouter `provider` or reasoning-replay fields); streaming `reasoning_content`/`reasoning` still shows live on `Ctrl-T`.
+- **Credits:** `usage.credits_used` accumulates in the session's `credits` file (apart from OpenRouter's `spent` dollars) against `--budget CREDITS` (default 100). Because included models (`arya`, `auto`) have `credit_cost: null` and streaming chunks may omit `credits_used`, a missing credit count does not stop a Gab session.
+- **Errors:** permanent Gab `error.code` values (`invalid_api_key`, `missing_api_key`, `credits_exhausted`, `plus_required`, `invalid_model`, `unsupported_tool_calling`, `unsupported_image_input`, `file_not_found`) stop at once; transient upstream errors (`inference_failed`, `invalid_tool_calls`, 5xx, 408, short 429) retry up to three times.
 
 ## Oath-first
 
@@ -562,7 +571,7 @@ the design first asked for, which allowed the crates already in `Cargo.lock`.
 | Loop, guards, masking, sessions (is, with tests) | 1,342 |
 | Gate (is, with tests) | 1,141 |
 | Command line (is) | 387 |
-| OpenRouter: the key, the choice, routes, spending, retries, curl's box and its attacks (is, 830 lines and 377 of tests) | 1,207 |
+| Remote providers (`remote.rs`): keys, catalogs, OpenRouter + Gab AI, spending, retries, curl's box and attacks (is, with tests) | 1,817 |
 | Hand-off (estimate) | 150 |
 | `oath` tool, grants (estimate) | 300 |
 | **Total** | **about 13,200** |
@@ -630,6 +639,8 @@ OpenRouter for real, on buccina, 2026-11-05, with a key limited to $50 and no gu
 - **Other families,** the planted bug on one host each, all fixed and the test run clean: Claude Haiku 5.5 on Bedrock, with signed reasoning replayed and nothing cached; GPT-6 Luna on Azure, encrypted blocks replayed, 77% cached; Kimi K3.1 Pro on Together, plain reasoning, 80%, the dearest at $0.012; Qwen3.6 35B on DekaLLM, 92%; GPT-OSS 120B on AkashML, 15%; and Gemma 4 26B on NextBit, 79%, and GLM 5.3 Flash on DeepInfra, 39%, which returned no reasoning, so they say nothing of replay.
 - **The budget:** held at $0.0002, it stopped after the turn that crossed it, at $0.0003, since a turn's cost is known only when it ends, and refused the resumed session before spending.
 - **The key:** none of 770 files under writ's data, config and state, and the runs' scratch, hold it. `writ check` with a real key on disk refused 485 attacks, with nothing through, broken or skipped. 202 tests pass, with both real streams cut at every byte and nothing runnable.
+
+Remote providers / Gab AI (R100), on novus, 2026-12-24, kernel 7.3.8 under Landlock ABI 11: 229 unit tests pass (covering Gab catalog + alias lookup, capability filtering, `X-Gab-Session-Id` header, `X-Gab-Routed-Model`, `X-RateLimit-Reset`, permanent vs transient Gab error codes, credit budget persistence, missing `credits_used` tolerance, and all OpenRouter tests); static release binary passes `writ check` (602 attacks refused, 9 writes held, 33 kinds of work fine, 0 skipped, 0 leaks, 0 broken) and `drive.py` (83 of 83). Live public calls through curl's box hit `https://gab.ai/v1/models` (`--list`, `arya`, `gab/auto`, rejecting non-streaming `minimax-m2-5` and non-text `aura-sr`), `https://gab.ai/v1/credits` (401 on an invalid key, nothing saved), and `https://openrouter.ai/api/v1/endpoints/zdr`. **Not yet tested:** live paid chat completions and tool calls on Gab AI (awaits a Gab API key).
 
 **Not tested:** a real rate limit, a real failed stream or retry, an Auto Exacto move, masking at 150,000 tokens, a session of any length on OpenRouter. Long use by a person: Joshua has used the terminal by hand on one project. The scripts above run through tmux, which is also what the Sola terminal's shells run in, and no other terminal has been tried. real work on a real tree beyond these tasks; AMD's GPUs; a crafted model file that reaches
 past the parser's checks; the `desk` profile on this kernel, where Yama could touch CEF's crash handler or

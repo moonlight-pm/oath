@@ -13,7 +13,7 @@ use crate::editor::{Decoder, Edit, Editor, Key};
 use crate::json::Value;
 use crate::model::Cancel;
 use crate::screen::{self, Row, Screen, Style};
-use crate::{gate, landlock, openrouter, sandbox, serve, sys, term};
+use crate::{gate, landlock, remote, sandbox, serve, sys, term};
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fs;
@@ -46,7 +46,8 @@ Ctrl-T shows or hides the model's thinking. Ctrl-L clears the screen. Ctrl-D lea
 /undo                  take back what apply did
 /use                   which model
 /use local [OPTIONS]   switch to the local one, and make sure it is loaded
-/use openrouter [MODEL] [--budget DOLLARS]  switch to one on OpenRouter; `writ key` takes the key
+/use openrouter [MODEL] [--budget DOLLARS]  switch to OpenRouter (`--list` shows models; `writ key`)
+/use gab [MODEL] [--budget CREDITS]         switch to Gab AI (`--list` shows models; `writ key gab`)
 /llama [start|stop]    the local server by hand; stopping it frees what it held
 /sessions              every session, and what each holds
 /new                   a new session; this one stays as it is
@@ -128,10 +129,10 @@ enum Event {
     Thinking(String),
     Line(Style, String),
     Phase(String),
-    Usage { used: u64, speed: Option<f64>, cost: Option<f64>, via: Option<String> },
+    Usage { used: u64, speed: Option<f64>, cost: Option<f64>, credits: Option<f64>, via: Option<String> },
     Context(u64),
     /// What the status row says when nothing is running.
-    State { id: String, held: usize, model: String, said: usize, spent: f64 },
+    State { id: String, held: usize, model: String, said: usize, spent: remote::Spent },
     Done,
     Closed,
 }
@@ -185,7 +186,7 @@ impl Report for Reporter {
     }
 
     fn usage(&mut self, u: &Usage) {
-        let _ = self.tx.send(Event::Usage { used: u.prompt_tokens + u.completion_tokens, speed: u.tokens_per_second, cost: u.cost, via: u.provider.clone() });
+        let _ = self.tx.send(Event::Usage { used: u.prompt_tokens + u.completion_tokens, speed: u.tokens_per_second, cost: u.cost, credits: u.credits, via: u.provider.clone() });
     }
 
     fn message(&mut self, m: &Value) {
@@ -289,7 +290,7 @@ fn do_job(c: &mut Conversation, job: Job, tx: &Sender<Event>, cancel: &Cancel) -
     };
     match job {
         Job::Hello => {
-            let _ = tx.send(Event::Line(Style::Dim, format!("model: {}", openrouter::about(&home))));
+            let _ = tx.send(Event::Line(Style::Dim, format!("model: {}", remote::about(&home))));
         }
         Job::Prompt(text) => {
             let mut r = Reporter { tx: tx.clone(), transcript: c.transcript()?, clean: term::Clean::default() };
@@ -320,7 +321,7 @@ fn do_job(c: &mut Conversation, job: Job, tx: &Sender<Event>, cancel: &Cancel) -
             w.finish();
         }
         Job::Use(args) => {
-            let line = openrouter::choose(&home, &args, &mut say, cancel)?;
+            let line = remote::choose(&home, &args, &mut say, cancel)?;
             let _ = tx.send(Event::Line(Style::Dim, line));
         }
         Job::Llama(args) => {
@@ -358,9 +359,9 @@ fn worker(mut c: Conversation, jobs: Receiver<Job>, tx: Sender<Event>, cancel: C
         if let Err(e) = do_job(&mut c, job, &tx, &cancel) {
             let _ = tx.send(Event::Line(Style::Bad, format!("  {e}")));
         }
-        let model = openrouter::status_line(c.home());
+        let model = remote::status_line(c.home());
         let held = c.held().map_or(0, |h| h.len());
-        let _ = tx.send(Event::State { id: c.id.clone(), held, model, said: c.messages(), spent: openrouter::spent(c.dir()) });
+        let _ = tx.send(Event::State { id: c.id.clone(), held, model, said: c.messages(), spent: remote::spent(c.dir()) });
         if !hello {
             let _ = tx.send(Event::Done);
         }
@@ -510,7 +511,7 @@ struct Ui {
     speed: Option<f64>,
     used: u64,
     context: u64,
-    spent: f64,
+    spent: remote::Spent,
     /// Who the model's host is, where one is named: who is being sent what it reads.
     via: String,
     queued: VecDeque<String>,
@@ -697,10 +698,11 @@ impl Ui {
             }
             Event::Line(style, text) => self.say(style, text),
             Event::Phase(p) => self.phase = p,
-            Event::Usage { used, speed, cost, via } => {
+            Event::Usage { used, speed, cost, credits, via } => {
                 self.used = used;
                 self.speed = speed;
-                self.spent += cost.unwrap_or(0.0);
+                self.spent.dollars += cost.unwrap_or(0.0);
+                self.spent.credits += credits.unwrap_or(0.0);
                 if let Some(via) = via {
                     self.via = term::scrub(&via).chars().take(40).collect();
                 }
@@ -746,8 +748,11 @@ impl Ui {
         if self.context > 0 && self.used > 0 {
             s.push_str(&format!(" · context {}%", self.used * 100 / self.context));
         }
-        if self.spent > 0.0 {
-            s.push_str(&format!(" · ${:.4}", self.spent));
+        if self.spent.dollars > 0.0 {
+            s.push_str(&format!(" · ${:.4}", self.spent.dollars));
+        }
+        if self.spent.credits > 0.0 {
+            s.push_str(&format!(" · {}", remote::format_credits(self.spent.credits)));
         }
         if !self.via.is_empty() {
             s.push_str(&format!(" · by {}", self.via));
@@ -890,7 +895,7 @@ pub fn main(args: &[OsString]) -> Result<i32, String> {
         speed: None,
         used: 0,
         context: 0,
-        spent: 0.0,
+        spent: remote::Spent::default(),
         via: String::new(),
         queued: VecDeque::new(),
         id: id.clone(),
