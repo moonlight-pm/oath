@@ -246,6 +246,10 @@
       "hash": "sha256-72767e86f331ca5068662a74273e4dd1e32e2c5ad1075f6d516d0fe71c4c8b34"
     },
     {
+      "id": "pkg:jre-25",
+      "hash": "sha256-d9d311a2ee2f654d98cbc6e34cde8e5680d013835ab36d8f6b412fc4d445d112"
+    },
+    {
       "id": "pkg:libarchive",
       "hash": "sha256-785512c3327833f359b309c096e897f38349ade19278a573e4b46f9e7e45f19a"
     },

@@ -727,6 +727,21 @@
       "libxtst"
     ]
   },
+  "jre-25": {
+    "version": "25.0.5.1+2",
+    "license": "GPL-2.0-only WITH Classpath-exception-2.0 AND FTL AND MIT AND IJG AND Libpng AND Zlib AND Unicode-3.0 AND Apache-2.0 AND BSD-3-Clause AND MPL-2.0",
+    "by": "plan",
+    "plan": "sha256-e8599e0b364aafae3166cfc89477ddd5689fbdc24ea604c5a463c99c4d573688",
+    "product": "sha256-d9d311a2ee2f654d98cbc6e34cde8e5680d013835ab36d8f6b412fc4d445d112",
+    "run": [
+      "alsa-lib",
+      "libx11",
+      "libxext",
+      "libxi",
+      "libxrender",
+      "libxtst"
+    ]
+  },
   "json-c": {
     "version": "0.19-20260627",
     "license": "MIT",
@@ -1636,8 +1651,8 @@
     "version": "12.0.0",
     "license": "GPL-3.0-only AND Apache-2.0 AND LGPL-3.0-or-later AND MIT",
     "by": "plan",
-    "plan": "sha256-b3a4e99cde7036eabf04849ef78591a291c20e990c6c7c07e1d4bf7022dfca66",
-    "product": "sha256-8a0d4c12e426971b9f5214d4264a9b65ecac1a589dd9f40ab14d24882112ef8c",
+    "plan": "sha256-c3120bc537ac821710a8d99ec9d4654c63338dbdc135d49909c0e6d6ef52af03",
+    "product": "sha256-604758651a16bf79d83dc16c0111a9168a423b952e206b3786f3f8a44485bc36",
     "run": [
       "gcc",
       "qtbase",
@@ -1650,6 +1665,7 @@
       "zlib",
       "bubblewrap",
       "jre-21",
+      "jre-25",
       "libglvnd",
       "vulkan-loader",
       "libx11",

@@ -29,7 +29,7 @@ Modrinth's catalog stays.
 | Assumes | Here |
 |---------|------|
 | a launcher that downloads Java (`/lib64/ld-linux-x86-64.so.2`) | Prism's Java downloader is off (its default on Linux); every `pkg:jre-*` on the machine is offered through `PRISMLAUNCHER_JAVA_PATHS` |
-| Java 21 for 1.20.5–1.21.11, 17 for 1.18–1.20.4, 25 for 26.1 on | `pkg:jre-21`; the others will be `pkg:jre-17` and `pkg:jre-25`, each in its own `libexec/jre-<n>` |
+| Java 21 for 1.20.5–1.21.11, 17 for 1.18–1.20.4, 25 for 26.1 on | `pkg:jre-21` and `pkg:jre-25`; `pkg:jre-17` if needed, each in its own `libexec/jre-<n>` |
 | its native libraries (LWJGL, GLFW or SDL, OpenAL), downloaded per version | shared objects, with no loader of their own: they find `libGL`, `libX11`, `libXcursor`, `libXi`, `libXrandr`, `libpulse`, `libpipewire`, `libasound` and `libvulkan` in `/lib`, which `pkg:prismlauncher`'s `run` brings |
 | X11 (GLFW, to 26.2) | Xwayland `:0`; from 26.3 SDL3 prefers Wayland when the compositor offers `wp_fifo_manager_v1` |
 | OpenGL; Vulkan 1.2 (26.2's option, 26.4's default) | libglvnd to Mesa or NVIDIA; `pkg:vulkan-loader` |
@@ -40,7 +40,8 @@ Modrinth's catalog stays.
 | Package | What |
 |---------|------|
 | `prismlauncher` | 11.1.1 from its tag, signed by Seth Flynn (`flynn`), with `libnbtplusplus` at the commit the tag names. `libexec/prismlauncher/` (the program and its two jars), `bin/prismlauncher` (the box), the desktop entry and icons in `share/`. No updater, no Java downloader; `gamemode_client.h` is a stub that says GameMode is absent. |
-| `jre-21` | Temurin 21.0.13+9, Adoptium's JRE, checked against its signature (`adoptium`). Its programs are pointed at `/lib`'s loader; `lib/libjvm.so` names `lib/server/`'s for the loads check. |
+| `jre-21` | Temurin 21.0.13.1+2, Adoptium's JRE, checked against its signature (`adoptium`). Its programs are pointed at `/lib`'s loader; `lib/libjvm.so` names `lib/server/`'s for the loads check. |
+| `jre-25` | Temurin 25.0.5.1+2, Adoptium's JRE, checked against its signature (`adoptium`), in `libexec/jre-25/` for Minecraft 26.1 on. |
 | `jdk-21` | Temurin's JDK, a build pack (Prism's Java parts). |
 | `qtbase`, `qtsvg`, `qtimageformats`, `qtnetworkauth` | Qt 6.11.3. qtbase on Wayland alone (no xcb), EGL and desktop GL, OpenSSL linked, no D-Bus, GLib, ICU, SQL, printing or Android and WebAssembly tools; not relocatable; its TLS reads `pkg:certs`; its CMake files, and its modules', are in `share/cmake` (a pack's `lib/` is linked into `/lib`, which has one `lib/cmake`). It bundles PCRE2 (16-bit), libpng, libjpeg, double-conversion, md4c, libb2, libpsl. qtimageformats ships the WebP plugin alone (Modrinth's icons), with its own libwebp. Qt publishes md5 sums, no signatures: each tarball is set against its tag. |
 | `cmark`, `libarchive`, `libqrencode` | Mod descriptions, archives (zlib, bzip2, xz, zstd; no programs), the sign-in QR Code. libarchive is signed by Martin Matuška (`matuska`). |
@@ -92,7 +93,7 @@ keep the copy.
 
 ## Target
 
-- **Will be:** `pkg:jre-17` and `pkg:jre-25`.
+- **Will be:** `pkg:jre-17`.
 - **Will be:** a pad tested in a game (Controlify, through `/dev/input`).
 - **Is, per machine:** an entry in the desk's launcher. Sola's list is its own
   (`Application:` in `state.yaml`, set from Settings → Applications) and reads

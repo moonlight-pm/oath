@@ -645,9 +645,9 @@ aws ssm start-session --target i-0123…    # runs session-manager-plugin
 
 ### Minecraft: Prism Launcher (R74)
 
-`pkg:prismlauncher` is Prism Launcher, with `pkg:jre-21` (Java 21) and Qt 6, in
+`pkg:prismlauncher` is Prism Launcher, with `pkg:jre-21` (Java 21), `pkg:jre-25` (Java 25) and Qt 6, in
 no profile. On a `desk` machine, `sudo oath add prismlauncher` takes it with each need it
-lacks (`cmark`, `jre-21`, `libarchive`, `libqrencode`, `libxcursor`, `libxi`, `libxtst`,
+lacks (`cmark`, `jre-21`, `jre-25`, `libarchive`, `libqrencode`, `libxcursor`, `libxi`, `libxtst`,
 `qtbase`, `qtimageformats`, `qtnetworkauth`, `qtsvg`), and `oath update` moves each to its head.
 `prismlauncher` starts it in a box: it sees its own folder
 (`~/.local/share/PrismLauncher`), the display, sound, the GPU, pads and the

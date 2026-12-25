@@ -2,8 +2,8 @@
 # (a version, a mod loader, mods, worlds) and installs mods and modpacks from
 # Modrinth and CurseForge. Built from its release tag against Qt 6 on
 # Wayland. Microsoft sign-in is a code typed on any device, shown with a QR
-# Code. Its own Java downloader and updater are off: Java is pkg:jre-21 (and
-# any other pkg:jre-* on the machine). The game's libraries, which Minecraft
+# Code. Its own Java downloader and updater are off: Java is pkg:jre-21 and
+# pkg:jre-25 (and any other pkg:jre-* on the machine). The game's libraries, which Minecraft
 # downloads, load OpenGL, Vulkan, X11 (the game runs on Xwayland until 26.3),
 # Wayland, PipeWire, PulseAudio and ALSA from /lib, so those packs run with it.
 # bin/prismlauncher runs it in a bubblewrap box (R74): Prism's folder, the
@@ -23,7 +23,7 @@ build = [
 ]
 run = [
 	"gcc", "qtbase", "qtsvg", "qtimageformats", "qtnetworkauth", "cmark", "libarchive",
-	"libqrencode", "zlib", "bubblewrap", "jre-21", "libglvnd", "vulkan-loader", "libx11",
+	"libqrencode", "zlib", "bubblewrap", "jre-21", "jre-25", "libglvnd", "vulkan-loader", "libx11",
 	"libxcursor", "libxext", "libxi", "libxrandr", "libxrender", "libxxf86vm", "libxkbcommon",
 	"wayland", "libpulse", "pipewire", "alsa-lib",
 ]

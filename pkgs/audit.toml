@@ -657,6 +657,15 @@ tag = "jdk-{version}"
 series = "21"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
+[jre-25]
+cpe = "cpe:2.3:a:oracle:openjdk"
+names = ["openjdk", "temurin", "Oracle Java SE"]
+listed_and_earlier = true
+repo = "https://github.com/adoptium/temurin25-binaries"
+tag = "jdk-{version}"
+series = "25"
+no_compare = "the vendor's build, not its source: there is no tree to set it against"
+
 [json-c]
 cpe = "cpe:2.3:a:json-c:json-c"
 repo = "https://github.com/json-c/json-c"
