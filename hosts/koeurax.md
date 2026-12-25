@@ -22,12 +22,11 @@ Overwrite this file when facts change; do not append a diary.
   `D9:A5:29:17:BC:11`; a Logitech device takes a new address at each
   pairing), after they stopped reconnecting after a sleep. The cause was
   the controller resolving addresses: their directed advertising never
-  reached the host. Since generation 15 (2026-11-24) `svc:bluetooth` runs
-  `bluetoothd -f /run/bluetooth-main.conf`, which its exec writes with
-  `[LE] CentralAddressResolution = 0`, and both reconnect after a sleep
-  (tested that day: a 60 s sleep, a key and the mouse); when a release
-  carries `/etc/bluetooth/main.conf` with the same setting, its exec goes
-  back to the seed's. They do not wake
+  reached the host. Release `8b994d458674` now ships `/etc/bluetooth/main.conf`
+  with `[LE] CentralAddressResolution = 0`, so generation 20 (2026-12-25)
+  restored `svc:bluetooth`'s exec to the seed's (replacing generation 15's
+  `/run/bluetooth-main.conf` workaround), and both reconnect after a sleep
+  (tested 2026-11-24: a 60 s sleep, a key and the mouse). They do not wake
   it from S3 (2026-11-24, three sleeps with the adapter's USB device `1-14`
   and its root hub armed by hand): the kernel set the controller to scan
   passively for its accept list (`Controller Suspended`, state 2), yet no
@@ -48,25 +47,21 @@ Overwrite this file when facts change; do not append a diary.
   change it at Joshua's word: AGENTS.md does not list it with canto and
   buccina. Its Windows user's files are on novus, `~/Backups/koeurax`
   (the Modrinth App's profiles under `users/kora/AppData/Roaming/ModrinthApp`).
-- **Running now** (read 2026-11-22): the `desk` release `cd27b297c381`, by
-  `sudo oath update --confirm --reboot` at Joshua's word on 2026-11-22
-  (generation 14; codex and vim moved). It put `/etc/egl` in place, which
-  its update to `319b03c43be0` had left out (that update ran an `oath` from
-  before R89), so Xwayland had run on Mesa without NVIDIA's GBM and X EGL
-  platforms; after the reboot Xwayland loads `libnvidia-egl-gbm`, `-xcb`
-  and `-xlib`. Before it, `319b03c43be0`; before that, the `desk` release
-  `d4a898a5f53f` (master `e72eaea`, published 2026-11-12 01:32Z), updated
-  and rebooted into it that day at Joshua's word: generation 6 (NVIDIA loads with
-  `NVreg_PreserveVideoMemoryAllocations=1`), 7 `net:net0.wake`. Before it,
-  `f997e9baf436` (2026-11-08): 1 built `plan:steam`, 2 set `host:local`, 3
-  that update, 4 and 5 Minecraft's packages (below). A sleep at 01:35:28Z
-  through `host:local.power=sleep` armed its 2.4G receiver, `net0` and the
-  power button, and the desk kept running across it. A key wakes it and
-  the desk redraws (Joshua, 2026-11-12).
+- **Running now** (read 2026-12-25): the `desk` release `8b994d458674`
+  (Linux 7.3.10, BlueZ 5.88, NVIDIA 595.104.02, all 171 headed packages
+  including Sola `master@ae9df6f9`), by `sudo oath update --confirm --reboot`
+  at Joshua's word on 2026-12-25 (generation 19; generation 20 restored
+  `svc:bluetooth` to the seed's exec now that `/etc/bluetooth/main.conf`
+  ships `[LE] CentralAddressResolution = 0`). Before it, `4097fe10dd2e`,
+  `cd27b297c381` (generation 14), `319b03c43be0`, `d4a898a5f53f` (generation
+  6; 7 `net:net0.wake`) and `f997e9baf436`. A sleep at 01:35:28Z on
+  2026-11-12 through `host:local.power=sleep` armed its 2.4G receiver,
+  `net0` and the power button, and the desk kept running across it; a key
+  wakes it and the desk redraws (Joshua, 2026-11-12).
   `host:local.publishers` holds buccina's key and, since generation 8
   (2026-11-12, Joshua's hand), `oath@novus` for any package (`names="*"`),
-  as on the other four machines, so Sola's own heads reach it at its next
-  `oath update` (now `pkg:sola` `90ca782c…`, the release's). Agents may not
+  as on the other four machines, so Sola's own heads reach it at `oath update`
+  (now `pkg:sola` `23e9fda4…` from `master@ae9df6f9`). Agents may not
   grant a key there. No time zone (UTC).
   Steam runs: Joshua played Terraria and Noita on 2026-11-08, on the GSP
   firmware, with no GPU errors.
