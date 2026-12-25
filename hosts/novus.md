@@ -151,6 +151,9 @@ Overwrite this file when facts change; do not append a diary.
   `sha256-07aadd2a8436` (`agy`) from `master@9db7e36d`, filed and built locally to the pin
   (replacing 1.5.10 `2b87d7de93ed` of generation 207); overlay over release `93aba65ec2a4` until
   `oath update` takes `4097fe10dd2e`; `agy --version` prints `1.5.31`.
+  Generations 249–250 (2026-12-24, Joshua's word, no reboot): `pkg:writ` `sha256-b4dce1906537`
+  (`--no-box`, R99) from its head (signed by `oath@buccina`, recorded via `oath update --record`),
+  and `pkg:ffmpeg` 9.1 (`sha256-650b0834134b`) via `sudo oath add ffmpeg`.
   Before it, desk `42a8028ae7bf` (2026-11-12), generation 165; generations 157–159 that night applied `pkg:sola-projects`, `pkg:bun` and
   `pkg:sola-terminal`. Oath's agent sessions run in its checkout since 2026-11-12 (R39 as
   amended); builds and publishing stay on buccina. On 2026-11-15, at Joshua's word, two overlays
