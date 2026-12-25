@@ -48,11 +48,13 @@ Overwrite this file when facts change; do not append a diary.
   buccina. Its Windows user's files are on novus, `~/Backups/koeurax`
   (the Modrinth App's profiles under `users/kora/AppData/Roaming/ModrinthApp`).
 - **Running now** (read 2026-12-25): the `desk` release `8b994d458674`
-  (Linux 7.3.10, BlueZ 5.88, NVIDIA 595.104.02, all 171 headed packages
-  including Sola `master@ae9df6f9`), by `sudo oath update --confirm --reboot`
-  at Joshua's word on 2026-12-25 (generation 19; generation 20 restored
-  `svc:bluetooth` to the seed's exec now that `/etc/bluetooth/main.conf`
-  ships `[LE] CentralAddressResolution = 0`). Before it, `4097fe10dd2e`,
+  (Linux 7.3.10, BlueZ 5.88, NVIDIA 595.104.02, all 172 headed packages
+  including Sola `master@ae9df6f9`, `pkg:jre-25` 25.0.5.1+2 `sha256-d9d311a2ee2f`
+  and `pkg:prismlauncher` 12.0.0 `sha256-604758651a16` from `master@eef43d21`),
+  by `sudo oath update --confirm --reboot` at Joshua's word on 2026-12-25
+  (generation 19; generation 20 restored `svc:bluetooth` to the seed's exec
+  now that `/etc/bluetooth/main.conf` ships `[LE] CentralAddressResolution = 0`;
+  generation 21 added `pkg:jre-25` and moved `pkg:prismlauncher` from their heads). Before it, `4097fe10dd2e`,
   `cd27b297c381` (generation 14), `319b03c43be0`, `d4a898a5f53f` (generation
   6; 7 `net:net0.wake`) and `f997e9baf436`. A sleep at 01:35:28Z on
   2026-11-12 through `host:local.power=sleep` armed its 2.4G receiver,
