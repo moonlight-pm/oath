@@ -2083,8 +2083,8 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-97015d832a33704c3437a922cc0f6a05f3dc8a39395bf9a6ce5bd6d8194c822f",
-    "product": "sha256-aebc9152756b29c7efc2699068bd68dc9e43b0c27fe06feebf0dc3f2ebdde72b",
+    "plan": "sha256-4676c0e2bfc3748e091d09d619adae877e593c8fa5ef885711fc1048844fdb28",
+    "product": "sha256-b4dce19065370ac3d6d188bb085ff3db2293c521086c98c2e2ed41a1ae1819ba",
     "run": [
       "bubblewrap",
       "curl"
