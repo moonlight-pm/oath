@@ -2099,8 +2099,8 @@
     "version": "0.1.0",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-4676c0e2bfc3748e091d09d619adae877e593c8fa5ef885711fc1048844fdb28",
-    "product": "sha256-b4dce19065370ac3d6d188bb085ff3db2293c521086c98c2e2ed41a1ae1819ba",
+    "plan": "sha256-bae5e8b55ec1be0eb34caefb9ea2297c414409487183a710ef9a6889699a792c",
+    "product": "sha256-e709eac3c548b18a3073f6ee2978fe3b960b7d3bc1fafc1b4c6931be4d43e500",
     "run": [
       "bubblewrap",
       "curl"
