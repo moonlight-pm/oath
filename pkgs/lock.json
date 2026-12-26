@@ -279,11 +279,11 @@
     "run": []
   },
   "codex": {
-    "version": "0.178.0",
+    "version": "0.180.0",
     "license": "Apache-2.0 AND (Unlicense OR MIT) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause AND Zlib",
     "by": "plan",
-    "plan": "sha256-df473430885f6f2da24c5237a938d48499fdbaec9ff91dd82b36fa91e3fef73d",
-    "product": "sha256-c7822be8a238aafd3f10d0d8f4be3691914ce9de4bbf80ac3c805b15abbd0e0d",
+    "plan": "sha256-efdc6b20359531812d6a6f4d7ca64ff098d16a89386998d236c4c2dc65f5d179",
+    "product": "sha256-2049a56c0fe2c3c10dd286fe925a7c6e0a14a8f70856f6117668d2d40b752e41",
     "run": []
   },
   "coreutils": {

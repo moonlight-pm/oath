@@ -238,6 +238,9 @@ repo = "https://github.com/openai/codex"
 tag = "rust-v{version}"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
+[codex.age_because]
+source = "Joshua asked for 0.180.0 (2026-12-26), waiving the 7-day age gate; Sigstore-verified"
+
 [coreutils]
 cpe = "cpe:2.3:a:gnu:coreutils"
 compare_repo = "https://git.savannah.gnu.org/git/coreutils.git"
