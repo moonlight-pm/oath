@@ -53,6 +53,11 @@ rm -rf -- "$log" "$publish" "$report" "$long" "$bundle" "$dir/mail.json"
 # The box's copy of .git and its clones are the run's own; a week of downloads is plenty.
 rm -rf "$dir/repo" "$dir/src"
 find "$dir" -maxdepth 1 -type d -name 'dl-*' -mtime +7 -exec rm -rf {} +
+# Stay current with origin/master when this checkout is clean on master, so
+# commits pushed from novus during the day do not stall land().
+if [ "$(git rev-parse --abbrev-ref HEAD)" = master ] && [ -z "$(git status --porcelain)" ]; then
+    git fetch -q origin master && git merge --ff-only -q origin/master || true
+fi
 start=$(git rev-parse HEAD)
 prompt=$(sed -e "s|@DAY@|$day|g" -e "s|@REPORT@|$report|g" -e "s|@PUBLISH@|$publish|g" \
     check/audit/prompt.md)
