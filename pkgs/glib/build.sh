@@ -2,8 +2,12 @@
 # Its installed Python tools (glib-mkenums, ...) name /bin/python3: the
 # sandbox and Oath have no /usr/bin/env. Python scripts the build runs
 # are made non-executable, so meson runs them with its own python.
+# patches/: upstream's fix for CVE-2026-113626 (#4076, temp file creation race).
 tar -xf "$SRC/$SOURCES"
 cd "glib-$VERSION"
+for p in "$FILES"/patches/*.patch; do
+	patch -p1 -i "$p"
+done
 find . -name '*.py' -exec chmod -x {} +
 meson setup build --prefix="$LIVE" --libdir=lib --buildtype=release --wrap-mode=nodownload \
 	-Dintrospection=disabled -Ddocumentation=false -Dman-pages=disabled -Dtests=false \
