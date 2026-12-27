@@ -1097,12 +1097,9 @@ differs_because = "tools/nix/v8.nix: the release drops a fileset.gitTracked filt
 [nspr]
 cpe = "cpe:2.3:a:mozilla:netscape_portable_runtime"
 names = ["nspr"]
-unchecked = "Mercurial only, and each release in a directory of its own: NSS's release notes name the NSPR it needs"
-compare_repo = "https://github.com/mozilla-firefox/firefox"
-compare_tag = "FIREFOX_159_0_RELEASE"
-tag_dir = "nsprpub"
+repo = "https://github.com/mozilla/nspr"
+tag = "NSPR_{version_}_RTM"
 tar_dir = "nspr"
-differs_because = "config/prdepend.h: Firefox's copy has one more comment line naming the release (read 2026-11-01)"
 
 [nss]
 cpe = "cpe:2.3:a:mozilla:nss"
