@@ -1,7 +1,7 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source nss-3.132.tar.gz ee9cf4837ba801141a804321c4462ad8f452ff4314275c6d5108a6b05af227ff
-tag NSS_3_132_RTM commit 34716626284b2a8ed64f8055734ae7730e902686 tree fae8e3bd8527b410b2c57042d565cfa6732aaa12
+source nss-3.135.tar.gz 47d7eee0f01d71180545ab3f20b55bbfafca7420ae764b2e0ef3cf5fbf93f819
+tag NSS_3_135_RTM commit 08b07f30e0c1263a68c4206a1d4a8480c77b6513 tree 4810a792009a7d53948f2040c3b337af66d7b899
 signed no
-same 4918
+same 4911
 only-in-tag 1
 adds nss/.hg_archival.txt
