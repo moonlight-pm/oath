@@ -1,10 +1,6 @@
-# Output: bin/crun. patches/: Oath's, which keeps a terminal's line endings.
+# Output: bin/crun.
 tar -xf "$SRC/$SOURCES"
 cd "crun-$VERSION"
-for p in "$FILES"/patches/*.patch; do
-	echo "patch ${p##*/}"
-	patch -p1 -i "$p"
-done
 ./configure --prefix="$LIVE" --libdir="$LIVE/$LIBDIR" --disable-systemd --disable-criu \
 	--disable-static
 make -j"$JOBS"

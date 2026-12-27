@@ -1,10 +1,10 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source crun-1.31.tar.gz 17d04ba159fada1f1300a36b8afe869afb38bf1bbda28da052e83bb4bee20108
-tag 1.31 commit a84965e1278d08d6c75d5b8a41a3e72a7a11fa5b tree 39837fa6b96e9e237c846df42c61db273c155f86
+source crun-1.32.tar.gz 7ee9404fddd0def1ad6d2e9de9db0e0afb998a14919d9320447122611386b2bb
+tag 1.32 commit c5854df6fcc308c181a2381db570f953935132c3 tree 03846dd7a213125ba2b076b2820bafee59ba7490
 signed pgp C2428CD75720FACDCF76B6EA17DE5ECB75A1100E
-same 197
+same 198
 only-in-tag 97
-submodule libocispec 293
+submodule libocispec 296
 from automake 2
 from gettext 1
 from gnulib 5
