@@ -16,8 +16,8 @@ tar -xf "$SRC/awscli-$VERSION.tar.gz" --no-same-owner
 for t in "$SRC"/pypi/*.tar.gz; do
 	tar -xf "$t" --no-same-owner
 done
-tar -xf "$SRC/Python-3.15.2.tar.xz" --no-same-owner Python-3.15.2/Modules/_sqlite
-[ "$(python3 -I -c 'import platform; print(platform.python_version())')" = 3.15.2 ]
+tar -xf "$SRC/Python-3.15.3.tar.xz" --no-same-owner Python-3.15.3/Modules/_sqlite
+[ "$(python3 -I -c 'import platform; print(platform.python_version())')" = 3.15.3 ]
 for p in "$FILES"/patches/*.patch; do
 	patch -d "awscli-$VERSION" -p1 -i "$p"
 done
@@ -48,7 +48,7 @@ cc -O2 -fPIC -shared -std=gnu99 -Wno-strict-aliasing -DPy_LIMITED_API=0x030D0000
 	-o "$site/_awscrt.abi3.so"
 # awscli's startup imports sqlite3, which pkg:python does not build. Adding it
 # there would rebuild everything built with Python, glibc included.
-s=Python-3.15.2/Modules/_sqlite
+s=Python-3.15.3/Modules/_sqlite
 cc -O2 -fPIC -shared -I"$inc" -I"$inc/internal" -I"$inc/internal/mimalloc" -I"$s" \
 	-I/oath/store/pkg/sqlite/live/include "$s"/*.c \
 	/oath/store/pkg/sqlite/live/lib/libsqlite3.a -lm \
@@ -127,7 +127,7 @@ python3 -I -m compileall -q -j "$JOBS" --invalidation-mode unchecked-hash -s /ou
 
 # It starts on this Python, its C extensions load, and help renders.
 sed "s#$LIVE/libexec#/out/libexec#" /out/bin/aws >/tmp/aws
-python3 -I -B /tmp/aws --version | grep -qF "aws-cli/$VERSION Python/3.15.2"
+python3 -I -B /tmp/aws --version | grep -qF "aws-cli/$VERSION Python/3.15.3"
 PAGER=cat python3 -I -B /tmp/aws sts get-caller-identity help | grep -q 'get-caller-identity'
 python3 -I -B -c "
 import sys, hashlib

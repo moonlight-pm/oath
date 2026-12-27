@@ -39,12 +39,12 @@ key = "aws"
 file = "awscli-2.39.5.tar.gz"
 
 [[source]]
-url = "https://www.python.org/ftp/python/3.15.2/Python-3.15.2.tar.xz"
-sha256 = "8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de"
-sigstore = "https://www.python.org/ftp/python/3.15.2/Python-3.15.2.tar.xz.sigstore"
+url = "https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz"
+sha256 = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8"
+sigstore = "https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz.sigstore"
 identity = "hugo@python.org"
 issuer = "https://github.com/login/oauth"
-file = "Python-3.15.2.tar.xz"
+file = "Python-3.15.3.tar.xz"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/0c/c4/1f7c4161aa665b06ddb9c34acbe6b5ea8fc8bf72b78de474d65e6f494ca4/awscrt-0.38.0.tar.gz"

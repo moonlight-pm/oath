@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R57): when each package was published.
-pin 02935afe462d2b8ae06f9841d73a194c9a9ffd5e0acdb3b285129dbe8d596c30
-checked 2026-11-13
+pin 5e22158d9981c06da098a99a6a7614a7339104f02ce8f4306e1976803c138c3f
+checked 2026-12-27
 source 2026-11-05T19:11:59Z
 module go github.com/aws/aws-sdk-go-v2 v1.41.3 2026-03-03T21:26:28Z new
 module go github.com/aws/aws-sdk-go-v2/config v1.32.11 2026-03-03T21:26:28Z new
