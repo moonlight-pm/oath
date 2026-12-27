@@ -1,0 +1,38 @@
+Upstream: https://github.com/zsh-users/zsh/commit/c6beb1427b6e2c16383cb983e9f213f4ea48d769
+Upstream security/279 from zsh-5.9.3 (heap overflow in casemodify() when multibyte
+case conversion lengthens text). Applied to 5.9.2 until oath-make supports
+LibrePGP v5 signatures so zsh can move to 5.9.3.
+
+commit c6beb1427b6e2c16383cb983e9f213f4ea48d769
+Author: Daniel Shahaf <d.s@daniel.shahaf.name>
+Date:   Sun Nov 22 13:47:43 2026 +0000
+
+    security/279: fix overflow in case conversion due to lack of buffer resizing
+
+diff --git a/Src/hist.c b/Src/hist.c
+index 5432c266..4be7ed75 100644
+--- a/Src/hist.c
++++ b/Src/hist.c
+@@ -2183,7 +2183,21 @@ remlpaths(char **junkptr, int count)
+ char *
+ casemodify(char *str, int how)
+ {
+-    char *str2 = zhalloc(2 * strlen(str) + 1);
++    /*
++     * In the worst case, each byte of input comprises a character which will
++     * be case-converted to a character whose multibyte encoding (1) is
++     * MB_CUR_MAX bytes long; and (2) consists entirely of bytes that need to
++     * be preceded by a Meta byte each (thus doubling the length of the
++     * result).
++     */
++    const size_t output_bytes_per_input_byte__worst_case =
++#ifdef MULTIBYTE_SUPPORT
++	2 * (isset(MULTIBYTE) ? MB_CUR_MAX : 1)
++#else
++	2
++#endif
++	;
++    char *str2 = zhalloc(output_bytes_per_input_byte__worst_case * strlen(str) + 1);
+     char *ptr2 = str2;
+     int nextupper = 1;
+ 
