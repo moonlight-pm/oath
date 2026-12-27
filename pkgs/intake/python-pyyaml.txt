@@ -1,5 +1,5 @@
 # Written by `cargo make pkgs --fetch` (R57): when each package was published.
-pin ec2929ae353f670ad000557be161b261572f461d0a36a0feb09516103f1c976b
-checked 2026-11-28
-source 2026-11-20T15:13:10-08:00
-module pypi pyyaml 6.0.4 2026-11-20T23:34:39.807190Z moved from=6.0.3
+pin 745ed6e93aaa3c12d61ec2c4218cc254446d990d72cca0ebbfd89e2e92459516
+checked 2026-12-27
+source 2026-12-14T15:39:20-08:00
+module pypi pyyaml 6.0.5 2026-12-15T00:31:17.357270Z moved from=6.0.4
