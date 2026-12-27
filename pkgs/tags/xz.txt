@@ -1,14 +1,15 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source xz-5.8.4.tar.gz 0014c7886930454fe8bd4228665b51af55eeae560ea135c9c4cd33f55b2591d9
-tag v5.8.4 commit d3e650e63c110e830fd5391e7f8b45df0b91d3da tree c61bcc5e09ba6a6a980c4227ea5cbe995508c5b8
+source xz-5.8.5.tar.gz 7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789
+tag v5.8.5 commit 4ff438ec456af147cd881dc2e168c7d555ef5b51 tree c3837eeac0fd2f123a938737874e61d4aea925c9
 signed pgp 3690C240CE51B4670D30AD1C38EE757D69184620
-same 507
+same 517
 only-in-tag 19
 from automake 3
 from gettext 10
 from gnulib 17
 from libtool 4
 differs ChangeLog
+differs po/lv.po
 adds Makefile.in
 adds aclocal.m4
 adds build-aux/ltmain.sh
@@ -36,6 +37,7 @@ adds po/hu.gmo
 adds po/it.gmo
 adds po/ka.gmo
 adds po/ko.gmo
+adds po/lv.gmo
 adds po/nl.gmo
 adds po/pl.gmo
 adds po/pt.gmo
@@ -81,6 +83,13 @@ adds po4a/man/ko/xzdiff.1
 adds po4a/man/ko/xzgrep.1
 adds po4a/man/ko/xzless.1
 adds po4a/man/ko/xzmore.1
+adds po4a/man/lv/lzmainfo.1
+adds po4a/man/lv/xz.1
+adds po4a/man/lv/xzdec.1
+adds po4a/man/lv/xzdiff.1
+adds po4a/man/lv/xzgrep.1
+adds po4a/man/lv/xzless.1
+adds po4a/man/lv/xzmore.1
 adds po4a/man/pt_BR/lzmainfo.1
 adds po4a/man/pt_BR/xz.1
 adds po4a/man/pt_BR/xzdec.1
@@ -113,6 +122,20 @@ adds po4a/man/uk/xzdiff.1
 adds po4a/man/uk/xzgrep.1
 adds po4a/man/uk/xzless.1
 adds po4a/man/uk/xzmore.1
+adds po4a/man/zh_CN/lzmainfo.1
+adds po4a/man/zh_CN/xz.1
+adds po4a/man/zh_CN/xzdec.1
+adds po4a/man/zh_CN/xzdiff.1
+adds po4a/man/zh_CN/xzgrep.1
+adds po4a/man/zh_CN/xzless.1
+adds po4a/man/zh_CN/xzmore.1
+adds po4a/man/zh_TW/lzmainfo.1
+adds po4a/man/zh_TW/xz.1
+adds po4a/man/zh_TW/xzdec.1
+adds po4a/man/zh_TW/xzdiff.1
+adds po4a/man/zh_TW/xzgrep.1
+adds po4a/man/zh_TW/xzless.1
+adds po4a/man/zh_TW/xzmore.1
 adds po4a/xz-man.pot
 adds src/Makefile.in
 adds src/liblzma/Makefile.in

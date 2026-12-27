@@ -1535,7 +1535,7 @@ compare_tag = "xwayland-{version}"
 cpe = "cpe:2.3:a:tukaani:xz"
 repo = "https://github.com/tukaani-project/xz"
 tag = "v{version}"
-differs_because = "ChangeLog: the release writes the git log into it, where the tree has a pointer; its 20,940 lines were not read one by one (2026-11-01)"
+differs_because = "ChangeLog: the release writes the git log into it, where the tree has a pointer; its 20,940 lines were not read one by one (2026-11-01). po/lv.po (5.8.5): msgmerge during make dist updated POT-Creation-Date from 2026-08-15 to 2026-12-03 and reordered X-Bugs header line only; zero message changes, and build.sh configures --disable-nls (read 2026-12-27)"
 
 [zlib]
 cpe = "cpe:2.3:a:zlib:zlib"
