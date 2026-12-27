@@ -1,10 +1,9 @@
 # glibc and the Linux UAPI headers, built by pkg:gcc (R17). Headers in
 # include/, libraries and the loader in lib/: slibdir and rtlddir are
 # /lib, and there is no /lib64.
-# patches/: release/2.44/master from sourceware at 556261af (the 2.44 branch's
-# fixes, GLIBC-SA-2026-0015 to -0028 and -0030 among them, with glob's double
-# free, CVE-2026-126765, and IBM1390/IBM1399's over-read, CVE-2026-124024),
-# diffed from the glibc-2.44 tag.
+# patches/: release/2.44/master from sourceware at 21db70be (the 2.44 branch's
+# fixes, GLIBC-SA-2026-0015 to -0038 among them, including CVE-2026-121757,
+# CVE-2026-145112, CVE-2026-146837, CVE-2026-148716), diffed from the glibc-2.44 tag.
 T=x86_64-pc-linux-gnu
 tar -xf "$SRC/glibc-$VERSION.tar.xz"
 for p in "$FILES"/patches/*.patch; do
