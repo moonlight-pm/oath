@@ -6,23 +6,23 @@
 # glibc: JavaScriptCore, BoringSSL with its own roots, and the rest that
 # share/doc/bun/LICENSE.md lists are linked in. bin/bun holds every install
 # to a week and no lifecycle script (R57, R85); there is no bunx.
-version = "1.4.5"
+version = "1.5.0"
 license = "MIT AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND ISC AND Zlib AND Unicode-3.0"
 description = "Bun: a JavaScript runtime, bundler, test runner and package manager."
 home = "https://bun.sh/"
 category = "toolchain"
-purl = "pkg:github/oven-sh/bun@bun-v1.4.5"
+purl = "pkg:github/oven-sh/bun@bun-v1.5.0"
 build = ["python"]
 run = []
 
 [[source]]
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-baseline.zip"
-sha256 = "dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"
-sig = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/SHASUMS256.txt.asc"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip"
+sha256 = "95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+sig = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/SHASUMS256.txt.asc"
 key = "bun"
 
 [[source]]
-url = "https://raw.githubusercontent.com/oven-sh/bun/bun-v1.4.5/LICENSE.md"
-sha256 = "362fe32c954ec829240bd7429c53d705eef08c6bfa45ffc2d02005f857cba4dd"
+url = "https://raw.githubusercontent.com/oven-sh/bun/bun-v1.5.0/LICENSE.md"
+sha256 = "16f24303cf09bbea532339982d76693e126fc8baa86238279419fa86926eb1ff"
 file = "bun-LICENSE.md"
-unsigned = "a file of the bun-v1.4.5 tag, which is not signed"
+unsigned = "a file of the bun-v1.5.0 tag, which is not signed"
