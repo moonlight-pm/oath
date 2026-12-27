@@ -2,8 +2,8 @@
 # policy in share/dbus-1/system.d/ (pkg:dbus's system bus reads it from
 # this slot), its state in /var/lib/bluetooth and /etc/bluetooth its
 # configuration directory (none ships: the defaults serve). patches/:
-# Oath's backport for CVE-2026-156494 (AVRCP's media player list), until
-# upstream fixes it.
+# Oath's backports for CVE-2026-156494 (AVRCP's media player list) and
+# CVE-2026-159594 (ATT signed-write PDU length overflow), until upstream fixes them.
 tar -xf "$SRC/$SOURCES"
 cd "bluez-$VERSION"
 for p in "$FILES"/patches/*.patch; do
