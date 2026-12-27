@@ -1,19 +1,16 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source flex-2.6.4.tar.gz e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995
-tag v2.6.4 commit ab49343b08c933e32de8de78132649f9560a3727 tree 24ec67287f3745be8cd2a19a869c2ea1ef5205c3
-signed pgp E4B29C8D64885307
-same 238
-only-in-tag 10
-from automake 5
-from gettext 8
-from gnulib 16
-from libtool 3
+source flex-2.7.24.tar.gz d680ebfea5d955693cc0a61076962cac547403d79c041208677c4a98ffee749b
+tag v2.7.24 commit d4618086e8c5ce2e060006d145d635dd8309aeb8 tree d7defe2c3ab159c7549684676dd55cc15b42d235
+signed no
+same 421
+only-in-tag 27
+from automake 4
+from gettext 11
+from gnulib 20
+from libtool 4
 adds ChangeLog
 adds Makefile.in
 adds aclocal.m4
-adds build-aux/install-sh
-adds build-aux/ltmain.sh
-adds build-aux/mdate-sh
 adds configure
 adds doc/Makefile.in
 adds doc/flex.1
@@ -25,7 +22,7 @@ adds doc/version.texi
 adds examples/Makefile.in
 adds examples/fastwc/Makefile.in
 adds examples/manual/Makefile.in
-adds m4/libtool.m4
+adds po/bg.gmo
 adds po/ca.gmo
 adds po/da.gmo
 adds po/de.gmo
@@ -40,23 +37,27 @@ adds po/flex.pot
 adds po/fr.gmo
 adds po/ga.gmo
 adds po/hr.gmo
+adds po/ka.gmo
 adds po/ko.gmo
+adds po/lv.gmo
 adds po/nl.gmo
 adds po/pl.gmo
+adds po/pt.gmo
 adds po/pt_BR.gmo
 adds po/ro.gmo
 adds po/ru.gmo
 adds po/sr.gmo
 adds po/sv.gmo
 adds po/tr.gmo
+adds po/uk.gmo
 adds po/vi.gmo
 adds po/zh_CN.gmo
 adds po/zh_TW.gmo
+adds src/FlexLexer.h
 adds src/Makefile.in
 adds src/config.h.in
 adds src/parse.c
 adds src/parse.h
 adds src/scan.c
-adds src/skel.c
 adds tests/Makefile.in
 adds tools/Makefile.in
