@@ -33,11 +33,11 @@
     },
     {
       "id": "pkg:glibc",
-      "hash": "sha256-6b409c83c0d4a2290ff44653e5f53832dbab6e3955b269b827ce8e93dfcb8966"
+      "hash": "sha256-e0e9f620248a05c4d5d221f75d6360a8f78b4f976725d1b3cf929219449f349a"
     },
     {
       "id": "pkg:glibc-i386",
-      "hash": "sha256-ff9770c416f58fb8ef2323c934c4cb1c0b840b31c1dcc0a9f0fc1d1b45f172b7"
+      "hash": "sha256-9aaede702364af6867b2506c9f1b691efae96c224b59f68cd2e7fb12beddf68e"
     },
     {
       "id": "pkg:gmp",
@@ -101,7 +101,7 @@
     },
     {
       "id": "pkg:xz",
-      "hash": "sha256-449080873772868f09eacc3db3243ca5f4376920782f3c1c1199d0302646b33b"
+      "hash": "sha256-aed1b0cf4e2ac4fea0ec186027cccf48edc414754b7f4fa1845ad982296d359f"
     }
   ],
   "run_needs": [
