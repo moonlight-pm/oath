@@ -155,6 +155,9 @@ Overwrite this file when facts change; do not append a diary.
   via `sudo oath add ffmpeg`. Generation 251 (2026-12-26, Joshua's word, no reboot): `pkg:writ`
   `sha256-e709eac3c548` from `master@23dcdcfd` (`--no-box`, R99; remote providers OpenRouter +
   Gab AI, R100) from its head (signed by `oath@buccina`, recorded via `oath update --record`).
+  Generation 253 (2026-12-26, Joshua's word, no reboot): `pkg:codex` 0.180.0
+  `sha256-2049a56c0fe2` from `master@9e6bd972`, filed and built locally from its recipe
+  (7-day age gate waived by Joshua; Sigstore-verified); `codex --version` prints `codex-cli 0.180.0`.
   Before it, desk `42a8028ae7bf` (2026-11-12), generation 165; generations 157–159 that night applied `pkg:sola-projects`, `pkg:bun` and
   `pkg:sola-terminal`. Oath's agent sessions run in its checkout since 2026-11-12 (R39 as
   amended); builds and publishing stay on buccina. On 2026-11-15, at Joshua's word, two overlays
