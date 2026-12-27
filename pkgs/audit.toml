@@ -1242,6 +1242,7 @@ tag = "v{version}"
 "CVE-2021-32052" = "Django's URLValidator (the record), not CPython"
 "CVE-2020-29396" = "Odoo's sandbox (the record), not CPython"
 "CVE-2026-107784" = "tarfile's extraction filters taking a drive-relative path (C:foo) on Windows (the record's title and description, gh-161323): Oath builds CPython for Linux, where no such path exists"
+"CVE-2026-147483" = "http.client conflicting Content-Length response splitting (gh-163335): fixed in the pin by patches/upstream-CVE-2026-147483.patch (upstream 095a8c223ede)"
 
 [python-mako]
 cpe = "cpe:2.3:a:sqlalchemy:mako"

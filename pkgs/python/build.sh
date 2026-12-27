@@ -1,10 +1,14 @@
 # CPython, with its stdlib extensions as shared modules (lib-dynload):
 # ssl and hashlib against pkg:openssl (which trusts curl's CA bundle),
-# ctypes against pkg:libffi. Not built: those whose libraries Oath does
-# not have (SQLite, Tk). It finds its stdlib by its own path.
+# ctypes against pkg:libffi, pyexpat against pkg:expat. Not built: those
+# whose libraries Oath does not have (SQLite, Tk). It finds its stdlib by
+# its own path. patches/: upstream's 3.15 fix for CVE-2026-147483 (gh-163335).
 tar -xf "$SRC/$SOURCES"
 cd "Python-$VERSION"
-./configure --prefix=/ --without-ensurepip --disable-test-modules
+for p in "$FILES"/patches/*.patch; do
+	patch -p1 -i "$p"
+done
+./configure --prefix=/ --without-ensurepip --disable-test-modules --with-system-expat
 make -j"$JOBS"
 make install DESTDIR=/out
 # CPython compiles with -g, and its DWARF names the compiler's store
