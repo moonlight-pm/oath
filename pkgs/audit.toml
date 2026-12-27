@@ -1439,7 +1439,7 @@ tag = "v{version}"
 unchecked = "a tag for every patch, so it is always behind; its advisories are read from GitHub, with the patch that fixes each"
 
 [vim.not_affected]
-"CVE-2022-3705" = "fixed in 9.0.0805 (the record); Oath builds 9.2.1352"
+"CVE-2022-3705" = "fixed in 9.0.0805 (the record); Oath builds 9.2.1545"
 "GHSA-6mf5-6cf6-hf9c" = "Windows only (the advisory): job_start(), term_start() and system() with a List call CreateProcessW(), which searched the current directory first; fixed in 9.2.1421 (0602bcce). Oath builds vim for Linux, where they exec through PATH"
 
 [vulkan-headers]

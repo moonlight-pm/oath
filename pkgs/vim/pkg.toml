@@ -1,15 +1,15 @@
-version = "9.2.1352"
+version = "9.2.1545"
 license = "Vim"
 description = "Vim, the editor."
 home = "https://www.vim.org/"
 category = "base"
-purl = "pkg:github/vim/vim@v9.2.1352"
+purl = "pkg:github/vim/vim@v9.2.1545"
 build = ["ncurses"]
 run = ["ncurses"]
 
 [[source]]
-url = "https://github.com/vim/vim/archive/refs/tags/v9.2.1352.tar.gz"
-sha256 = "f491db14f8ef04f474e57dd7759347601442843163a57604dacd9132475b34e2"
+url = "https://github.com/vim/vim/archive/refs/tags/v9.2.1545.tar.gz"
+sha256 = "a67365aaa9442e071b50e2d94524b5eddc35bdff8d7ddeebf3137e84b17dd7b9"
 git = "https://github.com/vim/vim"
-tag = "v9.2.1352"
+tag = "v9.2.1545"
 key = "brabandt"
