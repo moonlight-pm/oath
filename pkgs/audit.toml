@@ -792,6 +792,7 @@ tag = "{version}"
 "CVE-2024-50612" = "in ogg_vorbis.c (the record): build.sh configures --disable-external-libs, so no Ogg or Vorbis"
 "CVE-2024-50613" = "in mpeg_l3_encode.c (the record): build.sh configures --disable-mpeg"
 "CVE-2025-56226" = "in mpeg_l3_encode.c (the record): build.sh configures --disable-mpeg"
+"CVE-2026-159355" = "CAF zero channels_per_frame divide-by-zero (#1241): fixed in the pin by patches/upstream-CVE-2026-159355.patch (upstream 36198b8e3d84)"
 
 [libudev-zero]
 names = ["libudev-zero"]
