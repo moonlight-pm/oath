@@ -238,9 +238,6 @@ repo = "https://github.com/openai/codex"
 tag = "rust-v{version}"
 no_compare = "the vendor's build, not its source: there is no tree to set it against"
 
-[codex.age_because]
-source = "Joshua asked for 0.180.0 (2026-12-26), waiving the 7-day age gate; Sigstore-verified"
-
 [coreutils]
 cpe = "cpe:2.3:a:gnu:coreutils"
 compare_repo = "https://git.savannah.gnu.org/git/coreutils.git"
@@ -480,6 +477,9 @@ tag = "releases/gcc-{version}"
 
 [gcc.not_affected]
 "CVE-2023-4039" = "-fstack-protector on AArch64 targets only (the record); Oath's GCC targets x86_64"
+"CVE-2026-95619" = "libstdc++ aligned new size_t overflow: fixed in the pin by patches/0001-libstdc++-aligned-new-overflow-CVE-2026-95619.patch (upstream d6f4bc858383)"
+"CVE-2026-102010" = "libstdc++ pbds binary heap use-after-free (PR127656): fixed in the pin by patches/0002-libstdc++-pbds-binary-heap-uaf-CVE-2026-102010.patch (upstream 4fcaf5b1154d)"
+"CVE-2026-159686" = "ARMv8.0-M/ARMv8.1-M Cortex-M Security Extensions (-mcmse) FPSCR leak across TrustZone-M (the record); Oath's GCC targets x86_64 and i386"
 
 [geos]
 cpe = "cpe:2.3:a:osgeo:geos"
