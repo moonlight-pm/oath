@@ -1986,8 +1986,8 @@
     "version": "9.2.1545",
     "license": "Vim",
     "by": "plan",
-    "plan": "sha256-0e8c6a3a9d594e910fa7c592285c948e40175eb0a9a3bcbe9fcf8a23fd462b9a",
-    "product": "sha256-4d1df3e59913da36c15501b54d171cc55b914edb5418ad7bba1191f0267db518",
+    "plan": "sha256-0439e462b0f689caf6486db76807e2ed8f2ebaf99aae159d7f614dc95173a5d8",
+    "product": "sha256-e1ed15ef740dc7ac35641b27b58094dadfd319e0fc7c0c18f52da25b428218c4",
     "run": [
       "ncurses"
     ]
