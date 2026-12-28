@@ -158,6 +158,15 @@ Overwrite this file when facts change; do not append a diary.
   Generation 253 (2026-12-26, Joshua's word, no reboot): `pkg:codex` 0.180.0
   `sha256-2049a56c0fe2` from `master@9e6bd972`, filed and built locally from its recipe
   (7-day age gate waived by Joshua; Sigstore-verified); `codex --version` prints `codex-cli 0.180.0`.
+  **Running now** (2026-12-28, Joshua's word): desk `7acf2829472d` (commit `1e7e8934`, generation
+  254, taken by `sudo oath update --confirm --keep pkg:sola-browser` and rebooted into Linux 7.3.10):
+  adds R101 zram swap (`host:local.zram` `"auto"`, 16 GiB zstd `/dev/zram0`), `CONFIG_PSI` /
+  `CONFIG_LRU_GEN`, native `svc:oom` (`pkg:oath` `sha256-71a4e415ba1b`), NVIDIA sleep preflight,
+  R95 (`pkg:nvidia` `sha256-bd7e3935902f`), R96 (`oath logs kernel`), R97, `pkg:claude-code`
+  `sha256-7029efc95e1a` (built locally from `plan:claude-code`), and the 2026-12-27/28 security
+  updates; preserves `pkg:sola-browser` `sha256-46a017a0e6ac` (`next@7bde01e4`) as an overlay
+  against the updated `pkg:cef` `59702e4ce978` and `pkg:mesa` `55b9b67a96b1`. Hand-made `svc:kmsg`
+  is still present and can now be removed since PID 1 runs R96.
   Before it, desk `42a8028ae7bf` (2026-11-12), generation 165; generations 157–159 that night applied `pkg:sola-projects`, `pkg:bun` and
   `pkg:sola-terminal`. Oath's agent sessions run in its checkout since 2026-11-12 (R39 as
   amended); builds and publishing stay on buccina. On 2026-11-15, at Joshua's word, two overlays
