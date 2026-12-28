@@ -89,6 +89,13 @@ not this kind. Do not add a Unix user kind — the accounts are always
   password set (`oath password`): it asks for that password first.
   `svc:login` sets it when given the password; `oath password --status`
   shows it.
+- `zram` — compressed swap in RAM (`zram`, zstd): `"auto"` (half of
+  RAM, capped at 16 GiB; the default when absent), `"off"`, or an
+  explicit binary size (`512M`, `4G`, `16GiB`, 16 MiB to 1 TiB). PID 1
+  configures `/dev/zram0` once at boot and sets `vm.swappiness=100` and
+  `vm.page-cluster=0` while active; a change takes effect at the next
+  boot. Actual `zram_status` reports observed capacity, swap usage,
+  compression and any boot error.
 
 ## Example
 

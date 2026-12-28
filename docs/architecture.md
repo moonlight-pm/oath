@@ -43,7 +43,8 @@ firmware ── ESP: EFI/BOOT/BOOTX64.EFI = oath-efi (menu, mark; the only loade
     tmpfs at /oath/status (status; no snapshot holds it)
     seed only if /oath/objects is missing; regenerate a missing INDEX.md;
       migrate a catalog from before R14 (old actual.json → applied.json)
-    under /oath/.lock: apply host, net (one-shot dhcpcd for dhcp), ssh
+    under /oath/.lock: apply host, set up zstd zram0 from host:local.zram (R101),
+      net (one-shot dhcpcd for dhcp), ssh
       from their applied specs (applied.json); discover dev:* from sysfs;
       mount the host:local.mounts whose disk is there (/home itself only
       here, else @home as the fallback; an NFS export waits for the task
@@ -95,7 +96,7 @@ btrfs
 
 ```
 /sbin/init → /lib/oath/init        same ELF as the initrd's /init
-/lib/oath/  serial-login, screen-login, sudo (setuid), login, dhcpcd.hook, backup-send, backup-daily;
+/lib/oath/  serial-login, screen-login, sudo (setuid), login, oom, dhcpcd.hook, backup-send, backup-daily;
             modprobe and net-lease are links to init (the kernel's module
             helper, and the DHCP script's lease recorder); seed/<profile>.json,
             the seed profiles as data (R72)
@@ -165,6 +166,7 @@ btrfs
 | `svc:serial` | `/lib/oath/serial-login` on ttyS0 (idles with no UART) | root (break-glass) |
 | `svc:screen` | `/lib/oath/screen-login` on tty1, then `zsh -l`; asks for the password first when `host:local.autologin` is off and one is set | `home` |
 | `svc:login` | `/lib/oath/login`: `home`'s password and the seat, on `/oath/run/login.sock` for `home` and root (R42, [login.md](specs/login.md)) | root |
+| `svc:oom` | `/oath/store/pkg/oath/live/lib/oath/oom`: PSI + `MemAvailable` early OOM guard, process-level, protecting core and service leaders (R101) | root |
 | `svc:time` | `/bin/chronyd -d` against `0`–`3.pool.ntp.org` | root, then `void` with `CAP_SYS_TIME` |
 | DHCP client | `dhcpcd -B … net0` with `/lib/oath/dhcpcd.hook`, supervised by PID 1 as `net:net0` | root (address, hook); its network processes `void` in `/var/empty`; renews the lease |
 | `oath mcp` | one per SSH connection that asks for it (`ssh -T home@<host> oath mcp`); not supervised, no port | `home`; each write tool runs `sudo -n oath --json …` |
@@ -204,7 +206,7 @@ everything else, unmounts NFS exports, syncs, unmounts `host:local.mounts`, lazi
 
 `oath` `power=sleep` (R84) does not involve PID 1: the apply arms each
 keyboard and mouse (`power/wakeup` up to its controller, put back after),
-writes
+preflights NVIDIA VRAM headroom against `/tmp` and `MemAvailable` (R101), writes
 `suspend` to `/proc/driver/nvidia/suspend` when NVIDIA's driver is in,
 then `mem` to `/sys/power/state`, which returns on wake; the kernel
 froze every other process, PID 1 too. Then `resume` to NVIDIA's file.
@@ -246,7 +248,7 @@ cargo make build [--profile base]
   pkg:oath: this tree + every crates.io crate in Cargo.lock → pkg:oath-src;
     `cargo build` with pkg:rust in the sandbox, static against glibc,
     linked by pkg:gcc → bin/oath,
-    lib/oath/{init,serial-login,screen-login,sudo,login}, lib/oath/seed/*.json,
+    lib/oath/{init,serial-login,screen-login,sudo,login,oom}, lib/oath/seed/*.json,
     boot/BOOTX64.EFI (oath-efi)
   kernel + modules from pkg:linux (pkgs/linux, a plan), vermagic checked
   every userspace pack (glibc, bash, coreutils, btrfs, openssh, …)

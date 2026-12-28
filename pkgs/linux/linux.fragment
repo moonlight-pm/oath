@@ -263,10 +263,13 @@ CONFIG_KVM_INTEL=m
 CONFIG_KVM_AMD=m
 
 # Compressed swap in RAM; overlay and FUSE filesystems (containers,
-# AppImages)
+# AppImages); memory pressure telemetry (PSI) for svc:oom and MGLRU reclaim.
 CONFIG_ZRAM=m
 CONFIG_ZRAM_BACKEND_ZSTD=y
 CONFIG_ZRAM_DEF_COMP_ZSTD=y
+CONFIG_PSI=y
+CONFIG_LRU_GEN=y
+CONFIG_LRU_GEN_ENABLED=y
 CONFIG_OVERLAY_FS=m
 CONFIG_FUSE_FS=m
 

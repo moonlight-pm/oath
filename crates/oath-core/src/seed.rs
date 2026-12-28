@@ -386,6 +386,7 @@ mod tests {
         assert_eq!(p.objects["svc:screen"]["user"], json!("home"));
         assert_eq!(p.objects["svc:rivulet"]["seat"], json!("desk"));
         assert_eq!(p.objects["svc:login"]["exec"], json!(["/lib/oath/login"]));
+        assert_eq!(p.objects["svc:oom"]["exec"], json!(["/oath/store/pkg/oath/live/lib/oath/oom"]));
         assert_eq!(p.objects["svc:rivulet"]["wants"], json!(["svc:seatd"]));
         let pkgs = p.present_pkgs();
         assert!(["rivulet", "seatd", "mesa", "bash"].iter().all(|n| pkgs.contains(&n.to_string())));

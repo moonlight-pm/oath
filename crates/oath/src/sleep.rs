@@ -7,9 +7,13 @@
 //! PID 1's default). After the wake, or when the kernel refuses, the
 //! driver resumes.
 
+use std::ffi::CString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
+use oath_core::zram::{mem_available_bytes, mem_total_bytes, GIB, MIB};
 use oath_core::{now_rfc3339, tel, Error, Result, Slept};
 use serde_json::json;
 
@@ -19,6 +23,9 @@ const MEM_SLEEP: &str = "/sys/power/mem_sleep";
 /// suspends writes `suspend` here first and `resume` after (its README,
 /// "Configuring Power Management Support").
 const NVIDIA: &str = "/proc/driver/nvidia/suspend";
+const NVIDIA_PARAMS: &str = "/proc/driver/nvidia/params";
+const NVIDIA_SMI: &str = "/bin/nvidia-smi";
+const NVIDIA_SMI_TIMEOUT: Duration = Duration::from_secs(2);
 
 pub fn sleep() -> Result<Slept> {
     let sys = Path::new("/sys");
@@ -30,6 +37,10 @@ pub fn sleep() -> Result<Slept> {
         ));
     }
     let state = chosen(&fs::read_to_string(MEM_SLEEP).unwrap_or_default());
+    let nvidia = Path::new(NVIDIA).exists();
+    if nvidia {
+        preflight_nvidia_sleep()?;
+    }
     let (armed, was) = arm_inputs(sys);
     let mut wake: Vec<String> = Vec::new();
     for (_, label) in &armed {
@@ -42,7 +53,6 @@ pub fn sleep() -> Result<Slept> {
         wake.push("net0".into());
     }
     let before = wake_counts(sys);
-    let nvidia = Path::new(NVIDIA).exists();
     if nvidia {
         if let Err(e) = fs::write(NVIDIA, "suspend") {
             let _ = fs::write(NVIDIA, "resume");
@@ -98,6 +108,190 @@ pub fn sleep() -> Result<Slept> {
         ));
     }
     Ok(Slept { state, at, woke, wake, woken_by })
+}
+
+/// Preflight NVIDIA suspend (R84): with `PreserveVideoMemoryAllocations=1`,
+/// NVIDIA copies used VRAM into its backing directory (`/tmp` by default, a
+/// tmpfs). Refuse cleanly before arming devices or suspending when either the
+/// backing filesystem or `MemAvailable` (for tmpfs) lacks room for used VRAM
+/// plus a safety margin, so suspend does not trip `svc:oom` mid-sleep.
+/// Fails open with a warning/telemetry if `nvidia-smi` is missing, malformed,
+/// or times out.
+fn preflight_nvidia_sleep() -> Result<()> {
+    let vram_used = match query_nvidia_vram_used() {
+        Ok(b) => b,
+        Err(why) => {
+            eprintln!("oath: sleep preflight skipped: {why}");
+            tel("oath", "sleep_preflight", json!({ "ok": true, "skipped": why }));
+            return Ok(());
+        }
+    };
+    let backing = fs::read_to_string(NVIDIA_PARAMS)
+        .ok()
+        .and_then(|s| nvidia_temp_path(&s))
+        .unwrap_or_else(|| "/tmp".to_string());
+    let (fs_avail, is_tmpfs) = match fs_space(&backing) {
+        Ok(v) => v,
+        Err(why) => {
+            eprintln!("oath: sleep preflight skipped: {backing}: {why}");
+            tel("oath", "sleep_preflight", json!({ "ok": true, "skipped": why }));
+            return Ok(());
+        }
+    };
+    let meminfo = fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let (Some(mem_total), Some(mem_avail)) =
+        (mem_total_bytes(&meminfo), mem_available_bytes(&meminfo))
+    else {
+        return Ok(());
+    };
+    check_nvidia_headroom(&backing, vram_used, fs_avail, is_tmpfs, mem_total, mem_avail)
+}
+
+fn check_nvidia_headroom(
+    backing: &str,
+    vram_used: u64,
+    fs_avail: u64,
+    is_tmpfs: bool,
+    mem_total: u64,
+    mem_avail: u64,
+) -> Result<()> {
+    let margin = (mem_total / 20).clamp(256 * MIB, 2 * GIB);
+    let needed = vram_used.saturating_add(margin);
+    if fs_avail < needed {
+        tel(
+            "oath",
+            "sleep_preflight",
+            json!({
+                "ok": false,
+                "reason": "backing_fs",
+                "backing": backing,
+                "vram_used": vram_used,
+                "needed": needed,
+                "fs_avail": fs_avail,
+            }),
+        );
+        return Err(Error::hint(
+            format!(
+                "could not sleep: NVIDIA needs {} MiB in {backing} to preserve {} MiB of GPU \
+                 memory (with {} MiB margin), but only {} MiB is free",
+                needed / MIB,
+                vram_used / MIB,
+                margin / MIB,
+                fs_avail / MIB,
+            ),
+            "close GPU-heavy apps or free space in the backing directory, then try again",
+        ));
+    }
+    if is_tmpfs && mem_avail < needed {
+        tel(
+            "oath",
+            "sleep_preflight",
+            json!({
+                "ok": false,
+                "reason": "mem_available",
+                "backing": backing,
+                "vram_used": vram_used,
+                "needed": needed,
+                "mem_avail": mem_avail,
+            }),
+        );
+        return Err(Error::hint(
+            format!(
+                "could not sleep: NVIDIA needs {} MiB of RAM for {backing} (tmpfs) to preserve \
+                 {} MiB of GPU memory (with {} MiB margin), but only {} MiB is available",
+                needed / MIB,
+                vram_used / MIB,
+                margin / MIB,
+                mem_avail / MIB,
+            ),
+            "close GPU-heavy or memory-heavy apps, then try again",
+        ));
+    }
+    Ok(())
+}
+
+/// Extract `TemporaryFilePath` from `/proc/driver/nvidia/params` when set.
+fn nvidia_temp_path(params: &str) -> Option<String> {
+    for line in params.lines() {
+        let Some(rest) = line.strip_prefix("TemporaryFilePath:") else { continue };
+        let val = rest.trim().trim_matches('"');
+        if !val.is_empty() && val != "(null)" {
+            return Some(val.to_string());
+        }
+    }
+    None
+}
+
+/// Parse `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits`
+/// (one integer MiB per GPU) into total bytes.
+fn parse_nvidia_vram_mib(out: &str) -> std::result::Result<u64, String> {
+    let mut total_mib: u64 = 0;
+    let mut count = 0usize;
+    for line in out.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let mib: u64 = line
+            .parse()
+            .map_err(|_| format!("unexpected nvidia-smi memory.used line {line:?}"))?;
+        total_mib = total_mib.checked_add(mib).ok_or_else(|| "VRAM sum overflow".to_string())?;
+        count += 1;
+    }
+    if count == 0 {
+        return Err("nvidia-smi reported no GPUs".into());
+    }
+    total_mib.checked_mul(MIB).ok_or_else(|| "VRAM bytes overflow".to_string())
+}
+
+fn query_nvidia_vram_used() -> std::result::Result<u64, String> {
+    let mut child = Command::new(NVIDIA_SMI)
+        .args(["--query-gpu=memory.used", "--format=csv,noheader,nounits"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("spawn {NVIDIA_SMI}: {e}"))?;
+    let deadline = Instant::now() + NVIDIA_SMI_TIMEOUT;
+    loop {
+        match child.try_wait().map_err(|e| format!("wait {NVIDIA_SMI}: {e}"))? {
+            Some(status) => {
+                if !status.success() {
+                    return Err(format!("{NVIDIA_SMI} exited with {status}"));
+                }
+                let out = child
+                    .wait_with_output()
+                    .map_err(|e| format!("read {NVIDIA_SMI} output: {e}"))?;
+                return parse_nvidia_vram_mib(&String::from_utf8_lossy(&out.stdout));
+            }
+            None => {
+                if Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let reap_until = Instant::now() + Duration::from_millis(200);
+                    while Instant::now() < reap_until {
+                        if matches!(child.try_wait(), Ok(Some(_)) | Err(_)) {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(20));
+                    }
+                    return Err(format!("{NVIDIA_SMI} timed out after 2 s"));
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+    }
+}
+
+/// Available bytes (`f_bavail * f_frsize`) and whether `path` is on tmpfs.
+fn fs_space(path: &str) -> std::result::Result<(u64, bool), String> {
+    let cpath = CString::new(path).map_err(|e| e.to_string())?;
+    let mut vfs: libc::statvfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statvfs(cpath.as_ptr(), &mut vfs) } != 0 {
+        return Err(std::io::Error::last_os_error().to_string());
+    }
+    let mut sfs: libc::statfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statfs(cpath.as_ptr(), &mut sfs) } != 0 {
+        return Err(std::io::Error::last_os_error().to_string());
+    }
+    let avail = (vfs.f_bavail as u64).saturating_mul(vfs.f_frsize as u64);
+    let is_tmpfs = sfs.f_type == libc::TMPFS_MAGIC;
+    Ok((avail, is_tmpfs))
 }
 
 /// The bracketed choice in `/sys/power/mem_sleep` (`s2idle [deep]`).
@@ -226,6 +420,30 @@ mod tests {
     fn the_bracketed_state_is_the_one_used() {
         assert_eq!(chosen("s2idle [deep]\n"), "deep");
         assert_eq!(chosen("[s2idle]\n"), "s2idle");
+    }
+
+    #[test]
+    fn nvidia_sleep_preflight_parses_and_checks_headroom() {
+        assert_eq!(parse_nvidia_vram_mib("16106\n"), Ok(16106 * MIB));
+        assert_eq!(parse_nvidia_vram_mib("1000\n2500\n"), Ok(3500 * MIB));
+        assert!(parse_nvidia_vram_mib("").is_err());
+        assert!(parse_nvidia_vram_mib("N/A\n").is_err());
+
+        assert_eq!(nvidia_temp_path("TemporaryFilePath: \"\"\n"), None);
+        assert_eq!(nvidia_temp_path("TemporaryFilePath: \"/var/tmp\"\n"), Some("/var/tmp".into()));
+
+        // novus-like: 128 GiB RAM -> margin 2 GiB; 16106 MiB VRAM -> needs 18154 MiB
+        let ram = 128 * GIB;
+        let vram = 16106 * MIB;
+        assert!(check_nvidia_headroom("/tmp", vram, 63 * GIB, true, ram, 75 * GIB).is_ok());
+        // Low /tmp space refuses
+        let e = check_nvidia_headroom("/tmp", vram, 10 * GIB, true, ram, 75 * GIB).unwrap_err();
+        assert!(e.to_string().contains("in /tmp"), "{e}");
+        // Low MemAvailable on tmpfs refuses
+        let e = check_nvidia_headroom("/tmp", vram, 63 * GIB, true, ram, 12 * GIB).unwrap_err();
+        assert!(e.to_string().contains("of RAM for /tmp"), "{e}");
+        // Non-tmpfs backing does not fail on MemAvailable
+        assert!(check_nvidia_headroom("/var/tmp", vram, 63 * GIB, false, ram, 12 * GIB).is_ok());
     }
 
     #[test]

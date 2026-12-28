@@ -1273,16 +1273,16 @@
     "version": "7.3.10",
     "license": "GPL-2.0-only WITH Linux-syscall-note",
     "by": "plan",
-    "plan": "sha256-9025648ada8823ce5da3a9b17eb2cbcfc81af1ad093a75b522cd2d7a24438de7",
-    "product": "sha256-01f7ddcc2639cab652ab6c85ff37bbd404210720ffa48c4e03d7920a48be830f",
+    "plan": "sha256-e645dbb56ba81aa95460ce7245c0ce0a4030d5ca11e07e6c489961a8288ca163",
+    "product": "sha256-5b14b149dd97a0002916288f6483d7b5e115728c9439391340aa5c6c5694f82b",
     "run": []
   },
   "linux-build": {
     "version": "7.3.10",
     "license": "GPL-2.0-only WITH Linux-syscall-note",
     "by": "plan",
-    "plan": "sha256-1485332c56c6e8f4de3527680bb4bafc6181704393773c4104474a3e8c824c34",
-    "product": "sha256-5bd3fcaa3f77f4b0c84f714393f77b379b60caae25314f80d7a36f27c70e71e0",
+    "plan": "sha256-66ef7d547285bb03e81e40a8fddc2decfcf3583c6fd3c918da66021037c869fb",
+    "product": "sha256-5f8b12000ea274c1bfe4e0f222d8c790854db28494da3675d7e01ad432c6dcae",
     "run": [
       "elfutils"
     ]
@@ -1487,8 +1487,8 @@
     "version": "595.104.02",
     "license": "LicenseRef-NVIDIA-Driver",
     "by": "plan",
-    "plan": "sha256-243a4221c4414464d6a957c87c0c4edd10d4365fdab5437ab37e895fc47a65d6",
-    "product": "sha256-99d74044e29c8464f1a0818ec86bb6f0bb524fea5473c27510a4aca5ef5ddf37",
+    "plan": "sha256-62f4a2e09b07ee7669bd083145e10959ebf5982b3260b09b6cc681c0aeb96e96",
+    "product": "sha256-bd7e3935902f2c4c266b9d6863172fe90ce504b0770564dcb7a02a591a459297",
     "run": [
       "gcc",
       "libdrm",

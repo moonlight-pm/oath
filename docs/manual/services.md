@@ -13,6 +13,7 @@ The `base` profile:
 | `svc:serial` | `/lib/oath/serial-login` | enabled, `restart=always` | Root shell on the serial console (`ttyS0` / `hvc0`). With no UART it idles and logs `no serial console`. Do not disable it unless you have another way in. |
 | `svc:screen` | `/lib/oath/screen-login`, `user: home` | enabled, `restart=always` | Login shell as `home` on the screen and keyboard (tty1); `sudo` for root. The screen shows it once the display driver loads. On a desk it has `seat: console`: it is `held` while the desk has the seat (tty1) and runs when the console has it. |
 | `svc:login` | `/lib/oath/login` | enabled, `restart=always` | Keeps `home`'s password, hashed, and who has the seat; answers on `/oath/run/login.sock`. `oath password` and `oath desk` ask it ([Using](using.md#the-password-and-the-seat)). With `host:local.autologin` false the console checks the password with it, and while it is down waits and opens no shell. |
+| `svc:oom` | `/oath/store/pkg/oath/live/lib/oath/oom` | enabled, `restart=always` | Early out-of-memory guard (R101): watches memory PSI stalls and `MemAvailable`, protects core services and service leaders via the live catalog, and terminates one runaway process before thrashing freezes the machine. `oath logs svc:oom`. |
 | `svc:sshd` | `/bin/sshd -D -e` (OpenSSH) | enabled, `restart=always`, `keep_children` | Keys in `ssh:local`; `/etc/ssh/sshd_config` comes from `host:local`. Passwords and root login off. Restarting it keeps open sessions. |
 | `svc:time` | `/bin/chronyd -d` against `0`–`3.pool.ntp.org` | enabled, `restart=always` | Keeps the clock (see [Network](network.md)); runs as `void` after start-up. |
 
@@ -47,7 +48,9 @@ At boot PID 1 mounts the floor, switch_roots into the root subvolume
 the first boot that lacks one, so each machine has its own), mounts the
 btrfs top level at `/oath/run/fs`, `@home` at `/home` when the
 install made one, `@work` at `/work` and a tmpfs at `/oath/status`, sets the
-hostname from `host:local`, loads the drivers its devices ask for, brings up
+hostname from `host:local`, loads the drivers its devices ask for, sets up
+`/dev/zram0` swap from `host:local.zram` (`"auto"` = half of RAM capped at
+16 GiB, zstd, `vm.swappiness=100`, `vm.page-cluster=0`), brings up
 `net:net0`, refreshes `dev:*`, mounts `host:local.mounts`, writes `ssh:local`
 keys, then starts every enabled service in `wants` order (and the DHCP client,
 see [Network](network.md)). Host, network and keys come from what was

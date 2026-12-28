@@ -34,6 +34,7 @@ mod svc_order;
 mod svc_run;
 mod tel;
 pub mod update;
+pub mod zram;
 
 pub use catalog::{
     copy_objects, diff_values, status_path, Catalog, CatalogLock, Drift, Object, Verified,
@@ -47,7 +48,7 @@ pub use kinds::{
     Cell, CellActual, Dev, DevActual, DhcpLease, Host, HostPower, Meta, Mount, Net, Pkg, PkgActual,
     PkgAdvisory, PkgComponent, PkgNeed, PkgRealization, PkgSource, PkgVerified, Plan, PlanActual, Snap, Ssh,
     SshActual,
-    Svc, SvcActual, SvcRestart, SvcSeat, SvcUser,
+    Svc, SvcActual, SvcRestart, SvcSeat, SvcUser, ZramStatus,
 };
 pub use layout::{
     boot_subvol, boot_subvol_name, gen_subvol_name, parse_boot_subvol, parse_gen_subvol,

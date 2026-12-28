@@ -107,8 +107,8 @@ Desired is what the owner is staging; PID 1 never reads it while an
 
 The base profile seeds `svc:serial` (root shell on the serial console;
 it idles on a machine with no UART), `svc:screen` (a login shell as
-`home` on tty1, the screen and keyboard; R15), `svc:sshd`, and
-`svc:time`. The `desk` profile (R20) adds `svc:seatd` (root) and
+`home` on tty1, the screen and keyboard; R15), `svc:login` (R42),
+`svc:oom` (early OOM guard, R101), `svc:sshd`, and `svc:time`. The `desk` profile (R20) adds `svc:seatd` (root) and
 `svc:rivulet` (as `home`, wanting `svc:seatd`) and sets `svc:screen`
 `enabled: false`: the compositor owns the display. Services start
 before the deferred display modules load; rivulet waits up to 10 s for
@@ -141,9 +141,10 @@ execs.
    siblings of `@`.
 5. Seed only if `/oath/objects` is missing; regenerate a missing
    `INDEX.md`. Take the catalog lock for the boot-time writes.
-6. Converge `host:local`, `net:net0` and `ssh:local` from their applied
-   spec (`applied.json`), not from pending desired; discover `dev:*`
-   and mount the `host:local.mounts` whose disk is there.
+6. Converge `host:local`, set up `/dev/zram0` swap from `host:local.zram`
+   (R101; skipped on re-exec), converge `net:net0` and `ssh:local` from
+   their applied spec (`applied.json`), not from pending desired; discover
+   `dev:*` and mount the `host:local.mounts` whose disk is there.
    Release the lock.
 7. Listen on `/oath/run/init.sock`, then start enabled services in
    `wants` order (and the DHCP client, below).

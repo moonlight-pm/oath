@@ -229,7 +229,7 @@ pub fn build(root: &Path, out: &Path, tools: &Tools, profile: &str) -> Result<Ou
     ] {
         fs::create_dir_all(stage.join(d))?;
     }
-    for n in ["init", "serial-login", "screen-login", "sudo", "login"] {
+    for n in ["init", "serial-login", "screen-login", "sudo", "login", "oom"] {
         copy_file(&lib.join(n), &stage.join("lib/oath").join(n))?;
     }
     // The seed profiles (R72): `oath seed`, and PID 1 for a machine with no
@@ -242,6 +242,7 @@ pub fn build(root: &Path, out: &Path, tools: &Tools, profile: &str) -> Result<Ou
     chmod_exec(&stage.join("lib/oath/serial-login"))?;
     chmod_exec(&stage.join("lib/oath/screen-login"))?;
     chmod_exec(&stage.join("lib/oath/login"))?;
+    chmod_exec(&stage.join("lib/oath/oom"))?;
     chmod_exec(&stage.join(&oath_core::DHCP_HOOK[1..]))?;
     chmod_exec(&stage.join("lib/oath/backup-send"))?;
     chmod_exec(&stage.join("lib/oath/backup-daily"))?;

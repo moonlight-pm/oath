@@ -406,9 +406,24 @@ impl Catalog {
         let mut meta: Meta = read_json(&dir.join("meta.json"))?;
         let desired: Value = read_json(&dir.join("desired.json"))?;
         // Not observed yet: null. A catalog from before R14 kept it here.
-        let actual: Value = read_json(&status_path(&self.root, id))
+        let mut actual: Value = read_json(&status_path(&self.root, id))
             .or_else(|_| read_json(&dir.join("actual.json")))
             .unwrap_or(Value::Null);
+        if id.kind == KIND_HOST
+            && id.name == "local"
+            && self.root == Path::new(crate::DEFAULT_ROOT)
+            && actual.is_object()
+        {
+            let mut z = crate::zram::observe(Path::new("/sys"), Path::new("/proc"));
+            if !z.active {
+                if let Some(err) = actual.pointer("/zram_status/error").and_then(Value::as_str) {
+                    z.error = Some(err.to_string());
+                }
+            }
+            if let Ok(v) = serde_json::to_value(z) {
+                actual["zram_status"] = v;
+            }
+        }
         let obj = Object { id: id.clone(), meta: meta.clone(), desired, actual };
         meta.status = if dir.join(REMOVE_MARK).exists() {
             "removing".into()
@@ -1187,6 +1202,15 @@ impl Catalog {
                         return Err(Error::hint(format!("{id}: mounts: {why}"), hint()));
                     }
                 }
+                if doc.get("zram_status").is_some() {
+                    return Err(Error::hint(
+                        format!("{id}: zram_status is observed by the machine, not set"),
+                        hint(),
+                    ));
+                }
+                if let Err(why) = crate::zram::parse_spec(&h.zram) {
+                    return Err(Error::hint(format!("{id}: zram: {why}"), hint()));
+                }
             }
             KIND_SVC => {
                 let s: Svc = serde_json::from_value(doc.clone()).map_err(bad)?;
@@ -1415,6 +1439,7 @@ impl Catalog {
         let applied = match id.kind.as_str() {
             KIND_HOST => {
                 let mut host: Host = serde_json::from_value(desired)?;
+                host.zram_status = None;
                 let reboot = host.power == HostPower::Reboot;
                 let halt = host.power == HostPower::Halt;
                 let sleep = host.power == HostPower::Sleep;

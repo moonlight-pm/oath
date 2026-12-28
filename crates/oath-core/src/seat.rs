@@ -302,6 +302,8 @@ mod tests {
             module_options: BTreeMap::new(),
             seat_hid: Vec::new(),
             autologin: true,
+            zram: crate::zram::DEFAULT_SPEC.into(),
+            zram_status: None,
         };
         host.hosts.insert("novus".into(), "10.0.0.5".into());
         host.hosts.insert("nas".into(), "fd00::12".into());
@@ -329,6 +331,8 @@ mod tests {
             module_options: BTreeMap::new(),
             seat_hid: Vec::new(),
             autologin: true,
+            zram: crate::zram::DEFAULT_SPEC.into(),
+            zram_status: None,
         };
         assert_eq!(login_env(&host).get("TZ").map(String::as_str), Some("MST7MDT"));
         host.env.insert("TZ".into(), "UTC".into());

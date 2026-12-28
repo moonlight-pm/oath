@@ -270,6 +270,7 @@ fn real_main() -> Result<(), String> {
     // firmware_fb_live() would load amdgpu and hang the NIC forever.
     splash::say("Loading drivers");
     load_modules(true);
+    setup_zram();
     splash::say("Starting the network");
     apply_net();
     // The inventory is what sysfs has (net0 is named by now).
@@ -1285,9 +1286,160 @@ fn apply_host() {
         module_options: host.module_options,
         seat_hid: host.seat_hid,
         autologin: host.autologin,
+        zram: host.zram,
+        zram_status: None,
     };
     let _ = oath_core::write_json(&status(&id), &actual);
     let _ = cat.write_index();
+}
+
+/// Set up `/dev/zram0` compressed swap (zstd) once at boot from the applied
+/// `host:local.zram` (`"auto"`, `"off"`, or explicit size). Never resets an
+/// active swap and never runs on a PID 1 re-exec or panic resume (R73).
+fn setup_zram() {
+    let id = ObjectId::new("host", "local");
+    let spec_str = Catalog::open(DEFAULT_ROOT)
+        .ok()
+        .and_then(|cat| {
+            let obj = cat.get(&id).ok()?;
+            applied::<Host>(&cat, &obj).map(|h| h.zram)
+        })
+        .unwrap_or_else(|| oath_core::zram::DEFAULT_SPEC.to_string());
+    let spec = match oath_core::zram::parse_spec(&spec_str) {
+        Ok(s) => s,
+        Err(e) => {
+            log(&format!("zram: invalid spec {spec_str:?}: {e}; using auto"));
+            oath_core::zram::ZramSpec::Auto
+        }
+    };
+    if spec == oath_core::zram::ZramSpec::Off {
+        record_zram_status(oath_core::zram::observe(Path::new("/sys"), Path::new("/proc")));
+        log("zram: off");
+        tel("init", "zram", json!({ "active": false, "spec": "off" }));
+        return;
+    }
+    let swaps = fs::read_to_string("/proc/swaps").unwrap_or_default();
+    if oath_core::zram::swap_used_bytes(&swaps, oath_core::zram::DEVICE).is_some() {
+        record_zram_status(oath_core::zram::observe(Path::new("/sys"), Path::new("/proc")));
+        return;
+    }
+    match activate_zram(spec) {
+        Ok(size) => {
+            let st = oath_core::zram::observe(Path::new("/sys"), Path::new("/proc"));
+            log(&format!(
+                "zram: {} active ({} MiB, {}, swappiness={}, page-cluster={})",
+                oath_core::zram::DEVICE,
+                size / oath_core::zram::MIB,
+                if st.algorithm.is_empty() { oath_core::zram::ALGORITHM } else { &st.algorithm },
+                oath_core::zram::SWAPPINESS,
+                oath_core::zram::PAGE_CLUSTER,
+            ));
+            tel(
+                "init",
+                "zram",
+                json!({
+                    "active": true,
+                    "spec": spec_str,
+                    "disksize": size,
+                    "algorithm": st.algorithm,
+                }),
+            );
+            record_zram_status(st);
+        }
+        Err(e) => {
+            log(&format!("zram: {e}"));
+            tel("init", "zram", json!({ "active": false, "spec": spec_str, "err": e }));
+            let mut st = oath_core::zram::observe(Path::new("/sys"), Path::new("/proc"));
+            st.error = Some(e);
+            record_zram_status(st);
+        }
+    }
+}
+
+fn activate_zram(spec: oath_core::zram::ZramSpec) -> Result<u64, String> {
+    let meminfo =
+        fs::read_to_string("/proc/meminfo").map_err(|e| format!("read /proc/meminfo: {e}"))?;
+    let mem_total = oath_core::zram::mem_total_bytes(&meminfo)
+        .ok_or_else(|| "MemTotal missing from /proc/meminfo".to_string())?;
+    let size = oath_core::zram::resolve_size(spec, mem_total)?
+        .ok_or_else(|| "zram is off".to_string())?;
+
+    let zsys = Path::new("/sys/block/zram0");
+    if !zsys.is_dir() {
+        let idx = modules::Index::open(&modules::base())
+            .ok_or_else(|| format!("no module index in {}", modules::base().display()))?;
+        idx.load("zram", &mut std::collections::HashSet::new())
+            .map_err(|e| format!("load zram module: {e}"))?;
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while !(zsys.join("disksize").exists() && Path::new(oath_core::zram::DEVICE).exists()) {
+            if Instant::now() >= deadline {
+                return Err("zram0 device did not appear after loading zram".into());
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+    let cur_size = fs::read_to_string(zsys.join("disksize"))
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .unwrap_or(0);
+    if cur_size > 0 {
+        let _ = fs::write(zsys.join("reset"), "1\n");
+    }
+    if let Err(e) = fs::write(zsys.join("comp_algorithm"), format!("{}\n", oath_core::zram::ALGORITHM))
+    {
+        log(&format!("zram: comp_algorithm {}: {e} (keeping kernel default)", oath_core::zram::ALGORITHM));
+    }
+    fs::write(zsys.join("disksize"), format!("{size}\n"))
+        .map_err(|e| format!("write zram0/disksize ({size}): {e}"))?;
+
+    let reset = || {
+        let _ = fs::write(zsys.join("reset"), "1
+");
+    };
+    let mk = Command::new("/bin/mkswap")
+        .args(["-q", oath_core::zram::DEVICE])
+        .output()
+        .map_err(|e| {
+            reset();
+            format!("run mkswap: {e}")
+        })?;
+    if !mk.status.success() {
+        reset();
+        let msg = String::from_utf8_lossy(&mk.stderr).trim().to_string();
+        return Err(format!("mkswap failed: {msg}"));
+    }
+    let on = Command::new("/bin/swapon")
+        .args(["-p", "100", oath_core::zram::DEVICE])
+        .output()
+        .map_err(|e| {
+            reset();
+            format!("run swapon: {e}")
+        })?;
+    if !on.status.success() {
+        reset();
+        let msg = String::from_utf8_lossy(&on.stderr).trim().to_string();
+        return Err(format!("swapon failed: {msg}"));
+    }
+    if let Err(e) =
+        fs::write("/proc/sys/vm/swappiness", format!("{}\n", oath_core::zram::SWAPPINESS))
+    {
+        log(&format!("zram: vm.swappiness: {e}"));
+    }
+    if let Err(e) =
+        fs::write("/proc/sys/vm/page-cluster", format!("{}\n", oath_core::zram::PAGE_CLUSTER))
+    {
+        log(&format!("zram: vm.page-cluster: {e}"));
+    }
+    Ok(size)
+}
+
+fn record_zram_status(st: oath_core::ZramStatus) {
+    let id = ObjectId::new("host", "local");
+    let path = status(&id);
+    if let Ok(mut actual) = oath_core::read_json::<Host>(&path) {
+        actual.zram_status = Some(st);
+        let _ = oath_core::write_json(&path, &actual);
+    }
 }
 
 /// Mount what `host:local.mounts` names and is plugged in: at boot once

@@ -25,6 +25,10 @@ path = "src/bin/sudo.rs"
 name = "login"
 path = "src/bin/login.rs"
 
+[[bin]]
+name = "oom"
+path = "src/bin/oom.rs"
+
 [dependencies]
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 oath-core = { path = "../oath-core" }

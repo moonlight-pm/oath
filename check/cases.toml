@@ -1145,6 +1145,62 @@ EOF
 export HOME=$d TMPDIR=$d XDG_RUNTIME_DIR=/run/user/1 WAYLAND_DISPLAY=$(ls /run/user/1 | grep -m1 '^wayland-[0-9]*$'); unset DISPLAY XDG_CONFIG_HOME; timeout 150 blender --factory-startup -P $d/win.py 2>&1 | grep -E 'BACKEND|WINDOW|FAILED|Saved|rror'; rm -rf $d''', expect = ["BACKEND VULKAN", "viewport.png'", "eevee.png'", "WINDOW True RENDERED BLENDER_EEVEE"], reject = ["FAILED", "llvmpipe", "lavapipe"], timeout = 180 },
 ]
 
+[[case]]
+name = "zram-swap"
+about = "PID 1 enables zstd zram swap by default at boot with vm.swappiness=100 and vm.page-cluster=0, exposes live zram_status on host:local, enables PSI and MGLRU in the kernel, and honours host:local.zram overrides across reboots."
+steps = [
+  { run = "cat /proc/swaps && cat /sys/block/zram0/comp_algorithm && printf 'swappiness=%s page-cluster=%s\\n' \"$(cat /proc/sys/vm/swappiness)\" \"$(cat /proc/sys/vm/page-cluster)\" && test -r /proc/pressure/memory && lru=$(cat /sys/kernel/mm/lru_gen/enabled) && [ \"$lru\" != \"0x0000\" ] && echo MGLRU_ON=$lru && oath --json get host:local", expect = ["/dev/zram0", "[zstd]", "swappiness=100 page-cluster=0", "MGLRU_ON=", "\"active\": true", "\"algorithm\": \"zstd\""] },
+  { run = "sudo oath set host:local zram=0G 2>&1; sudo oath set host:local zram=15M 2>&1; sudo oath set host:local zram=4GB 2>&1; true", expect = ["is not auto, off, or a size", "must be between 16 MiB and 1 TiB"] },
+  { run = "sudo oath set host:local zram=128M && sudo oath apply host:local 2>&1", expect = ["zram is 128M from the next boot", "applied generation"] },
+  { reboot = "catalog" },
+  { run = "cat /sys/block/zram0/disksize && oath --json get host:local", expect = ["134217728", "\"active\": true", "\"disksize\": 134217728"] },
+  { run = "sudo oath set host:local zram=off && sudo oath apply host:local 2>&1", expect = ["zram is off from the next boot"] },
+  { reboot = "catalog" },
+  { run = "cat /proc/swaps && oath --json get host:local", expect = ["\"active\": false"], reject = ["/dev/zram0"] },
+  { run = "sudo oath undo && sudo oath undo", expect = ["undid to generation"] },
+  { reboot = "catalog" },
+  { run = "cat /proc/swaps && oath diff", expect = ["/dev/zram0", "in-sync"] },
+]
+
+[[case]]
+name = "oom-guard"
+about = "svc:oom runs with oom_score_adj=-1000 and PSI enabled, sacrifices an incompressible runaway child (even one ignoring SIGTERM) before the VM freezes, protects the service leader and sibling process, and logs the intervention to oath logs svc:oom."
+steps = [
+  { run = "p=$(oath get svc:oom | awk '/^  pid:/ {print $2; exit}') && test -n \"$p\" && printf 'adj=%s\\n' \"$(cat /proc/$p/oom_score_adj)\" && oath logs svc:oom -n 20", expect = ["adj=-1000", "oom: watching", "psi=on"] },
+  { run = '''cat >/tmp/hog.sh <<'EOF'
+#!/bin/sh
+sleep 86400 &
+echo $! >/tmp/oom-sib
+(trap "" TERM; base64 /dev/urandom | exec gawk '{ a[NR] = $0 }') &
+exec sleep 86400
+EOF
+chmod 755 /tmp/hog.sh
+sudo oath new svc:hog-parent --from-json '{"exec":["/tmp/hog.sh"],"wants":[],"restart":"always","enabled":true,"user":"home"}' && sudo oath apply svc:hog-parent
+hog=""
+for i in $(seq 1 20); do
+  hog=$(pgrep -x gawk | head -n1)
+  [ -n "$hog" ] && break
+  sleep 0.2
+done
+test -n "$hog" && echo "HOG_PID=$hog"
+for i in $(seq 1 60); do
+  if ! kill -0 "$hog" 2>/dev/null && oath logs svc:oom -n 50 | grep -q "pid=$hog "; then
+    echo OOM_KILLED
+    break
+  fi
+  sleep 1
+done
+! kill -0 "$hog" 2>/dev/null && echo HOG_GONE
+main=$(oath get svc:hog-parent | awk '/^  pid:/ {print $2; exit}')
+restarts=$(oath get svc:hog-parent | awk '/^  restarts:/ {print $2; exit}')
+sib=$(cat /tmp/oom-sib)
+test -n "$main" && kill -0 "$main" && echo MAIN_ALIVE
+test -n "$sib" && kill -0 "$sib" && echo SIB_ALIVE
+echo "RESTARTS=$restarts"
+oath logs svc:oom -n 50''', expect = ["HOG_PID=", "OOM_KILLED", "HOG_GONE", "MAIN_ALIVE", "SIB_ALIVE", "RESTARTS=0", "comm=\"gawk\"", "svc=svc:hog-parent"], reject = ["failed:"], timeout = 120 },
+  { run = "sudo oath rm svc:hog-parent && sudo oath apply && rm -f /tmp/hog.sh /tmp/oom-sib && oath diff", expect = ["in-sync"] },
+]
+
 # ---- Known gaps (acceptance tests for later phases) ------------------
 #
 # None today. Add a case with `gap = "phase N: …"` when a defect is found

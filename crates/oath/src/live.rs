@@ -333,7 +333,23 @@ impl ApplyHooks for Live {
                 }
                 tel("oath", "seat_hid", json!({ "ids": desired.seat_hid, "nodes": nodes }));
             }
+            if previous.map_or(oath_core::zram::DEFAULT_SPEC, |p| p.zram.as_str()) != desired.zram {
+                eprintln!("host:local: zram is {} from the next boot", desired.zram);
+            }
         }
+        let zram_status = (self.catalog_root == Path::new(oath_core::DEFAULT_ROOT)).then(|| {
+            let mut z = oath_core::zram::observe(Path::new("/sys"), Path::new("/proc"));
+            if !z.active {
+                let status_file =
+                    oath_core::status_path(&self.catalog_root, &ObjectId::new("host", "local"));
+                if let Ok(prev) = oath_core::read_json::<serde_json::Value>(&status_file) {
+                    if let Some(err) = prev.pointer("/zram_status/error").and_then(|v| v.as_str()) {
+                        z.error = Some(err.to_string());
+                    }
+                }
+            }
+            z
+        });
         Ok(Host {
             hostname: desired.hostname.clone(),
             power: HostPower::Run,
@@ -347,6 +363,8 @@ impl ApplyHooks for Live {
             module_options: desired.module_options.clone(),
             seat_hid: desired.seat_hid.clone(),
             autologin: desired.autologin,
+            zram: desired.zram.clone(),
+            zram_status,
         })
     }
 

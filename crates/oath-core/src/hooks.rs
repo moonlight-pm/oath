@@ -170,6 +170,8 @@ impl ApplyHooks for NullHooks {
             module_options: desired.module_options.clone(),
             seat_hid: desired.seat_hid.clone(),
             autologin: desired.autologin,
+            zram: desired.zram.clone(),
+            zram_status: None,
         })
     }
     fn notify_init(&self) -> Result<()> {

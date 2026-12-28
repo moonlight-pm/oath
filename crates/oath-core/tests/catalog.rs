@@ -72,6 +72,8 @@ impl ApplyHooks for MemHooks {
             module_options: desired.module_options.clone(),
             seat_hid: desired.seat_hid.clone(),
             autologin: desired.autologin,
+            zram: desired.zram.clone(),
+            zram_status: None,
         })
     }
     fn notify_init(&self) -> Result<()> {
@@ -198,9 +200,10 @@ fn seed_lists_host() {
     }
     // Devices are discovered on the machine, not seeded.
     assert!(!ids.iter().any(|i| i.starts_with("dev:")), "{ids:?}");
-    // 6 svc and host, 38 packages, four recipes (two packages and a plan
+    // 7 svc and host, 38 packages, four recipes (two packages and a plan
     // each), net:net0, ssh:local, snap:current.
-    assert_eq!(ids.len(), 60, "{ids:?}");
+    assert!(ids.iter().any(|i| i == "svc:oom"), "{ids:?}");
+    assert_eq!(ids.len(), 61, "{ids:?}");
     let idx = cat.index_text().unwrap();
     assert!(idx.contains("You are on **Oath**"));
     assert!(idx.contains("`pkg`"));
@@ -1071,6 +1074,31 @@ fn host_seat_hid_lists_vendor_and_product() {
     set(&cat, "host:local", "seat_hid", json!(["3554:F510"])).unwrap();
     cat.apply(None, false, &Actor::unknown(), &hooks).unwrap();
     assert_eq!(cat.get(&id).unwrap().actual["seat_hid"], json!(["3554:F510"]));
+    assert!(cat.diff(Some(&id)).unwrap().is_empty());
+}
+
+#[test]
+fn host_zram_validates_and_applies() {
+    let (d, cat) = tmp();
+    let hooks = MemHooks::new(d.path().to_path_buf());
+    let id: ObjectId = "host:local".parse().unwrap();
+    // Absent in seed: no drift until set.
+    assert!(cat.get(&id).unwrap().desired.get("zram").is_none());
+    for bad in [json!(""), json!("0G"), json!("15M"), json!("1025G"), json!("4GB"), json!("AUTO")] {
+        assert!(set(&cat, "host:local", "zram", bad.clone()).is_err(), "{bad}");
+    }
+    assert!(set(&cat, "host:local", "zram_status", json!({})).is_err());
+    set(&cat, "host:local", "zram", json!("4G")).unwrap();
+    cat.apply(None, false, &Actor::unknown(), &hooks).unwrap();
+    assert_eq!(cat.get(&id).unwrap().actual["zram"], json!("4G"));
+    assert!(cat.diff(Some(&id)).unwrap().is_empty());
+    set(&cat, "host:local", "zram", json!("off")).unwrap();
+    cat.apply(None, false, &Actor::unknown(), &hooks).unwrap();
+    assert_eq!(cat.get(&id).unwrap().actual["zram"], json!("off"));
+    assert!(cat.diff(Some(&id)).unwrap().is_empty());
+    set(&cat, "host:local", "zram", json!("auto")).unwrap();
+    cat.apply(None, false, &Actor::unknown(), &hooks).unwrap();
+    assert_eq!(cat.get(&id).unwrap().actual["zram"], json!("auto"));
     assert!(cat.diff(Some(&id)).unwrap().is_empty());
 }
 

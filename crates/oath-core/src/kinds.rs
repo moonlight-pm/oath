@@ -124,6 +124,39 @@ pub struct Host {
     /// `svc:login` sets it, given the password; on when absent.
     #[serde(default = "default_true")]
     pub autologin: bool,
+    /// Compressed swap in RAM (`zram`, zstd): `"auto"` (half of RAM, capped
+    /// at 16 GiB), `"off"`, or a binary size (`512M`, `4G`, `16GiB`, 16 MiB
+    /// to 1 TiB). PID 1 sets it up once at boot; a change takes effect at the
+    /// next boot.
+    #[serde(default = "default_zram")]
+    #[schemars(regex(pattern = r"^(auto|off|[1-9][0-9]*(M|MiB|G|GiB))$"))]
+    pub zram: String,
+    /// Observed zram swap state. Actual only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(skip)]
+    pub zram_status: Option<ZramStatus>,
+}
+
+/// Observed state of `/dev/zram0` (`host:local` actual `zram_status`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ZramStatus {
+    pub active: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub device: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub algorithm: String,
+    #[serde(default)]
+    pub disksize: u64,
+    #[serde(default)]
+    pub swap_used: u64,
+    #[serde(default)]
+    pub orig_data_size: u64,
+    #[serde(default)]
+    pub compr_data_size: u64,
+    #[serde(default)]
+    pub mem_used_total: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 /// One filesystem in `host:local.mounts`.
@@ -646,6 +679,10 @@ pub struct SshActual {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_zram() -> String {
+    crate::zram::DEFAULT_SPEC.to_string()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
