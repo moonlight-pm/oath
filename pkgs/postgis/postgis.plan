@@ -105,7 +105,7 @@
     },
     {
       "id": "pkg:proj",
-      "hash": "sha256-881d834024bee97cfeb7be33e2ca70c88fae099a12883ac865dfa6572ec46531"
+      "hash": "sha256-bf103bf695800f07c2416957e4e3b775a127e80f0431a914be5d19fa5e6bd569"
     },
     {
       "id": "pkg:readline",
@@ -159,7 +159,7 @@
     },
     {
       "id": "pkg:proj",
-      "hash": "sha256-881d834024bee97cfeb7be33e2ca70c88fae099a12883ac865dfa6572ec46531"
+      "hash": "sha256-bf103bf695800f07c2416957e4e3b775a127e80f0431a914be5d19fa5e6bd569"
     }
   ]
 }
