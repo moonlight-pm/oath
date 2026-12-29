@@ -66,9 +66,10 @@ firmware ── ESP: EFI/BOOT/BOOTX64.EFI = oath-efi (menu, mark; the only loade
       then hands over the same way and fexecve()s that file (`previous=<fd>`
       names the old image, which a new one that cannot take the state
       execs); boot-only work does not run again, except writing
-      /etc/machine-id from /oath/machine-id (making it if missing) and
+      /etc/machine-id from /oath/machine-id (making it if missing),
       raising fs.inotify.max_user_instances to at least 1024 when lower
-      (R97), before it writes init.json
+      (R97), and opening /dev/video* to root:home 0660, before it writes
+      init.json
     /run/oath/init.json: written at boot and by each image that takes
       over (R73): `upgrade` (the request it takes), its binary's hash,
       how it started (`boot`, `panic`, `upgrade`)

@@ -405,8 +405,8 @@ publishes each output it checked, and each machine moves itself:
      `--json`), the firmware in the initrd when it moved (`"firmware":
      "next-boot"`), PID 1 when it did not re-execute (`"pid1": "next-boot"`;
      `"re-executed"` when it did, `"runs"` when it was the output's), and
-     what PID 1 does only at boot (mounts, modules, sysctls, device modes,
-     `/etc`). The preview's `reboot` counts the kernel and the firmware,
+     what PID 1 does only at boot (mounts, modules, other sysctls, other
+     device modes, `/etc` except `/etc/machine-id`). The preview's `reboot` counts the kernel and the firmware,
      by the hashes of `pkg:linux` and `pkg:firmware` a release records,
      and PID 1 only when the running one cannot re-execute (`"pid1":
      "re-exec"`). A record that does not name them (a release from before

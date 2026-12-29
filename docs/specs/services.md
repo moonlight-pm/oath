@@ -262,13 +262,17 @@ still starts. PID
   and every service as they were; it is not a resume and counts toward
   no panic limit. Boot-only work (mounts, modules, sysctls, device
   modes, `/etc`, sshd's keys) does not run again: it waits for a boot.
-  Two exceptions run on take-over (an upgrade or a panic's resume)
+  Three exceptions run on take-over (an upgrade or a panic's resume)
   before `/run/oath/init.json` is written: `/etc/machine-id` (written
   from `/oath/machine-id`, and made when missing, as boot does, so a
   machine a PID 1 from before booted with the one fixed id has its own
   as soon as it is updated; where both are there and agree it writes
-  nothing), and `fs.inotify.max_user_instances` (raised to at least
-  `1024` when lower, never lowering a higher value, R97).
+  nothing), `fs.inotify.max_user_instances` (raised to at least
+  `1024` when lower, never lowering a higher value, R97), and
+  `/dev/video*` camera nodes (opened to `root:home 0660`, so a live
+  upgrade grants already-attached cameras at once; like R97's sysctl,
+  that change stays until unplug or reboot if a failed update rolls back
+  to an older PID 1).
   Each PID 1 writes `/run/oath/init.json` at boot and when it takes over
   (`upgrade: 1`, `format`, `exe`: its binary's hash, `how`: `boot`,
   `panic` or `upgrade`, `since`); `oath` asks only a PID 1 that wrote

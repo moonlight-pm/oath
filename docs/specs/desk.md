@@ -255,7 +255,8 @@ machine with `oath build plan:claude-code`.
 `svc:dbus-session` (`dbus-daemon --session` on `/run/user/1/bus`),
 `svc:pipewire`, `svc:wireplumber` and `svc:pipewire-pulse` run as
 `home`; `svc:sola-shell` wants the last two. PID 1 makes `/dev/snd/*`
-root:home 0660 ([devices.md](devices.md)). The shell's volume menu runs
+and `/dev/video*` root:home 0660 ([devices.md](devices.md)), so PipeWire
+opens sound cards and Chromium opens V4L2 cameras directly. The shell's volume menu runs
 `wpctl` and `pw-dump`; Chromium opens `libpulse.so.0` and finds
 pipewire-pulse at `/run/user/1/pulse/native`. The bus is there for
 Chromium (MPRIS, notifications), at-spi, WirePlumber's optional

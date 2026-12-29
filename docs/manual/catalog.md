@@ -204,7 +204,7 @@ PID 1 sets device modes at boot and as nodes appear. `/dev/null`,
 `/dev/zero`, `/dev/full`, `/dev/tty`, `/dev/ptmx`, `/dev/random`,
 `/dev/urandom`, `/dev/net/tun` (PID 1 loads `tun` at boot), the GPUs'
 render nodes (`/dev/dri/renderD*`) and NVIDIA's `/dev/nvidia*` are
-0666. `/dev/kvm`, `/dev/uinput`, `/dev/snd/*`, a game controller's
+0666. `/dev/kvm`, `/dev/uinput`, `/dev/snd/*`, `/dev/video*`, a game controller's
 `js*`, `event*` and `hidraw*`, and the vendor interfaces (`hidraw*`) of the
 devices `host:local.seat_hid` lists are root:home 0660. `/dev/tty1` is
 `home`'s, 0600. `/dev/dri/card*` and other input nodes stay root's;

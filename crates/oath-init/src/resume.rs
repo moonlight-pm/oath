@@ -13,9 +13,11 @@
 //! hashed. A new image that cannot take the state execs the one that handed
 //! over (`previous=<fd>`), which can. Boot-only work (mounts, modules,
 //! sysctls, device modes, `/etc`) does not run again: it waits for a boot.
-//! Two exceptions run on take-over as at boot: `/etc/machine-id` (so a machine
-//! a PID 1 from before booted with the fixed id gets its own at once) and
-//! `fs.inotify.max_user_instances` (raised to at least 1024 when lower, R97).
+//! Three exceptions run on take-over as at boot: `/etc/machine-id` (so a machine
+//! a PID 1 from before booted with the fixed id gets its own at once),
+//! `fs.inotify.max_user_instances` (raised to at least 1024 when lower, R97),
+//! and `/dev/video*` camera nodes (opened to `root:home 0660` so a live PID 1
+//! upgrade grants already-attached cameras at once).
 
 use std::ffi::CString;
 use std::fs;

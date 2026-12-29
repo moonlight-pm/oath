@@ -373,7 +373,7 @@ With `--confirm`, it:
 7. with `--reboot`, reboots; without it, says what waits for a boot: a
    new kernel or firmware, a PID 1 that could not re-execute, and, when
    PID 1 re-executed, what it does only at boot (`mounts, modules,
-   sysctls, device modes, /etc but its machine-id`). `sudo oath update`
+   other sysctls, other device modes, /etc but its machine-id`). `sudo oath update`
    afterwards says whether PID 1 is the output's, and `sudo oath update --confirm`
    re-executes it when it is not. An `oath` from before R47 that made the
    update wrote the record without the release's commit, pins and seed;
@@ -391,9 +391,11 @@ every service keeps its process. The update prints `PID 1 runs …`, and
 `--json` says `"pid1": "re-executed"`. If the update stops after that,
 PID 1 goes back to the binary it ran. A new kernel or new firmware takes a
 reboot, and so does what PID 1 does only at boot (mounts, modules,
-sysctls, device modes, `/etc`), except `/etc/machine-id`: the PID 1 that
-takes over writes it from `/oath/machine-id`, and makes that id when the
-machine has none, before the update goes on. A PID 1 from before R73 is
+sysctls, device modes, `/etc`), except `/etc/machine-id` (written from
+`/oath/machine-id`, making it when missing), `fs.inotify.max_user_instances`
+(raised to at least 1024 when lower, R97), and `/dev/video*` camera nodes
+(opened to `root:home 0660`), which the PID 1 that takes over applies
+before the update goes on. A PID 1 from before R73 is
 not asked: its first update to one takes a reboot.
 
 A machine whose `svc:sshd` runs dropbear moves to OpenSSH (R36) after

@@ -113,6 +113,9 @@ impl Hotplug {
         if added(&["sound"]) {
             crate::open_sound_nodes();
         }
+        if added(&["video4linux"]) {
+            crate::open_video_nodes();
+        }
         if added(&["input", "hidraw"]) {
             crate::open_input_nodes();
         }
@@ -289,5 +292,8 @@ mod tests {
         assert_eq!(card_of_control(&ctl), Some("/devices/pci0000:00/0000:00:1f.3/sound/card0"));
         let pcm = Event { devpath: "/devices/x/sound/card0/pcmC0D0p".into(), ..ctl };
         assert_eq!(card_of_control(&pcm), None);
+        let cam = parse(b"add@/devices/pci0000:00/usb3/3-1/3-1:1.0/video4linux/video0\0ACTION=add\0DEVPATH=/devices/pci0000:00/usb3/3-1/3-1:1.0/video4linux/video0\0SUBSYSTEM=video4linux\0DEVNAME=video0\0SEQNUM=10\0").unwrap();
+        assert_eq!(cam.action, "add");
+        assert_eq!(cam.subsystem, "video4linux");
     }
 }

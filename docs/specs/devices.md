@@ -108,7 +108,12 @@ Replaces: T13 (devices), the module and firmware parts of T27 and T38.
   render nodes (`/dev/dri/renderD*`) too, again whenever a `drm` device
   is added: GL clients open them themselves. Sound nodes (`/dev/snd/*`)
   are root:home 0660, again whenever a `sound` device is added, so the
-  desk's PipeWire opens them as `home` (R22). Game controllers are too
+  desk's PipeWire opens them as `home` (R22). Camera nodes (every
+  numbered V4L2 node `/dev/video<N>` listed under `/sys/class/video4linux`)
+  are root:home 0660 too, at boot, whenever a `video4linux` device is
+  added, and on PID 1 take-over (R73), so any process as `home` (browser,
+  desk apps) opens V4L2 cameras directly while `work` and `void` do not;
+  `/dev/media*` stays root's. Game controllers are root:home 0660 too
   (R30), again whenever an `input` or `hidraw` device is added: each
   input device joydev took (it has a `js*`), its `js*` and `event*`
   nodes, and the `hidraw*` of its HID device; `/dev/uinput`, a static
@@ -139,7 +144,7 @@ events schedule discovery. devtmpfs makes the nodes. Every kernel
 uevent is passed on, unchanged, to netlink group 4, where udevd would
 rebroadcast it: libudev-zero's monitors listen there, so libinput sees
 input devices come and go, wlroots sees a GPU appear and WirePlumber a
-sound card. A batch's nodes are made the seat's (render, sound and pad
+sound card. A batch's nodes are made the seat's (render, sound, camera and pad
 nodes) before its events are passed on, so a listener can open what it
 hears of. When a card's control device (`controlC<N>`) is added, PID 1
 writes `change` to the card's `uevent`, as udev's sound rules do: the

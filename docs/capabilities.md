@@ -6,7 +6,7 @@ What exists and what is missing. Design: [specs/](specs/); priority:
 **Status:** `shipped` works and is tested · `partial` works with
 gaps · `target` designed, not built.
 
-**As of:** 2026-12-28
+**As of:** 2026-12-29
 
 ## Core
 
@@ -23,7 +23,7 @@ gaps · `target` designed, not built.
 | Network | partial | `net:net0` dhcp or static (`dns`, R83); supervised dhcpcd; LAN names (`host:local.hosts`); `dig`; chrony; Wake-on-LAN (R84) | One NIC, chosen at boot |
 | SSH | shipped | OpenSSH sshd (R36) as `home` (zsh, R27), keys from `ssh:local`, root denied, `host:local` env; `sftp-server`; daemons drop to `void`; `sudo` | — |
 | Login and seat | partial | `svc:login` (R42): `home`'s password, Argon2id; `oath password`; `host:local.autologin`; seat turns (`oath desk`) | No password on metal yet; `sudo` asks none |
-| Devices | partial | modules by modalias, static nodes, package firmware; `dev:*` from sysfs; `host:local.mounts`, `/home` (R45), NFS exports (R90); sound, pads, `/dev/kvm`, `seat_hid` (R22, R30, R33, R71); `power=sleep` (R84) | Node ownership: HID only; sleep: koeurax only |
+| Devices | partial | modules by modalias, static nodes, package firmware; `dev:*` from sysfs; `host:local.mounts`, `/home` (R45), NFS exports (R90); sound, cameras, pads, `/dev/kvm`, `seat_hid` (R22, R30, R33, R71); `power=sleep` (R84) | Configurable ownership: HID only; sleep: koeurax only |
 | Seed and overlays | shipped | profiles as data in `/lib/oath/seed` (R72); `oath seed --overlay`; `install --overlay` | — |
 | Kernel | shipped | `pkg:linux` (7.3, `pkg:gcc`; KVM, nftables; TIOCSTI off, R60; Landlock, Yama, R64; zram, PSI, MGLRU, R101); vermagic checked; `pkg:linux-build` for out-of-tree modules (NVIDIA, R34) | — |
 | Boot | shipped | initrd: PID 1, bash, firmware; switch_root into `@`; `oath-efi` loader; mark's boot steps, then `efidrm` (R89); 5 boots kept; `oath update` takes newest signed output (R38), builds recipes, replaces overlays, follows profile (R47, R62) | Kernels, PID 1 boot work need reboot; hung kernel shows `Starting Linux` |

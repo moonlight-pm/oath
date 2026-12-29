@@ -2,7 +2,7 @@
 
 use std::fs;
 use std::io::{Read, Write};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 use std::os::unix::net::UnixListener;
 use std::os::unix::process::CommandExt;
 use std::path::Path;
@@ -159,6 +159,7 @@ fn real_main() -> Result<(), String> {
             Ok(Ok(r)) => {
                 write_machine_id();
                 raise_inotify_instances();
+                open_video_nodes();
                 resume::announce(&r.why);
                 write_schemas();
                 run(r.sup, r.listener, hotplug::Hotplug::from_socket(r.uevents), r.resumes);
@@ -464,6 +465,7 @@ fn open_dev_nodes() {
     let _ = fs::set_permissions(tty, fs::Permissions::from_mode(0o600));
     open_render_nodes();
     open_sound_nodes();
+    open_video_nodes();
     open_input_nodes();
     open_kvm_node();
     open_nvidia_nodes();
@@ -547,6 +549,56 @@ pub(crate) fn open_sound_nodes() {
         let _ = std::os::unix::fs::chown(&p, None, Some(oath_core::seat::GID));
         let _ = fs::set_permissions(&p, fs::Permissions::from_mode(0o660));
     }
+}
+
+/// V4L2 video nodes belong to the seat: each `/dev/video<N>` under
+/// `/sys/class/video4linux` is root:home 0660, so processes as `home`
+/// (browser, desk apps) open V4L2 cameras directly while `work` and `void`
+/// do not. `/dev/media*` stays root's.
+pub(crate) fn open_video_nodes() {
+    open_video_nodes_with(
+        Path::new("/sys"),
+        Path::new("/dev"),
+        |p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_char_device()),
+        |p| {
+            let _ = std::os::unix::fs::chown(p, Some(0), Some(oath_core::seat::GID));
+            let _ = fs::set_permissions(p, fs::Permissions::from_mode(0o660));
+        },
+    );
+}
+
+fn open_video_nodes_with(
+    sys: &Path,
+    dev: &Path,
+    mut is_char: impl FnMut(&Path) -> bool,
+    mut apply: impl FnMut(&Path),
+) {
+    for name in video_node_names(sys) {
+        let p = dev.join(&name);
+        if is_char(&p) {
+            apply(&p);
+        }
+    }
+}
+
+/// V4L2 video device names (`video<N>`) currently registered under
+/// `<sys>/class/video4linux`.
+fn video_node_names(sys: &Path) -> Vec<String> {
+    let Ok(dir) = fs::read_dir(sys.join("class/video4linux")) else { return Vec::new() };
+    let mut names: Vec<String> = dir
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().into_string().ok()?;
+            is_video_node_name(&name).then_some(name)
+        })
+        .collect();
+    names.sort();
+    names
+}
+
+fn is_video_node_name(name: &str) -> bool {
+    name.strip_prefix("video")
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// Game controllers belong to the seat (R30): their nodes are root:home
@@ -1746,5 +1798,54 @@ mod tests {
         fs::write(&p, "nope\n").unwrap();
         assert!(raise_sysctl_min(&p, 1024).is_err());
         assert!(raise_sysctl_min(&d.path().join("missing"), 1024).is_err());
+    }
+
+    #[test]
+    fn video_node_names_selects_only_numbered_video_devices() {
+        let d = tempfile::tempdir().unwrap();
+        assert!(video_node_names(d.path()).is_empty());
+        let v4l = d.path().join("class/video4linux");
+        fs::create_dir_all(&v4l).unwrap();
+        for n in ["video0", "video1", "video12", "video", "video0a", "vbi0", "v4l-subdev0", "media0"] {
+            fs::create_dir(v4l.join(n)).unwrap();
+        }
+        assert_eq!(video_node_names(d.path()), vec!["video0", "video1", "video12"]);
+    }
+
+    #[test]
+    fn open_video_nodes_opens_only_char_devices() {
+        let d = tempfile::tempdir().unwrap();
+        let sys = d.path().join("sys");
+        let dev = d.path().join("dev");
+        fs::create_dir_all(sys.join("class/video4linux/video0")).unwrap();
+        fs::create_dir_all(sys.join("class/video4linux/video1")).unwrap();
+        fs::create_dir_all(sys.join("class/video4linux/video2")).unwrap();
+        fs::create_dir_all(&dev).unwrap();
+        let regular = dev.join("video0");
+        fs::write(&regular, "").unwrap();
+        fs::set_permissions(&regular, fs::Permissions::from_mode(0o600)).unwrap();
+        let target = dev.join("target");
+        fs::write(&target, "").unwrap();
+        fs::set_permissions(&target, fs::Permissions::from_mode(0o600)).unwrap();
+        std::os::unix::fs::symlink(&target, dev.join("video1")).unwrap();
+        // Real char-device predicate skips regular files, symlinks and missing nodes.
+        let mut touched = Vec::new();
+        open_video_nodes_with(
+            &sys,
+            &dev,
+            |p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_char_device()),
+            |p| touched.push(p.to_path_buf()),
+        );
+        assert!(touched.is_empty());
+        assert_eq!(fs::metadata(&regular).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(fs::metadata(&target).unwrap().permissions().mode() & 0o777, 0o600);
+        // Matched char devices are passed to the permission applier in sorted order.
+        open_video_nodes_with(
+            &sys,
+            &dev,
+            |p| p.file_name().is_some_and(|n| n == "video0" || n == "video2"),
+            |p| touched.push(p.to_path_buf()),
+        );
+        assert_eq!(touched, vec![dev.join("video0"), dev.join("video2")]);
     }
 }

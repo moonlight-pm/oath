@@ -432,7 +432,8 @@ over`; `/run/oath/init.json` says which binary PID 1 runs (`exe`) and
 how it started (`how`: `boot`, `panic` or `upgrade`). The PID 1 that
 takes over, after an update or a panic, writes `/etc/machine-id` from
 `/oath/machine-id` as boot does (making that id when the machine has
-none, `made this machine's id`), and raises `fs.inotify.max_user_instances`
-to at least `1024` if it is lower (R97). A binary with the wrong hash, or one
+none, `made this machine's id`), raises `fs.inotify.max_user_instances`
+to at least `1024` if it is lower (R97), and opens `/dev/video*` camera
+nodes to `root:home 0660`. A binary with the wrong hash, or one
 that cannot read PID 1's state, is refused (`upgrade: not into …`), and
 PID 1 goes on as it was.
