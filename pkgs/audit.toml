@@ -1131,6 +1131,21 @@ compare_tag = "V_10_6_P1"
 
 [openssh.not_affected]
 "CVE-2026-123158" = "only with musl libc and PAM off (the record; 10.6p2's notes): pkg:openssh builds on glibc with libxcrypt, whose crypt() fails with a token unlike any setting it is given, and Oath's sshd_config turns password authentication off"
+"CVE-2026-161184" = "Kerberos 5 krb5_kuserok and credential-cache ticket substitution (10.7 notes, ANT-2026-3F6XE4XU): pkgs/openssh/build.sh configures --without-kerberos5"
+"CVE-2026-161186" = "compile-time optional LDNS VerifyHostKeyDNS integration (10.7 notes, ANT-2026-2R2XS44P): pkgs/openssh/build.sh configures --without-ldns"
+"CVE-2026-161187" = "MIT Kerberos KerberosAuthentication KDC verification (10.7 notes, ANT-2026-5T79MXLL): pkgs/openssh/build.sh configures --without-kerberos5"
+"CVE-2026-161200" = "dropping privileges in krb5_cc_destroy() for forwarded Kerberos ticket caches (10.7 notes, ANT-2026-JFAJSWS7): pkgs/openssh/build.sh configures --without-kerberos5"
+"CVE-2026-161208" = "OpenBSD bsdauth keyboard-interactive logging at DEBUG3 (10.7 notes): Oath runs Linux/glibc with no bsdauth"
+"CVE-2026-161241" = "scp backslash handling on Cygwin alone (10.7 notes): Oath builds OpenSSH for Linux"
+"CVE-2026-161249" = "ssh-agent PKCS#11 destination constraints (10.7 notes): pkgs/openssh/build.sh builds only sshd, sshd-session, sshd-auth, ssh, scp, sftp, sftp-server and ssh-keygen, with no ssh-agent"
+"CVE-2026-161250" = "ssh-agent destination constraints on failed session-bind@openssh.com (10.7 notes): pkgs/openssh/build.sh builds and ships no ssh-agent"
+"CVE-2026-161251" = "ssh-agent checking expired or dropped keys before each request (10.7 notes): pkgs/openssh/build.sh builds and ships no ssh-agent"
+"CVE-2026-161252" = "ssh-add -h destination constraints ignoring @revoked entries (10.7 notes): pkgs/openssh/build.sh builds and ships no ssh-add"
+"CVE-2026-161257" = "ssh-keygen FIDO resident key application control characters (10.7 notes): pkgs/openssh/build.sh configures --without-security-key-builtin"
+"CVE-2026-161258" = "ssh-keysign local-interface check and AF_UNIX rejection (10.7 notes): pkgs/openssh/build.sh builds and ships no ssh-keysign"
+"CVE-2026-161260" = "ssh-keysign FIDO host keys (10.7 notes): pkgs/openssh/build.sh builds no ssh-keysign and configures --without-security-key-builtin"
+"CVE-2026-161261" = "ssh-keysign clearing environ for HostbasedAuthentication (10.7 notes): pkgs/openssh/build.sh builds and ships no ssh-keysign"
+"CVE-2026-161266" = "sshd counting malformed GSSAPI OIDs against MaxAuthTries (10.7 notes): pkgs/openssh/build.sh configures --without-kerberos5"
 
 [openssl]
 cpe = "cpe:2.3:a:openssl:openssl"
@@ -1290,6 +1305,7 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-149248" = "QIfPagingModel and QIfFilterAndBrowseModel in the Qt Interface Framework module alone (the record's affected modules, Qt's own record; its fix is qt/qtinterfaceframework review 796252): Oath builds no qtinterfaceframework"
 
 [qtimageformats]
 cpe = "cpe:2.3:a:qt:qt"
@@ -1304,7 +1320,9 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-149248" = "QIfPagingModel and QIfFilterAndBrowseModel in the Qt Interface Framework module alone (the record's affected modules, Qt's own record; its fix is qt/qtinterfaceframework review 796252): Oath builds no qtinterfaceframework"
 "CVE-2026-124650" = "recursion loading a crafted color font through QFontDatabase or QML's FontLoader, in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fix is qt/qtbase review 781080): this module carries no font code; qtbase keeps the hit"
+"CVE-2026-124632" = "information disclosure rendering crafted bitmap fonts with FreeType in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fixes are qt/qtbase reviews 781243 and 790956): this module carries no font code; qtbase keeps the hit"
 
 [qtnetworkauth]
 cpe = "cpe:2.3:a:qt:qt"
@@ -1319,7 +1337,9 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-149248" = "QIfPagingModel and QIfFilterAndBrowseModel in the Qt Interface Framework module alone (the record's affected modules, Qt's own record; its fix is qt/qtinterfaceframework review 796252): Oath builds no qtinterfaceframework"
 "CVE-2026-124650" = "recursion loading a crafted color font through QFontDatabase or QML's FontLoader, in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fix is qt/qtbase review 781080): this module carries no font code; qtbase keeps the hit"
+"CVE-2026-124632" = "information disclosure rendering crafted bitmap fonts with FreeType in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fixes are qt/qtbase reviews 781243 and 790956): this module carries no font code; qtbase keeps the hit"
 
 [qtsvg]
 cpe = "cpe:2.3:a:qt:qt"
@@ -1334,7 +1354,9 @@ differs_because = ".tag: the tree has git's export placeholder ($Format:%H$), th
 "CVE-2026-114369" = "the WebSocket handshake of QWebSocket and QWebSocketServer, in the module qtwebsockets alone (the record's affected modules, Qt's own record): Oath builds no qtwebsockets"
 "CVE-2026-118968" = "WAV decoding in the Qt Multimedia module alone (Qt's own record; its fix is qt/qtmultimedia review 776979): Oath builds no qtmultimedia"
 "CVE-2026-123706" = "the VectorImage component of Qt Quick, in the module qtdeclarative alone (the record's affected modules, Qt's own record; its fix is qt/qtdeclarative review 778645): Oath builds no qtdeclarative"
+"CVE-2026-149248" = "QIfPagingModel and QIfFilterAndBrowseModel in the Qt Interface Framework module alone (the record's affected modules, Qt's own record; its fix is qt/qtinterfaceframework review 796252): Oath builds no qtinterfaceframework"
 "CVE-2026-124650" = "recursion loading a crafted color font through QFontDatabase or QML's FontLoader, in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fix is qt/qtbase review 781080): this module draws text through Qt GUI but carries none of its font code; qtbase keeps the hit"
+"CVE-2026-124632" = "information disclosure rendering crafted bitmap fonts with FreeType in the Qt GUI module, which is qtbase's src/gui (the record; Qt's security advisory, fixed in 6.12.2; its fixes are qt/qtbase reviews 781243 and 790956): this module draws text through Qt GUI but carries none of its font code; qtbase keeps the hit"
 
 [readline]
 cpe = "cpe:2.3:a:gnu:readline"

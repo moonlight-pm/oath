@@ -32,8 +32,8 @@
     "version": "2.39.5",
     "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND ISC AND OpenSSL AND PSF-2.0 AND blessing",
     "by": "plan",
-    "plan": "sha256-71e2a77cf70fa9e4e0fe83461a785319662e2287ecacbe4e1cde2cd9524d0516",
-    "product": "sha256-5ea867a61e633663c48d26279180b9f416af61f31537fd21b62dcee7e05b50f1",
+    "plan": "sha256-8b816a09a2ce45de6c23fcf30e075a17f028e5203dc72f31e9a264720e9b3b84",
+    "product": "sha256-741d1c649412b3039932b5a04431baeccaf2a34ba1f5ef45156c71b78ba1262d",
     "run": [
       "python",
       "certs",
@@ -1618,7 +1618,7 @@
     "version": "3.7.0",
     "license": "GPL-2.0-or-later",
     "by": "plan",
-    "plan": "sha256-ec1ed3cd9b1e4cb6f773542dd4269e26cbe3d17318cfa42dfac282d1671d8e3f",
+    "plan": "sha256-861354347464cf177e8a26c7b5e8e8da964c0d84b1935f02755de66d149432e1",
     "product": "sha256-6e5130f6982dc42f361112d187b3d5d0f10e02abc36b0396a7777c2884abc6c7",
     "run": [
       "postgresql",
@@ -1696,8 +1696,8 @@
     "version": "9.9.1",
     "license": "MIT",
     "by": "plan",
-    "plan": "sha256-cd20b3ba20eb63d6d28c2eeed026b1a96ed8795701095c13a95db4d5b56d3d7e",
-    "product": "sha256-881d834024bee97cfeb7be33e2ca70c88fae099a12883ac865dfa6572ec46531",
+    "plan": "sha256-8a03196bca219ccab811201b8d5e32443209565a7b904044321e79370fc73f17",
+    "product": "sha256-bf103bf695800f07c2416957e4e3b775a127e80f0431a914be5d19fa5e6bd569",
     "run": [
       "gcc"
     ]
@@ -1871,8 +1871,8 @@
     "version": "3.5.2",
     "license": "GPL-3.0-or-later",
     "by": "plan",
-    "plan": "sha256-6aa2fe85be8f521215f63463a3ab7bf0bb4a06b72156f379fb79c7a1cf57fbc6",
-    "product": "sha256-7c65807077a6d2233bc5b5e8a579c3d1cc88ac88e21664d8673dc6ed2ed74cdf",
+    "plan": "sha256-e6ffda9691b5cdb9203d8cda2f9d72fd1fdcece65980b1837102955d2f87ae31",
+    "product": "sha256-4a8fd8978cec3e3a393bcb40d04c8b7b5493e47eeebac6e00248a67d927ee759",
     "run": [
       "openssl",
       "zlib",
@@ -1926,8 +1926,8 @@
     "version": "3.55.0",
     "license": "blessing",
     "by": "plan",
-    "plan": "sha256-c5144b9726e0a026370fede1e0c46704f5b6fe46b770888680c596fd4529b791",
-    "product": "sha256-278b3ed0fda41d36f9b5391273668084ad0d7b6c42289b40987f24c7a2e5f4a8",
+    "plan": "sha256-fc1f8bf756c2f489f6e41ed45d638802fc7d18c6b30862da9ccd83200636f58a",
+    "product": "sha256-dd59239335782c51cd1317771487b7892ffb58e0310c04b7e2e1ffaefe0c7f64",
     "run": [
       "zlib"
     ]
