@@ -2,6 +2,11 @@
 # no international domain names, which would need libidn2.
 tar -xf "$SRC/$SOURCES"
 cd "rsync-$VERSION"
+for p in "$FILES"/patches/*.patch; do
+	[ -e "$p" ] || continue
+	echo "patch ${p##*/}"
+	patch -p1 -i "$p"
+done
 ./configure --prefix="$LIVE" --with-included-popt --with-included-zlib=no --disable-acl-support \
 	--disable-lz4 --disable-xxhash --disable-md2man --disable-roll-simd --disable-idn
 make -j"$JOBS"
