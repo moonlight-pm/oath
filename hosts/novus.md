@@ -168,6 +168,13 @@ Overwrite this file when facts change; do not append a diary.
   R96 (`oath logs kernel`), R97, and `pkg:claude-code` `sha256-7029efc95e1a`; preserves overlays
   `pkg:sola` `sha256-5c2451f38e45` and `pkg:sola-browser` `sha256-88f836367ef9` (`next@900fd6ee`).
   Hand-made `svc:kmsg` is still present and can now be removed since PID 1 runs R96.
+  Generation 261 (2026-12-30, Joshua's word, no reboot): `pkg:llama-cpp` `b13660`
+  (`sha256-1d1cd14e5ebd`) and `pkg:writ` (`sha256-48d22eaf892f`, `--draft` / `--no-draft` DFlash-2
+  support) from `master@e676c84f` (heads signed by `oath@buccina`, recorded via
+  `oath update --record`). `~/.local/share/writ/models/` also holds
+  `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (15.69 GB, sha256 `ded20b3bb3e9…`) and
+  `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (1.88 GB, sha256 `f60ab6dee108…`), beside the
+  existing Qwen models; live load awaits Joshua's OK.
   Before it, desk `42a8028ae7bf` (2026-11-12), generation 165; generations 157–159 that night applied `pkg:sola-projects`, `pkg:bun` and
   `pkg:sola-terminal`. Oath's agent sessions run in its checkout since 2026-11-12 (R39 as
   amended); builds and publishing stay on buccina. On 2026-11-15, at Joshua's word, two overlays
