@@ -327,10 +327,11 @@ for Muse Glimmer 1.5, its token-aware tool-call parser, DFlash-2 and Vulkan/Jinj
 this same program under 55 Go modules, 28 of them new names, and adds endpoints that pull, create and
 push models, where its worst CVEs were; it publishes no advisories, and llama.cpp does. Its Linux
 tarball is 2.4 GB and unsigned. What this route gives up: `ollama pull`, so a model is a file you
-fetch and check by the sha256 Hugging Face publishes; and CUDA, which takes NVIDIA's compiler. Its shaders
-compile with `pkg:glslang` through a small shim, not `glslc`, which would add shaderc and SPIRV-Tools for one
-thing, `spirv-opt`. Upstream already leaves that off the matrix shaders NVIDIA's driver runs; on the rest, the
-speed without it has not been compared.
+fetch and check by the sha256 Hugging Face publishes; and CUDA, which takes NVIDIA's compiler. Since
+PR #33639 `ggml-vulkan` compiles shaders on demand with `libshaderc` statically linked from the four
+sha256-pinned sources in `ggml/src/ggml-vulkan/cmake/shaderc/sources.json` (Shaderc v2026.4, glslang,
+SPIRV-Tools and SPIRV-Headers), populated offline via `GGML_VULKAN_SHADERC_SOURCE_DIR` with no extra
+runtime packages.
 
 The build leaves out plugins, the HTTPS client, subprocesses (router mode and its shell tool), RPC
 and the web UI, and turns on what catches a bad index or copy (`_GLIBCXX_ASSERTIONS`,

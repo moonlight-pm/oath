@@ -1,19 +1,21 @@
 # llama.cpp's server: an OpenAI-compatible HTTP server for local models, and the engine
 # Ollama itself runs. R57's cheaper route: Ollama would add 55 Go modules, 28 of them new
 # names, and endpoints that pull, create and push models, around this same program. No
-# dependency of its own (its vendored C++ is in the tag); the options and one patch in
-# build.sh leave out what it does not need. Needs AVX2: there is no plugin to load a
-# lesser CPU's build from, and a model on such a machine is too slow to use. Vulkan, not
-# CUDA: CUDA takes NVIDIA's compiler, and Vulkan takes the driver a machine already has.
+# runtime dependency beyond libstdc++ and the Vulkan loader (its vendored C++ is in the tag,
+# and since PR #33639 ggml-vulkan links shaderc statically to compile shaders on demand from
+# the four revisions pinned in ggml/src/ggml-vulkan/cmake/shaderc/sources.json). The options
+# and one patch in build.sh leave out what it does not need. Needs AVX2: there is no plugin
+# to load a lesser CPU's build from, and a model on such a machine is too slow to use.
+# Vulkan, not CUDA: CUDA takes NVIDIA's compiler, and Vulkan takes the driver a machine already has.
 # b13660 (2026-12-23): past b13074, adding Muse Glimmer 1.5, its token-aware tool-call parser,
 # DFlash-2 and Vulkan/Jinja fixes; the b numbers are what CVE records name.
 version = "b13660"
-license = "MIT AND BSD-2-Clause AND (MIT OR Unlicense) AND (Unlicense OR MIT-0)"
+license = "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND (MIT OR Unlicense) AND (Unlicense OR MIT-0)"
 description = "llama.cpp: llama-server, local models over Chat Completions, on the CPU or a GPU through Vulkan. Needs AVX2. `writ serve` runs it in a box (R65)."
 home = "https://github.com/ggml-org/llama.cpp"
 category = "agents"
 purl = "pkg:github/ggml-org/llama.cpp@b13660"
-build = ["cmake", "glslang", "spirv-headers", "vulkan-headers", "vulkan-loader"]
+build = ["cmake", "python", "vulkan-headers", "vulkan-loader"]
 run = ["gcc", "vulkan-loader"]
 
 [[source]]
@@ -21,3 +23,28 @@ url = "https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13660.tar.gz"
 sha256 = "6a2ded7b63ee3b39ee3c04de36ca06653b5c6bcd694af862fd80ae314490f5e1"
 file = "llama.cpp-b13660.tar.gz"
 unsigned = "a GitHub tag archive; its tags are made unsigned by upstream's CI, and it publishes no source tarball"
+
+# On-demand Vulkan shader compiler (ggml/src/ggml-vulkan/cmake/shaderc/sources.json, Shaderc v2026.4).
+[[source]]
+url = "https://codeload.github.com/google/shaderc/tar.gz/b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc"
+sha256 = "b0f73c2f50df5f24e78fae6d04f1e95131c65ea3ea13fd8998a317a5d632a51f"
+file = "shaderc-b64fd42c.tar.gz"
+unsigned = "a GitHub commit archive pinned by sha256 in llama.cpp's ggml-vulkan shaderc sources.json"
+
+[[source]]
+url = "https://codeload.github.com/KhronosGroup/glslang/tar.gz/e1b562a8bed273a02f30b59b66a5d499793cede5"
+sha256 = "907174a24713c6202c146f164bf81783f1fbc79c8cb821a30f18f159eb980312"
+file = "glslang-e1b562a8.tar.gz"
+unsigned = "a GitHub commit archive pinned by sha256 in llama.cpp's ggml-vulkan shaderc sources.json"
+
+[[source]]
+url = "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/ef96ed763b43b59b33b31b362f09a02b729fa1c9"
+sha256 = "82c62146083fd558735a3171cf97cfc47903ca7d368482e87f94bd44883c0f00"
+file = "spirv-tools-ef96ed76.tar.gz"
+unsigned = "a GitHub commit archive pinned by sha256 in llama.cpp's ggml-vulkan shaderc sources.json"
+
+[[source]]
+url = "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/04fd3caa1e8267e4d95c806cad901181728e1006"
+sha256 = "392f4801409aad9c4f1b77745f179952fd6264e4c8bd0fc1bc45dfa6807bf6d0"
+file = "spirv-headers-04fd3caa.tar.gz"
+unsigned = "a GitHub commit archive pinned by sha256 in llama.cpp's ggml-vulkan shaderc sources.json"
