@@ -51,7 +51,7 @@ hard='-D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection -fcf
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
 	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 	-DCMAKE_C_FLAGS="$hard" -DCMAKE_CXX_FLAGS="$hard -D_GLIBCXX_ASSERTIONS -isystem /oath/store/pkg/spirv-headers/live/include" \
-	-DLLAMA_BUILD_NUMBER="${VERSION#b}" -DLLAMA_BUILD_COMMIT=4f4b5b2 \
+	-DLLAMA_BUILD_NUMBER="${VERSION#b}" -DLLAMA_BUILD_COMMIT=4aec117 \
 	-DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON \
 	-DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_CONNECT=OFF \
 	-DLLAMA_OPENSSL=OFF -DLLAMA_SUBPROCESS=OFF \
@@ -69,7 +69,7 @@ cp vendor/hash/xxhash/LICENSE /out/share/doc/llama-cpp/LICENSE-xxhash
 cp vendor/hash/sha256/LICENSE /out/share/doc/llama-cpp/LICENSE-sha256
 cp vendor/hash/rotate-bits/LICENSE.md /out/share/doc/llama-cpp/LICENSE-rotate-bits
 
-/out/bin/llama-server --version 2>&1 | grep -q "(build ${VERSION#b}, commit 4f4b5b2)"
+/out/bin/llama-server --version 2>&1 | grep -q "(build ${VERSION#b}, commit 4aec117)"
 grep -q ggml_vulkan /out/bin/llama-server
 # Nothing is loaded from the current directory, or from where the environment says.
 # --list-devices looks for plugins as a model's load does, and an unpatched build loads this.

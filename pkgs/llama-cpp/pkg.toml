@@ -5,19 +5,19 @@
 # build.sh leave out what it does not need. Needs AVX2: there is no plugin to load a
 # lesser CPU's build from, and a model on such a machine is too slow to use. Vulkan, not
 # CUDA: CUDA takes NVIDIA's compiler, and Vulkan takes the driver a machine already has.
-# b13074 (2026-12-07): past release v1.1.1 (b12977), adding Qwen4-35B-A3B, Inkling 2 Mini,
-# and Vulkan/MTP fixes; the b numbers are what CVE records name.
-version = "b13074"
+# b13660 (2026-12-23): past b13074, adding Muse Glimmer 1.5, its token-aware tool-call parser,
+# DFlash-2 and Vulkan/Jinja fixes; the b numbers are what CVE records name.
+version = "b13660"
 license = "MIT AND BSD-2-Clause AND (MIT OR Unlicense) AND (Unlicense OR MIT-0)"
 description = "llama.cpp: llama-server, local models over Chat Completions, on the CPU or a GPU through Vulkan. Needs AVX2. `writ serve` runs it in a box (R65)."
 home = "https://github.com/ggml-org/llama.cpp"
 category = "agents"
-purl = "pkg:github/ggml-org/llama.cpp@b13074"
+purl = "pkg:github/ggml-org/llama.cpp@b13660"
 build = ["cmake", "glslang", "spirv-headers", "vulkan-headers", "vulkan-loader"]
 run = ["gcc", "vulkan-loader"]
 
 [[source]]
-url = "https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13074.tar.gz"
-sha256 = "61b800bf09b2a8cd5e232a4dc2a275f5c517d96047af02697141234cf43f14b4"
-file = "llama.cpp-b13074.tar.gz"
+url = "https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13660.tar.gz"
+sha256 = "6a2ded7b63ee3b39ee3c04de36ca06653b5c6bcd694af862fd80ae314490f5e1"
+file = "llama.cpp-b13660.tar.gz"
 unsigned = "a GitHub tag archive; its tags are made unsigned by upstream's CI, and it publishes no source tarball"

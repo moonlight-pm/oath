@@ -373,6 +373,7 @@ foreground, with its log on the terminal. It saves nothing.
 | `--cpu` | Do not. For `use`, the GPU is the default if the machine has one; for `serve`, the CPU |
 | `--gpu-share P` | Hold the server to P percent of the GPU's time, 1 to 100, by stopping it for the rest of each 100 ms. Implies `--gpu`. For `use`: 40 |
 | `--mtp`, `--no-mtp` | Draft with the model's own MTP layer, for a file that has one. A file without it does not load. Default: off |
+| `--draft FILE`, `--no-draft` | Draft with a companion DFlash-2 GGUF (name in `~/.local/share/writ/models`, or a path), handed into `/model/` beside the model with `--spec-type draft-dflash --spec-draft-n-max 15 --n-gpu-layers-draft all --flash-attn on` (`0` on CPU). Mutually exclusive with `--mtp`, cleared when switching `--model`. Default: off |
 | `--ple-cpu`, `--no-ple-cpu` | Keep per-layer token embeddings (e.g. Qwen 4's PLE table) in host RAM (`-ot per_layer_token_embd=CPU`). Default: off |
 | `--lazy`, `--no-lazy` | Force on-demand mmap loading for lazy tensors (`--load-mode mmap --lazy-mode on`). Default: server's `auto` |
 | `--cpu-moe N` | Spill `N` MoE expert layers to host RAM (`--n-cpu-moe N`; `0` turns it off) |

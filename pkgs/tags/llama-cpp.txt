@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source llama.cpp-b13074.tar.gz 61b800bf09b2a8cd5e232a4dc2a275f5c517d96047af02697141234cf43f14b4
-tag b13074 commit 4f4b5b261909eadb92758631c13506a7291b0c87 tree ab5322c994e9b64ccd0e37c2cdd28a7fc2e6b4a3
+source llama.cpp-b13660.tar.gz 6a2ded7b63ee3b39ee3c04de36ca06653b5c6bcd694af862fd80ae314490f5e1
+tag b13660 commit 4aec11771dacb1bb4cdd03a37cfc5021bef799da tree 91407de0a8f8382af722d7db583c35e911a98bf4
 signed no
-same 5007
+same 5328
 only-in-tag 0

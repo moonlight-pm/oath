@@ -203,6 +203,7 @@ fn args(sock_dir: &Path, exe: &Path, shards: &[Shard], gpu: &[PathBuf]) -> Vec<O
 #[allow(clippy::too_many_arguments)]
 fn server_args(
     model_name: &str,
+    draft_name: Option<&str>,
     threads: Option<u32>,
     context: u32,
     gpu: bool,
@@ -234,6 +235,21 @@ fn server_args(
     // the same answers, sooner, for about 1 GiB more on a 27B. A file without the layer does not load.
     if mtp {
         a.extend(["--spec-type".into(), "draft-mtp".into()]);
+    }
+    // Companion DFlash-2 speculative drafter (e.g. Muse Glimmer 1.5), handed into `/model/` beside the model.
+    if let Some(d) = draft_name {
+        a.extend([
+            "--model-draft".into(),
+            model_in_box(d).into(),
+            "--spec-type".into(),
+            "draft-dflash".into(),
+            "--spec-draft-n-max".into(),
+            "15".into(),
+            "--n-gpu-layers-draft".into(),
+            if gpu { "all" } else { "0" }.into(),
+            "--flash-attn".into(),
+            "on".into(),
+        ]);
     }
     // Keep per-layer token embeddings (e.g. Qwen 4's PLE/engram table) off the GPU.
     if ple_cpu {
@@ -526,6 +542,7 @@ fn hold_to_share(bwrap: u32, share: u32, done: Arc<AtomicBool>) -> std::thread::
 #[derive(Clone, Debug, PartialEq)]
 pub struct Load {
     model: PathBuf,
+    draft: Option<PathBuf>,
     threads: Option<u32>,
     context: u32,
     gpu: bool,
@@ -542,6 +559,7 @@ impl Load {
         let gpu = !this_machines_gpu().is_empty();
         Load {
             model,
+            draft: None,
             threads: None,
             context: if gpu { GPU_CONTEXT } else { CPU_CONTEXT },
             gpu,
@@ -555,9 +573,14 @@ impl Load {
 
     fn json(&self) -> Result<String, String> {
         let model = self.model.to_str().ok_or("the model's path is not UTF-8")?;
+        let draft = match &self.draft {
+            Some(p) => json::s(p.to_str().ok_or("the draft model's path is not UTF-8")?),
+            None => json::Value::Null,
+        };
         let threads = self.threads.map_or(json::Value::Null, |t| json::n(t.into()));
         Ok(json::obj([
             ("model", json::s(model)),
+            ("draft", draft),
             ("threads", threads),
             ("context", json::n(self.context.into())),
             ("gpu", json::Value::Bool(self.gpu)),
@@ -575,6 +598,7 @@ impl Load {
         let number = |k: &str| v.get(k).and_then(|n| n.u64()).and_then(|n| u32::try_from(n).ok()).ok_or(format!("no {k}"));
         Ok(Load {
             model: PathBuf::from(v.get("model").and_then(|m| m.str()).ok_or("no model")?),
+            draft: v.get("draft").and_then(|d| d.str()).map(PathBuf::from),
             threads: number("threads").ok(),
             context: number("context")?,
             gpu: matches!(v.get("gpu"), Some(json::Value::Bool(true))),
@@ -599,6 +623,12 @@ impl Load {
         if self.mtp {
             a.push("--mtp".into());
         }
+        if let Some(d) = &self.draft {
+            // Basename only: `work` never sees `/home`.
+            if let Some(name) = d.file_name() {
+                a.extend(["--draft".into(), name.to_os_string()]);
+            }
+        }
         if self.ple_cpu {
             a.push("--ple-cpu".into());
         }
@@ -622,6 +652,10 @@ impl Load {
         if self.mtp {
             notes.push_str(", MTP drafting on");
         }
+        if let Some(d) = &self.draft {
+            let draft_name = d.file_name().map_or_else(|| d.display().to_string(), |n| n.to_string_lossy().into_owned());
+            notes.push_str(&format!(", DFlash drafting ({draft_name})"));
+        }
         if self.ple_cpu {
             notes.push_str(", PLE on CPU");
         }
@@ -639,6 +673,7 @@ impl Load {
 #[derive(Default, Debug)]
 struct Options {
     model: Option<PathBuf>,
+    draft: Option<Option<PathBuf>>,
     threads: Option<u32>,
     context: Option<u32>,
     gpu: Option<bool>,
@@ -659,6 +694,8 @@ fn options(args: &[OsString]) -> Result<Options, String> {
     while let Some(a) = it.next() {
         match a.to_str() {
             Some("--model") => o.model = it.next().map(PathBuf::from),
+            Some("--draft") => o.draft = Some(Some(PathBuf::from(it.next().ok_or("--draft takes a file")?))),
+            Some("--no-draft") => o.draft = Some(None),
             Some("--threads") => o.threads = Some(number(it.next(), "--threads")?),
             Some("--context") => o.context = Some(number(it.next(), "--context")?),
             Some("--gpu") => o.gpu = Some(true),
@@ -690,15 +727,35 @@ fn options(args: &[OsString]) -> Result<Options, String> {
 
 impl Options {
     fn over(&self, base: Load, home: &Path) -> Result<Load, String> {
+        if self.draft.as_ref().is_some_and(|d| d.is_some()) && self.mtp == Some(true) {
+            return Err("--draft and --mtp cannot both be set".into());
+        }
         let mut l = base;
+        let prev_model = l.model.clone();
         if let Some(m) = &self.model {
             l.model = resolve_model(home, m)?;
+        }
+        match &self.draft {
+            Some(Some(d)) => l.draft = Some(resolve_model(home, d)?),
+            Some(None) => l.draft = None,
+            // A drafter belongs to one base model; switching models drops the old drafter unless named again.
+            None if l.model != prev_model => l.draft = None,
+            None => {}
         }
         l.threads = self.threads.or(l.threads);
         l.context = self.context.unwrap_or(l.context);
         l.gpu = self.gpu.unwrap_or(l.gpu);
         l.share = if l.gpu { self.share.unwrap_or(l.share) } else { 100 };
         l.mtp = self.mtp.unwrap_or(l.mtp);
+        if l.mtp && l.draft.is_some() {
+            if self.draft.is_some() {
+                l.mtp = false;
+            } else if self.mtp == Some(true) {
+                l.draft = None;
+            } else {
+                return Err("--draft and --mtp cannot both be set".into());
+            }
+        }
         l.ple_cpu = self.ple_cpu.unwrap_or(l.ple_cpu);
         l.lazy = self.lazy.unwrap_or(l.lazy);
         l.cpu_moe = self.cpu_moe.unwrap_or(l.cpu_moe);
@@ -837,7 +894,16 @@ fn start_as_work(home: &Path, load: &Load, extra: &[OsString], dir: &Path, log: 
     let exe = program_for_work(home)?;
     claim_socket(&dir.join(SOCKET_NAME))?;
     claim_socket(&dir.join(STOP_NAME))?;
-    let resolved = resolve_shards(home, &load.model)?;
+    let mut resolved = resolve_shards(home, &load.model)?;
+    if let Some(draft) = &load.draft {
+        let draft_shards = resolve_shards(home, draft)?;
+        for (_, name) in &draft_shards {
+            if resolved.iter().any(|(_, existing)| existing == name) {
+                return Err(format!("draft model shares file name {name} with the main model"));
+            }
+        }
+        resolved.extend(draft_shards);
+    }
     let mut files = Vec::with_capacity(resolved.len());
     let listen = UnixListener::bind(dir.join(SOCKET_NAME)).map_err(|e| format!("{}: {e}", dir.display()))?;
     let stop = UnixListener::bind(dir.join(STOP_NAME)).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -875,6 +941,7 @@ pub fn main(args_in: &[OsString]) -> Result<i32, String> {
     let given = o.model.as_ref().ok_or("writ serve needs --model FILE")?;
     let base = Load {
         model: given.clone(),
+        draft: None,
         threads: None,
         context: CPU_CONTEXT,
         gpu: false,
@@ -1104,9 +1171,20 @@ pub fn work_main(args: &[OsString]) -> Result<i32, String> {
         eprintln!("writ: this kernel has no Landlock; the box rests on namespaces and seccomp");
     }
 
+    let draft_name = match &o.draft {
+        Some(Some(p)) => {
+            let name = safe_basename(p.as_os_str())?;
+            if !shards.iter().any(|s| s.name == name) {
+                return Err(format!("draft model {name:?} was not handed to the server"));
+            }
+            Some(name)
+        }
+        _ => None,
+    };
     let mut c = command(&shards, &dir, &nodes)?;
     c.args(server_args(
         &shards[0].name,
+        draft_name.as_deref(),
         o.threads,
         o.context.unwrap_or(CPU_CONTEXT),
         gpu,
@@ -1397,31 +1475,49 @@ mod tests {
 
     #[test]
     fn the_server_is_told_the_model_path_and_offload_flags() {
-        let a: Vec<String> = server_args("m.gguf", None, 8192, false, false, false, false, 0, &[])
+        let a: Vec<String> = server_args("m.gguf", None, None, 8192, false, false, false, false, 0, &[])
             .iter()
             .map(|s| s.to_string_lossy().into_owned())
             .collect();
         assert_eq!(a[1..3], ["--model".to_string(), "/model/m.gguf".to_string()]);
-        for absent in ["--spec-type", "-ot", "--load-mode", "--lazy-mode", "--n-cpu-moe"] {
+        for absent in ["--model-draft", "--spec-type", "--spec-draft-n-max", "--n-gpu-layers-draft", "--flash-attn", "-ot", "--load-mode", "--lazy-mode", "--n-cpu-moe"] {
             assert!(!a.iter().any(|x| x == absent), "{absent}");
         }
-        let a: Vec<String> = server_args("q-00001-of-00002.gguf", None, 8192, true, true, true, true, 12, &[])
+        let a: Vec<String> = server_args("q-00001-of-00002.gguf", None, None, 8192, true, true, true, true, 12, &[])
             .iter()
             .map(|s| s.to_string_lossy().into_owned())
             .collect();
         assert_eq!(a[1..3], ["--model".to_string(), "/model/q-00001-of-00002.gguf".to_string()]);
-        let arg_after = |flag: &str| a[a.iter().position(|x| x == flag).unwrap() + 1].as_str();
-        assert_eq!(arg_after("--spec-type"), "draft-mtp");
-        assert_eq!(arg_after("-ot"), "per_layer_token_embd=CPU");
-        assert_eq!(arg_after("--load-mode"), "mmap");
-        assert_eq!(arg_after("--lazy-mode"), "on");
-        assert_eq!(arg_after("--n-cpu-moe"), "12");
+        fn arg_after<'a>(list: &'a [String], flag: &str) -> &'a str {
+            list[list.iter().position(|x| x == flag).unwrap() + 1].as_str()
+        }
+        assert_eq!(arg_after(&a, "--spec-type"), "draft-mtp");
+        assert_eq!(arg_after(&a, "-ot"), "per_layer_token_embd=CPU");
+        assert_eq!(arg_after(&a, "--load-mode"), "mmap");
+        assert_eq!(arg_after(&a, "--lazy-mode"), "on");
+        assert_eq!(arg_after(&a, "--n-cpu-moe"), "12");
+
+        let d: Vec<String> = server_args("glimmer.gguf", Some("dflash.gguf"), None, 32768, true, false, false, false, 0, &[])
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(arg_after(&d, "--model-draft"), "/model/dflash.gguf");
+        assert_eq!(arg_after(&d, "--spec-type"), "draft-dflash");
+        assert_eq!(arg_after(&d, "--spec-draft-n-max"), "15");
+        assert_eq!(arg_after(&d, "--n-gpu-layers-draft"), "all");
+        assert_eq!(arg_after(&d, "--flash-attn"), "on");
+        let d_cpu: Vec<String> = server_args("glimmer.gguf", Some("dflash.gguf"), None, 16384, false, false, false, false, 0, &[])
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(arg_after(&d_cpu, "--n-gpu-layers-draft"), "0");
     }
 
     #[test]
     fn work_is_handed_what_it_needs_and_no_path_of_homes() {
         let load = Load {
             model: "/home/.local/share/writ/models/m.gguf".into(),
+            draft: None,
             threads: Some(4),
             context: 8192,
             gpu: true,
@@ -1433,12 +1529,19 @@ mod tests {
         };
         let a: Vec<String> = load.stage_args().iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(a, ["--context", "8192", "--threads", "4", "--gpu-share", "40"]);
-        let a: Vec<String> = Load { mtp: true, ple_cpu: true, lazy: true, cpu_moe: 8, ..load }
+        let a: Vec<String> = Load { mtp: true, ple_cpu: true, lazy: true, cpu_moe: 8, ..load.clone() }
             .stage_args()
             .iter()
             .map(|s| s.to_string_lossy().into_owned())
             .collect();
         assert_eq!(a, ["--context", "8192", "--threads", "4", "--gpu-share", "40", "--mtp", "--ple-cpu", "--lazy", "--cpu-moe", "8"]);
+        let d: Vec<String> = Load { draft: Some("/home/.local/share/writ/models/dflash.gguf".into()), ..load }
+            .stage_args()
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(d, ["--context", "8192", "--threads", "4", "--gpu-share", "40", "--draft", "dflash.gguf"]);
+        assert!(!d.iter().any(|x| x.contains("/home")));
         let c = as_work(Path::new("/bin/writ"), WORK_STAGE);
         let said: Vec<String> = c.get_args().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(c.get_program(), SUDO);
@@ -1450,22 +1553,24 @@ mod tests {
         for load in [
             Load {
                 model: "/m/a.gguf".into(),
+                draft: Some("/m/dflash.gguf".into()),
                 threads: None,
                 context: 32768,
                 gpu: true,
                 share: 40,
-                mtp: true,
+                mtp: false,
                 ple_cpu: true,
                 lazy: true,
                 cpu_moe: 10,
             },
             Load {
                 model: "/m/b.gguf".into(),
+                draft: None,
                 threads: Some(8),
                 context: 16384,
                 gpu: false,
                 share: 100,
-                mtp: false,
+                mtp: true,
                 ple_cpu: false,
                 lazy: false,
                 cpu_moe: 0,
@@ -1475,16 +1580,25 @@ mod tests {
         }
         let before = r#"{"model":"/m/a.gguf","threads":null,"context":32768,"gpu":true,"share":40}"#;
         let parsed = Load::parse(before).unwrap();
-        assert_eq!((parsed.mtp, parsed.ple_cpu, parsed.lazy, parsed.cpu_moe), (false, false, false, 0));
+        assert_eq!((parsed.draft.as_deref(), parsed.mtp, parsed.ple_cpu, parsed.lazy, parsed.cpu_moe), (None, false, false, false, 0));
         assert!(Load::parse("{}").is_err());
         assert!(Load::parse("not json").is_err());
     }
 
     #[test]
     fn options_change_what_they_name_and_leave_the_rest() {
-        let home = Path::new("/nowhere");
+        let d = std::env::temp_dir().join(format!("writ-opts-{}", std::process::id()));
+        let models = models_dir(&d);
+        fs::create_dir_all(&models).unwrap();
+        for f in ["a.gguf", "b.gguf", "dflash.gguf"] {
+            let p = models.join(f);
+            fs::write(&p, "x").unwrap();
+            fs::set_permissions(&p, fs::Permissions::from_mode(0o644)).unwrap();
+        }
+        let canon = |f: &str| fs::canonicalize(models.join(f)).unwrap();
         let base = Load {
-            model: "/m/a.gguf".into(),
+            model: canon("a.gguf"),
+            draft: None,
             threads: Some(8),
             context: 32768,
             gpu: true,
@@ -1495,19 +1609,30 @@ mod tests {
             cpu_moe: 0,
         };
         let of = |args: &[&str]| options(&args.iter().map(OsString::from).collect::<Vec<_>>());
-        assert_eq!(of(&[]).unwrap().over(base.clone(), home).unwrap(), base);
-        let l = of(&["--gpu-share", "25"]).unwrap().over(base.clone(), home).unwrap();
+        assert_eq!(of(&[]).unwrap().over(base.clone(), &d).unwrap(), base);
+        let l = of(&["--gpu-share", "25"]).unwrap().over(base.clone(), &d).unwrap();
         assert_eq!((l.share, l.context, l.gpu), (25, 32768, true));
-        let l = of(&["--cpu"]).unwrap().over(base.clone(), home).unwrap();
+        let l = of(&["--cpu"]).unwrap().over(base.clone(), &d).unwrap();
         assert_eq!((l.gpu, l.share), (false, 100));
-        let l = of(&["--mtp", "--ple-cpu", "--lazy", "--cpu-moe", "6"]).unwrap().over(base.clone(), home).unwrap();
+        let l = of(&["--mtp", "--ple-cpu", "--lazy", "--cpu-moe", "6"]).unwrap().over(base.clone(), &d).unwrap();
         assert_eq!((l.mtp, l.ple_cpu, l.lazy, l.cpu_moe, l.share), (true, true, true, 6, 40));
-        let l = of(&["--no-mtp", "--no-ple-cpu", "--no-lazy", "--cpu-moe", "0"]).unwrap().over(l, home).unwrap();
-        assert_eq!((l.mtp, l.ple_cpu, l.lazy, l.cpu_moe), (false, false, false, 0));
-        for bad in [&["--gpu-share", "0"][..], &["--gpu-share", "101"], &["--context"], &["--cpu-moe"], &["--cpu-moe", "x"], &["--nonsense"]] {
+        // Setting --draft clears saved --mtp; setting --mtp clears saved --draft.
+        let l = of(&["--draft", "dflash.gguf"]).unwrap().over(l, &d).unwrap();
+        assert_eq!((l.draft.as_deref(), l.mtp), (Some(canon("dflash.gguf").as_path()), false));
+        // Switching to a different model drops the previous model's drafter unless named again.
+        let switched = of(&["--model", "b.gguf"]).unwrap().over(l.clone(), &d).unwrap();
+        assert_eq!((switched.model.as_path(), switched.draft.as_deref()), (canon("b.gguf").as_path(), None));
+        let l = of(&["--mtp"]).unwrap().over(l, &d).unwrap();
+        assert_eq!((l.draft.as_deref(), l.mtp), (None, true));
+        let l = of(&["--no-mtp", "--no-ple-cpu", "--no-lazy", "--cpu-moe", "0", "--no-draft"]).unwrap().over(l, &d).unwrap();
+        assert_eq!((l.draft.as_deref(), l.mtp, l.ple_cpu, l.lazy, l.cpu_moe), (None, false, false, false, 0));
+        // Explicitly asking for both --draft and --mtp in one command is refused.
+        assert!(of(&["--draft", "dflash.gguf", "--mtp"]).unwrap().over(base.clone(), &d).is_err());
+        for bad in [&["--gpu-share", "0"][..], &["--gpu-share", "101"], &["--context"], &["--draft"], &["--cpu-moe"], &["--cpu-moe", "x"], &["--nonsense"]] {
             assert!(of(bad).is_err(), "{bad:?}");
         }
         assert!(of(&["--", "--anything"]).unwrap().extra.len() == 1);
+        fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]
@@ -1516,6 +1641,7 @@ mod tests {
         assert_eq!(about(&home), "not loaded");
         let load = Load {
             model: "/m/a-mtp.gguf".into(),
+            draft: None,
             threads: None,
             context: 32768,
             gpu: true,
@@ -1535,6 +1661,7 @@ mod tests {
     fn it_says_what_it_loaded() {
         let gpu = Load {
             model: "/m/a.gguf".into(),
+            draft: None,
             threads: None,
             context: 32768,
             gpu: true,
@@ -1548,6 +1675,10 @@ mod tests {
         assert_eq!(Load { share: 100, ..gpu.clone() }.say(), "a.gguf, a 32768-token context, on the GPU");
         assert_eq!(Load { gpu: false, share: 100, ..gpu.clone() }.say(), "a.gguf, a 32768-token context, on the CPU");
         assert_eq!(Load { mtp: true, ..gpu.clone() }.say(), "a.gguf, a 32768-token context, on the GPU at a 40% share, MTP drafting on");
+        assert_eq!(
+            Load { draft: Some("/m/dflash.gguf".into()), ..gpu.clone() }.say(),
+            "a.gguf, a 32768-token context, on the GPU at a 40% share, DFlash drafting (dflash.gguf)"
+        );
         assert_eq!(
             Load { ple_cpu: true, lazy: true, cpu_moe: 6, ..gpu }.say(),
             "a.gguf, a 32768-token context, on the GPU at a 40% share, PLE on CPU, lazy load, 6 MoE layers on CPU"
@@ -1682,7 +1813,7 @@ mod tests {
 
     #[test]
     fn the_server_opens_no_port_and_no_web_ui() {
-        let a: Vec<String> = server_args("m.gguf", Some(4), 8192, false, false, false, false, 0, &[])
+        let a: Vec<String> = server_args("m.gguf", None, Some(4), 8192, false, false, false, false, 0, &[])
             .iter()
             .map(|s| s.to_string_lossy().into_owned())
             .collect();
@@ -1699,7 +1830,7 @@ mod tests {
     #[test]
     fn a_server_takes_a_gpu_only_when_asked_and_all_of_a_model_or_none() {
         let layers = |gpu| {
-            let a: Vec<String> = server_args("m.gguf", None, 8192, gpu, false, false, false, 0, &[])
+            let a: Vec<String> = server_args("m.gguf", None, None, 8192, gpu, false, false, false, 0, &[])
                 .iter()
                 .map(|s| s.to_string_lossy().into_owned())
                 .collect();

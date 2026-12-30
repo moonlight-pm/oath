@@ -322,8 +322,8 @@ a transcript in the session, so `writ do --session` goes on. A spend budget, on 
 
 ## Local models (is)
 
-R65, R66. `pkg:llama-cpp` is llama.cpp's `llama-server` from its tag (b13074, 2026-12-07, past release v1.1.1's b12977
-for Qwen4-35B-A3B, Inkling 2 Mini and Vulkan/MTP fixes, a week old on 2026-12-14): one program, needing libstdc++ and the Vulkan loader. Ollama lost on R57. It runs
+R65, R66. `pkg:llama-cpp` is llama.cpp's `llama-server` from its tag (b13660, 2026-12-23, past b13074
+for Muse Glimmer 1.5, its token-aware tool-call parser, DFlash-2 and Vulkan/Jinja fixes, a week old on 2026-12-30): one program, needing libstdc++ and the Vulkan loader. Ollama lost on R57. It runs
 this same program under 55 Go modules, 28 of them new names, and adds endpoints that pull, create and
 push models, where its worst CVEs were; it publishes no advisories, and llama.cpp does. Its Linux
 tarball is 2.4 GB and unsigned. What this route gives up: `ollama pull`, so a model is a file you
@@ -350,8 +350,8 @@ tool, so a model cannot change or restart what it runs on. `--mtp` (and `--no-mt
 draft with the model's own multi-token-prediction layer (`--spec-type draft-mtp`): it guesses a few tokens ahead and the
 model checks them in one pass, so the answers are the same and come sooner. A file without the layer does not load, and
 the server says so; Qwen3.8's base has one, ISTA ships a `-mtp` build of each size, and Bonsai 2's files have none.
-A session's first lines name the model and how it runs, `MTP drafting on` among it, whether it is loaded yet or the
-first prompt will load it. Three offload options are saved beside it for large MoE or PLE models (such as Qwen 4):
+A session's first lines name the model and how it runs, `MTP drafting on` or `DFlash drafting (FILE)` among it, whether it is loaded yet or the
+first prompt will load it. `--draft FILE` (`--no-draft`) passes a companion DFlash-2 drafter GGUF into `/model/` via read-only descriptors beside the main model (`--model-draft /model/<name> --spec-type draft-dflash --spec-draft-n-max 15 --n-gpu-layers-draft all|0 --flash-attn on`), mutually exclusive with `--mtp` and cleared when switching `--model`. Three offload options are saved beside it for large MoE or PLE models (such as Qwen 4):
 `--ple-cpu` (`-ot per_layer_token_embd=CPU`) keeps per-layer token embeddings in host RAM, `--lazy` (`--load-mode mmap
 --lazy-mode on`) forces on-demand mmap loading of lazy tensors regardless of size or device defaults, and `--cpu-moe N`
 (`--n-cpu-moe N`) spills `N` MoE expert layers to host RAM while keeping `--fit off` so context is never silently shrunk.

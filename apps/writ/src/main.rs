@@ -77,6 +77,8 @@ Options for use local and serve:
                    Default for use: 40.
   --mtp            Draft with the model's own MTP layer, when its file has one: the same answers,
                    sooner, for a little more memory. --no-mtp: do not. Default for use: not.
+  --draft FILE     Draft with a companion DFlash-2 GGUF (a name in ~/.local/share/writ/models or a
+                   path), handed into the box beside the model. --no-draft: do not. Default: off.
   --ple-cpu        Keep per-layer token embeddings (e.g. Qwen 4 PLE) in host RAM instead of VRAM.
                    --no-ple-cpu: do not. Default: off.
   --lazy           Force on-demand mmap loading for lazy tensors (`--load-mode mmap --lazy-mode on`).
