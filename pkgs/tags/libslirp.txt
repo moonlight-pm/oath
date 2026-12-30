@@ -1,6 +1,6 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source libslirp-v4.9.7.tar.gz d2567fa06a6357c7755d61c67293b2c0bf069b3f2173bde6b76cf768529a1938
-tag v4.9.7 commit ce12dcddf710a71dc0de6450ec95edbadf8e9f66 tree 76bf767416b730627a112dedbcb4da6fb0c27f20
+source libslirp-v4.9.9.tar.gz 687025a9920bbb2ac22359b7fba0a29f445d2707d40e3177b1c4609f5cadf2e3
+tag v4.9.9 commit 822342ad49160b59d73de802f2b93cb9d6ed0acc tree ddc9eab7adcada49427e422f9e67226409aadc0a
 signed pgp 42D6C4F3218E2014A0B0ABB0A640E7710238F161
-same 154
+same 155
 only-in-tag 0

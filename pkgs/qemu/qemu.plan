@@ -69,7 +69,7 @@
     },
     {
       "id": "pkg:libslirp",
-      "hash": "sha256-5ee68949f579ed0ce008954a657c788a0de12a0608fbbfd30c0049bfe7ac203e"
+      "hash": "sha256-a62de1dda810467b5343893c47be922d67bd0617456b1a5c65b224e42bdc9bcb"
     },
     {
       "id": "pkg:m4",
@@ -159,7 +159,7 @@
     },
     {
       "id": "pkg:libslirp",
-      "hash": "sha256-5ee68949f579ed0ce008954a657c788a0de12a0608fbbfd30c0049bfe7ac203e"
+      "hash": "sha256-a62de1dda810467b5343893c47be922d67bd0617456b1a5c65b224e42bdc9bcb"
     },
     {
       "id": "pkg:pixman",
