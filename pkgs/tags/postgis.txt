@@ -1,8 +1,8 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source postgis-3.7.0.tar.gz 832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04
-tag 3.7.0 commit 1fdbb1cbb0e076816be06c401c5a5a2cf2c487f9 tree 216caedd1855d3b7d6e208ef47fea7d680876639
+source postgis-3.7.1.tar.gz 2ea6a877939b9c9dcaad640d588f47e3e691b65df2159bfea55d5c910a213aad
+tag 3.7.1 commit a70c5523ced869f20ac83677cd7c19c6b1f75c09 tree 47754d0faa8f997f6f0be6588d185222f70cea60
 signed no
-same 2114
+same 2223
 only-in-tag 164
 from gettext 1
 from gnulib 4

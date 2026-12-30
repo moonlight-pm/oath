@@ -4,16 +4,16 @@
 #   extension_control_path = '$system:/oath/store/pkg/postgis/live/share'
 # Its functions name their library by its live path, not $libdir. OSGeo
 # publishes md5 sums, no signature.
-version = "3.7.0"
+version = "3.7.1"
 license = "GPL-2.0-or-later"
 description = "PostGIS: spatial types and functions for PostgreSQL."
 home = "https://postgis.net/"
 category = "server"
-purl = "pkg:generic/postgis@3.7.0"
+purl = "pkg:generic/postgis@3.7.1"
 build = ["postgresql", "geos", "proj", "libxml2", "json-c", "perl", "pkgconf", "icu", "openssl", "readline", "ncurses", "util-linux", "zlib", "zstd"]
 run = ["postgresql", "gcc", "geos", "proj", "libxml2", "json-c"]
 
 [[source]]
-url = "https://download.osgeo.org/postgis/source/postgis-3.7.0.tar.gz"
-sha256 = "832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04"
+url = "https://download.osgeo.org/postgis/source/postgis-3.7.1.tar.gz"
+sha256 = "2ea6a877939b9c9dcaad640d588f47e3e691b65df2159bfea55d5c910a213aad"
 unsigned = "OSGeo publishes PostGIS with an md5 sum, not a signature"
