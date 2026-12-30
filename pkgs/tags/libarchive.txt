@@ -1,8 +1,8 @@
 # Written by `cargo make pkgs --fetch` (R54): this pin against upstream's tag.
-source libarchive-3.8.11.tar.xz a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2
-tag v3.8.11 commit 03036ffa409a2aa1c5bbad35be2202641a040fda tree 5463975d9d908f00622f4776e1d19d3dee5c85ce
+source libarchive-3.8.12.tar.xz eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950
+tag v3.8.12 commit 68acf70c1fb6e490e45bbd0c29590945c29a069d tree 410c0920b71979e3b1eb3f914231c19afc78656b
 signed pgp 659C84C0E23EA1FA97E0B58CC040B508D63D2B36
-same 1559
+same 1609
 only-in-tag 29
 from automake 2
 from gnulib 5

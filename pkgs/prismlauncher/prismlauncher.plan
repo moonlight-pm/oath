@@ -93,7 +93,7 @@
     },
     {
       "id": "pkg:libarchive",
-      "hash": "sha256-785512c3327833f359b309c096e897f38349ade19278a573e4b46f9e7e45f19a"
+      "hash": "sha256-d9751c46ec1515b20c606150bac86ed35d76190c876a2e5830a33fd71920f17f"
     },
     {
       "id": "pkg:libffi",
@@ -251,7 +251,7 @@
     },
     {
       "id": "pkg:libarchive",
-      "hash": "sha256-785512c3327833f359b309c096e897f38349ade19278a573e4b46f9e7e45f19a"
+      "hash": "sha256-d9751c46ec1515b20c606150bac86ed35d76190c876a2e5830a33fd71920f17f"
     },
     {
       "id": "pkg:libglvnd",
