@@ -51,7 +51,7 @@ append history (git has it).
    linked by `oath-bus` (facts and calls, no leader, each peer opting in), found by a LAN beacon; updates announced on the bus and taken automatically, asking only on a desk. Step 2 (membership, beacon, links, facts; `svc:oath-bus`, the `peer` kind, `oath consort`) is built on branch `consort` (2026-11-13), not on master, and conflicts with it now; aulos and canto run it as a `pkg:oath` overlay (`--keep pkg:oath` at an update). Joshua held it out of the 2026-11-16 publish. Next: his word to merge, which puts `svc:oath-bus` in the next release for every machine.
 
 **State:** phases 1–7 are done (6 on 2026-10-27, [hosts/buccina.md](hosts/buccina.md)); 8 and 9
-are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, R99–R100, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13660 `1d1cd14e…`, `pkg:writ` `48d22eaf…` from `master@e676c84f` with `--no-box`, `--draft` DFlash-2, and OpenRouter + Gab AI, heads published 2026-12-30); next: live Glimmer 1.5 + DFlash-2 test on novus (awaiting Joshua's OK) and authenticated Gab AI test (`writ key gab`).
+are active ([docs/roadmap.md](docs/roadmap.md)). Left until needed: root SSH, more NICs, node rules. `writ` (R64–R70, R99–R100, [docs/specs/writ.md](docs/specs/writ.md)) is in use on buccina and novus (`pkg:llama-cpp` b13660 `1d1cd14e…`, `pkg:writ` `48d22eaf…` from `master@e676c84f` with `--no-box`, `--draft` DFlash-2, and OpenRouter + Gab AI, heads published 2026-12-30; Glimmer 1.5 30B live on novus: 14.6 GiB, 39.6 tok/s, tool calls ok); next: DFlash-2 test when <6.5 GiB desktop VRAM is in use, and authenticated Gab AI test (`writ key gab`).
 
 ## Machines
 

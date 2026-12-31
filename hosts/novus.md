@@ -174,7 +174,11 @@ Overwrite this file when facts change; do not append a diary.
   `oath update --record`). `~/.local/share/writ/models/` also holds
   `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (15.69 GB, sha256 `ded20b3bb3e9…`) and
   `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (1.88 GB, sha256 `f60ab6dee108…`), beside the
-  existing Qwen models; live load awaits Joshua's OK.
+  existing Qwen models. Live test (2026-12-31): Glimmer 1.5 alone at `--context 32768 --cpu-moe 0`
+  (`--gpu-share 90`) loaded in 8 s using `14,961 MiB` VRAM, generated at `39.6 tok/s` (`201 tok/s`
+  warm prompt eval), and made well-formed tool calls (`writ ask --tool`). With DFlash-2 enabled it
+  needs `~17.4 GiB` total (weights + draft KV/compute) and OOM'd at `7.5 GiB` desktop VRAM (`16.7 GiB`
+  free); `~/.config/writ/local.json` is set to Glimmer 1.5 (`--no-draft`, 32k context).
   Before it, desk `42a8028ae7bf` (2026-11-12), generation 165; generations 157–159 that night applied `pkg:sola-projects`, `pkg:bun` and
   `pkg:sola-terminal`. Oath's agent sessions run in its checkout since 2026-11-12 (R39 as
   amended); builds and publishing stay on buccina. On 2026-11-15, at Joshua's word, two overlays
