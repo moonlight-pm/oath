@@ -1,0 +1,99 @@
+{
+  "instance": "standard-4",
+  "timeoutMinutes": 25,
+  "setup": ".dispatch/setup.sh",
+  "steps": [
+    {
+      "name": "test:rust",
+      "timeoutMinutes": 20,
+      "run": "cargo test --locked"
+    },
+    {
+      "name": "test:site",
+      "workingDirectory": "site",
+      "paths": [
+        "site/**",
+        "docs/manual/**",
+        "brand/oath.svg",
+        ".dispatch/**"
+      ],
+      "alwaysOnDefaultBranch": true,
+      "timeoutMinutes": 15,
+      "run": "bash ../.dispatch/site.sh --check"
+    }
+  ],
+  "deploy": {
+    "site": {
+      "kind": "cloudflare",
+      "tier": "production",
+      "workerName": "oath-site",
+      "workingDirectory": "site",
+      "buildCommand": "bash ../.dispatch/site.sh",
+      "paths": [
+        "site/**",
+        "docs/manual/**",
+        "brand/oath.svg",
+        ".dispatch/**"
+      ],
+      "branchCheck": true,
+      "autoOnDefaultBranch": false,
+      "updatesRelease": false,
+      "healthUrl": "https://oath.moonlight.pm/",
+      "timeoutMinutes": 30
+    },
+    "runner-smoke": {
+      "kind": "self-hosted",
+      "tier": "development",
+      "runner": ["buccina"],
+      "autoOnDefaultBranch": false,
+      "updatesRelease": false,
+      "concurrency": "buccina",
+      "timeoutMinutes": 30,
+      "queueTimeoutMinutes": 15,
+      "git": {
+        "depth": "full",
+        "attachedBranch": true,
+        "cloneTimeoutMinutes": 15
+      },
+      "caches": [
+        { "name": "fetch", "path": "build/fetch" },
+        { "name": "bootstrap", "path": "build/bootstrap" },
+        { "name": "pkgs", "path": "build/pkgs" }
+      ],
+      "run": "set -euo pipefail; echo \"runner=$DISPATCH_RUNNER_NAME sha=$(git rev-parse --short HEAD) branch=$(git rev-parse --abbrev-ref HEAD)\"; test -d build/fetch && test -d build/bootstrap && test -d build/pkgs; OATH_REPO=\"$PWD\" OATH_HOST_HOME=/home ./check/audit/box sh -c 'test -e /dev/kvm && ls build/fetch | head -n 3 && ! test -e /home/.config/oath/sign_ed25519 && echo BOX_OK'; CARGO_HOME=/home/.cargo CARGO_NET_OFFLINE=true cargo test --locked -p oath-make"
+    },
+    "audit-shadow": {
+      "kind": "self-hosted",
+      "tier": "development",
+      "runner": ["buccina"],
+      "autoOnDefaultBranch": false,
+      "updatesRelease": false,
+      "concurrency": "buccina",
+      "timeoutMinutes": 720,
+      "queueTimeoutMinutes": 60,
+      "git": {
+        "depth": "full",
+        "attachedBranch": true,
+        "cloneTimeoutMinutes": 30
+      },
+      "caches": [
+        { "name": "fetch", "path": "build/fetch" },
+        { "name": "bootstrap", "path": "build/bootstrap" },
+        { "name": "pkgs", "path": "build/pkgs" }
+      ],
+      "run": "OATH_REPO=\"$PWD\" OATH_HOST_HOME=/home exec ./check/audit/run --shadow --no-reboot"
+    }
+  },
+  "schedules": [
+    {
+      "name": "nightly-audit",
+      "ref": "master",
+      "cron": "0 0 * * *",
+      "timezone": "America/Denver",
+      "targetKind": "deploy",
+      "deployTarget": "audit-shadow",
+      "concurrencyPolicy": "skip",
+      "enabled": false
+    }
+  ]
+}
