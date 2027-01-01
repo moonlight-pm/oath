@@ -1,0 +1,76 @@
+Oath backport, not upstream's.
+
+Qt INC-12875 (no CVE assigned as of 2027-01-01; publicly disclosed on
+oss-security 2026-12-31, affecting Qt 5.9 through 6.12.1): TLS certificate
+hostname verification bypass for IPv6 addresses in
+QSslSocketPrivate::isMatchingHostname() (src/network/ssl/qsslsocket.cpp,
+called by Oath's OpenSSL TLS plugin in qtls_openssl.cpp).
+
+When peerName is an IPv6 literal (such as "::1") and the certificate has no
+matching iPAddress SAN, QUrl::toAce(peerName) returns an empty QByteArray.
+The CommonName loop then calls isMatchingHostname(cn, ""), where
+QUrl::toAce(cn) also returns empty for any non-hostname CN (such as an IPv6
+address in CN issued by GlobalSign, DigiCert or SSL.com, or a CN containing
+spaces), evaluating "" == "" as true and accepting the certificate. A
+similar empty-toAce match exists in the wildcard suffix check when hostname
+ends with a single trailing dot (e.g. "localhost.").
+
+How: return false immediately in isMatchingHostname(cert, peerName) when
+lowerPeerName is empty (after the iPAddress SAN check has already run),
+reject empty hostname or empty QUrl::toAce(cn) in isMatchingHostname(cn,
+hostname), and reject missing/empty hostname suffix or empty
+QUrl::toAce(cnSuffix) in the wildcard suffix check.
+
+Replace with upstream's fix when it lands.
+
+diff --git a/src/network/ssl/qsslsocket.cpp b/src/network/ssl/qsslsocket.cpp
+index 9cf10e0..cd94964 100644
+--- a/src/network/ssl/qsslsocket.cpp
++++ b/src/network/ssl/qsslsocket.cpp
+@@ -3034,6 +3034,12 @@ bool QSslSocketPrivate::isMatchingHostname(const QSslCertificate &cert, const QS
+     }
+ 
+     const QString lowerPeerName = QString::fromLatin1(QUrl::toAce(peerName));
++    // Oath backport (Qt INC-12875): QUrl::toAce() returns empty for IPv6
++    // literals and other non-hostname strings; stop here rather than matching
++    // any CN whose toAce() is also empty.
++    if (lowerPeerName.isEmpty())
++        return false;
++
+     const QStringList commonNames = cert.subjectInfo(QSslCertificate::CommonName);
+ 
+     for (const QString &commonName : commonNames) {
+@@ -3057,11 +3063,16 @@ bool QSslSocketPrivate::isMatchingHostname(const QSslCertificate &cert, const QS
+  */
+ bool QSslSocketPrivate::isMatchingHostname(const QString &cn, const QString &hostname)
+ {
++    if (hostname.isEmpty())
++        return false;
++
+     qsizetype wildcard = cn.indexOf(u'*');
+ 
+     // Check this is a wildcard cert, if not then just compare the strings
+-    if (wildcard < 0)
+-        return QLatin1StringView(QUrl::toAce(cn)) == hostname;
++    if (wildcard < 0) {
++        const QByteArray aceCn = QUrl::toAce(cn);
++        return !aceCn.isEmpty() && QLatin1StringView(aceCn) == hostname;
++    }
+ 
+     qsizetype firstCnDot = cn.indexOf(u'.');
+     qsizetype secondCnDot = cn.indexOf(u'.', firstCnDot+1);
+@@ -3089,8 +3100,12 @@ bool QSslSocketPrivate::isMatchingHostname(const QString &cn, const QString &hos
+ 
+     // Check characters following first . match
+     qsizetype hnDot = hostname.indexOf(u'.');
+-    if (QStringView{hostname}.mid(hnDot + 1) != QStringView{cn}.mid(firstCnDot + 1)
+-        && QStringView{hostname}.mid(hnDot + 1) != QLatin1StringView(QUrl::toAce(cn.mid(firstCnDot + 1)))) {
++    const QStringView hnSuffix = QStringView{hostname}.mid(hnDot + 1);
++    if (hnDot < 0 || hnSuffix.isEmpty())
++        return false;
++    const QByteArray aceCnSuffix = QUrl::toAce(cn.mid(firstCnDot + 1));
++    if (hnSuffix != QStringView{cn}.mid(firstCnDot + 1)
++        && (aceCnSuffix.isEmpty() || hnSuffix != QLatin1StringView(aceCnSuffix))) {
+         return false;
+     }
+ 

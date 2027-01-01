@@ -4,8 +4,12 @@
 # a link to its library is. Other Qt modules install into their own packs; a
 # program names their plugins/ in QT_PLUGIN_PATH. Its CMake files are in
 # share/cmake: a pack's lib/ is linked into /lib, which has one lib/cmake.
+# patches/: Oath backport for Qt INC-12875 (IPv6 TLS hostname-check bypass).
 tar -xf "$SRC/$SOURCES"
 cd "qtbase-everywhere-src-$VERSION"
+for p in "$FILES"/patches/*.patch; do
+	patch -p1 -i "$p"
+done
 # CA roots: pkg:certs' list first, then the files Qt reads under /etc.
 certs=/oath/store/pkg/certs/live/ssl/cert.pem
 f=src/plugins/tls/openssl/qtlsbackend_openssl.cpp

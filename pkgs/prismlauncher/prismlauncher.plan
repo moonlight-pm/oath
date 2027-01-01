@@ -181,15 +181,15 @@
     },
     {
       "id": "pkg:qtbase",
-      "hash": "sha256-7fff5c147e8afdc62acc5c195e43ae88f7d6185949f191f1922c0e0f0523574e"
+      "hash": "sha256-3c672f555963107c4b3e99a15ea8d774bec0d6b34674788f0de8764a0b2e387f"
     },
     {
       "id": "pkg:qtnetworkauth",
-      "hash": "sha256-7dbbf509e77f680dd808f861c22bfb289d2fa0211f47c5fae663a5c5b1458f35"
+      "hash": "sha256-c0eb94a59829115828a597ceb4cfea846deba5a1c861143ab8d9bba510f412c8"
     },
     {
       "id": "pkg:qtsvg",
-      "hash": "sha256-90f9e37fb2d54c9748159a70b31600b35d5222256559a19cd4e73e288c0cde83"
+      "hash": "sha256-7fd2afa048bfbfd44b74e53af64be84ceafd078f07d3f5c6b7f0612edcbb9116"
     },
     {
       "id": "pkg:sed",
@@ -303,19 +303,19 @@
     },
     {
       "id": "pkg:qtbase",
-      "hash": "sha256-7fff5c147e8afdc62acc5c195e43ae88f7d6185949f191f1922c0e0f0523574e"
+      "hash": "sha256-3c672f555963107c4b3e99a15ea8d774bec0d6b34674788f0de8764a0b2e387f"
     },
     {
       "id": "pkg:qtimageformats",
-      "hash": "sha256-5e1ff498f750122dc1f812d8ca577a003e487aa32597e8ddcc90235421d48745"
+      "hash": "sha256-171cba9ac1db0942602a829aef23e65b4041753b3bf6c92ea4639ddf28d995ce"
     },
     {
       "id": "pkg:qtnetworkauth",
-      "hash": "sha256-7dbbf509e77f680dd808f861c22bfb289d2fa0211f47c5fae663a5c5b1458f35"
+      "hash": "sha256-c0eb94a59829115828a597ceb4cfea846deba5a1c861143ab8d9bba510f412c8"
     },
     {
       "id": "pkg:qtsvg",
-      "hash": "sha256-90f9e37fb2d54c9748159a70b31600b35d5222256559a19cd4e73e288c0cde83"
+      "hash": "sha256-7fd2afa048bfbfd44b74e53af64be84ceafd078f07d3f5c6b7f0612edcbb9116"
     },
     {
       "id": "pkg:vulkan-loader",
