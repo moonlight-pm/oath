@@ -38,7 +38,7 @@
       "branchCheck": true,
       "autoOnDefaultBranch": false,
       "updatesRelease": false,
-      "healthUrl": "https://oath.moonlight.pm/",
+      "healthUrl": "https://oath.moonlight.pm/style.css",
       "timeoutMinutes": 30
     },
     "runner-smoke": {
@@ -82,6 +82,28 @@
         { "name": "pkgs", "path": "build/pkgs" }
       ],
       "run": "OATH_REPO=\"$PWD\" OATH_HOST_HOME=/home exec ./check/audit/run --shadow --no-reboot"
+    },
+    "audit": {
+      "kind": "self-hosted",
+      "tier": "production",
+      "runner": ["buccina"],
+      "autoOnDefaultBranch": false,
+      "updatesRelease": false,
+      "concurrency": "buccina",
+      "timeoutMinutes": 720,
+      "queueTimeoutMinutes": 60,
+      "git": {
+        "depth": "full",
+        "attachedBranch": true,
+        "cloneTimeoutMinutes": 30
+      },
+      "caches": [
+        { "name": "fetch", "path": "build/fetch" },
+        { "name": "bootstrap", "path": "build/bootstrap" },
+        { "name": "pkgs", "path": "build/pkgs" }
+      ],
+      "secretProfiles": ["oath-origin", "oath-mail"],
+      "run": "OATH_REPO=\"$PWD\" OATH_HOST_HOME=/home exec ./check/audit/run --no-reboot"
     }
   },
   "schedules": [

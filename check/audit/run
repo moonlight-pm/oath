@@ -209,11 +209,24 @@ land() {
         return 1
     fi
     git update-index -q --refresh >/dev/null
-    if ! git push -q origin master >>"$log" 2>&1; then
-        say "**Not pushed:** master is $tip here; see $log."
-        return 1
+    if [ -n "${DISPATCH_PROMOTE_CMD:-}" ]; then
+        promoted=$("$DISPATCH_PROMOTE_CMD" "$tip" 2>>"$log")
+        if [ $? -ne 0 ] || [ "$promoted" != "$tip" ]; then
+            say "**Not promoted:** $DISPATCH_PROMOTE_CMD failed for $tip (got '${promoted:-}'); see $log."
+            return 1
+        fi
+        if ! git fetch -q origin master >>"$log" 2>&1 || [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/master)" ]; then
+            say "**Not verified after promote:** origin/master did not match $tip; see $log."
+            return 1
+        fi
+        say "Promoted $(git rev-list --count "$head..$tip") commit(s) to master ($(git rev-parse --short "$tip"))."
+    else
+        if ! git push -q origin master >>"$log" 2>&1; then
+            say "**Not pushed:** master is $tip here; see $log."
+            return 1
+        fi
+        say "Landed and pushed $(git rev-list --count "$head..$tip") commit(s), to $(git rev-parse --short "$tip")."
     fi
-    say "Landed and pushed $(git rev-list --count "$head..$tip") commit(s), to $(git rev-parse --short "$tip")."
 }
 
 fail=0
