@@ -6,7 +6,7 @@
     {
       "name": "test:rust",
       "timeoutMinutes": 20,
-      "run": "cargo test --locked"
+      "run": "cargo test --locked --lib --bins && cargo test --locked -p oath-core --test adv --test catalog --test elf_readelf --test svc_user"
     },
     {
       "name": "test:site",
@@ -60,7 +60,7 @@
         { "name": "bootstrap", "path": "build/bootstrap" },
         { "name": "pkgs", "path": "build/pkgs" }
       ],
-      "run": "set -euo pipefail; echo \"runner=$DISPATCH_RUNNER_NAME sha=$(git rev-parse --short HEAD) branch=$(git rev-parse --abbrev-ref HEAD)\"; test -d build/fetch && test -d build/bootstrap && test -d build/pkgs; OATH_REPO=\"$PWD\" OATH_HOST_HOME=/home ./check/audit/box sh -c 'test -e /dev/kvm && ls build/fetch | head -n 3 && ! test -e /home/.config/oath/sign_ed25519 && echo BOX_OK'; CARGO_HOME=/home/.cargo CARGO_NET_OFFLINE=true cargo test --locked -p oath-make"
+      "run": "set -euo pipefail; echo \"runner=$DISPATCH_RUNNER_NAME sha=$(git rev-parse --short HEAD) branch=$(git rev-parse --abbrev-ref HEAD)\"; test -d build/fetch && test -d build/bootstrap && test -d build/pkgs; OATH_REPO=\"$PWD\" OATH_HOST_HOME=/home ./check/audit/box sh -c 'test -e /dev/kvm && ls build/fetch | head -n 3 && ! test -e /home/.config/oath/sign_ed25519 && echo BOX_OK'; CARGO_HOME=/home/.cargo CARGO_NET_OFFLINE=true cargo test --locked -p oath-core --test plan_build && CARGO_HOME=/home/.cargo CARGO_NET_OFFLINE=true cargo test --locked -p oath-make"
     },
     "audit-shadow": {
       "kind": "self-hosted",
