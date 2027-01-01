@@ -221,7 +221,8 @@ fn seed_lists_host() {
             "origins": ["https://store.oath.moonlight.pm"],
             "profile": "base",
             "publishers": [
-                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH+YKD3yXYsGJMxwpBIWSYP7VuQvjhzGG+LWvYhKTESD oath@buccina"
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH+YKD3yXYsGJMxwpBIWSYP7VuQvjhzGG+LWvYhKTESD oath@buccina",
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINHGUbuGTRx29m0TbPyzK6YnA/+TC2nOUdGmHFYv0wry oath@niarada"
             ]
         })
     );
