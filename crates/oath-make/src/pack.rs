@@ -851,11 +851,21 @@ pub fn publish_store(
     out: &Path,
     dest: Option<&Path>,
     output: Option<&str>,
+    force_resign_heads: bool,
 ) -> Result<()> {
     // R38: the newest checked output goes out after its packs; R47: to
     // the origin only from a clean master that is origin's, before any
-    // upload.
-    let picked = crate::output::pick(out, output, true);
+    // upload. Validate the selected output and its check-pass stamp BEFORE
+    // touching the origin so an unchecked or invalid output uploads zero
+    // objects.
+    let picked = match crate::output::pick(out, output, true) {
+        Ok(o) => {
+            crate::check::require_checked(&o.dir)?;
+            Ok(o)
+        }
+        Err(e) if output.is_some() => return Err(e),
+        Err(e) => Err(e),
+    };
     if dest.is_none() {
         crate::release::require_master(repo, picked.as_ref().ok())?;
         // A malicious-package record stops a release, with no way to wave it through (R57).
@@ -874,7 +884,21 @@ pub fn publish_store(
     };
     let there = |key: &str| have.contains(key) || dest.is_some_and(|d| d.join(key).is_file());
     let mut p = collect_publication(repo, there)?;
-    sign_heads(repo, &mut p, dest, there)?;
+    sign_heads(repo, &mut p, dest, there, force_resign_heads)?;
+    // Prepare and verify the release bundle + signature locally before
+    // uploading any pack or head, checking pack completeness against both
+    // the origin and the packs this publish is about to write.
+    let prepared_release = match &picked {
+        Ok(o) => {
+            let planned: BTreeSet<&str> = p.files.iter().map(|(k, _)| k.as_str()).collect();
+            let will_have = |key: &str| there(key) || planned.contains(key);
+            Some((
+                o.id.clone(),
+                crate::release::prepare_publish(o, &out.join("release").join(&o.id), will_have)?,
+            ))
+        }
+        Err(_) => None,
+    };
     match dest {
         Some(d) => write_publication(repo, &p, d)?,
         None => upload_publication(repo, &p)?,
@@ -882,13 +906,18 @@ pub fn publish_store(
     if !p.skipped.is_empty() {
         println!("not locked or named by a seed profile, not published: {}", p.skipped.join(" "));
     }
-    match picked {
-        Ok(o) => crate::release::publish(&o, dest, &out.join("release").join(&o.id)),
-        Err(e) if output.is_none() => {
+    match (picked, prepared_release) {
+        (Ok(_), Some((_, Some(made)))) => crate::release::write_prepared(&made, dest),
+        (Ok(_), Some((id, None))) => {
+            println!("output {id} is already published");
+            Ok(())
+        }
+        (Err(e), _) if output.is_none() => {
             println!("no output published: {e:#}");
             Ok(())
         }
-        Err(e) => Err(e),
+        (Err(e), _) => Err(e),
+        (Ok(_), None) => unreachable!(),
     }
 }
 
@@ -1168,6 +1197,7 @@ fn sign_heads(
     p: &mut Publication,
     dest: Option<&Path>,
     there: impl Fn(&str) -> bool,
+    force_resign_heads: bool,
 ) -> Result<()> {
     let key = oath_core::origin::public_key().map_err(|e| anyhow::anyhow!("{e}"))?;
     let base = oath_core::Profile::load("base").map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -1185,26 +1215,60 @@ fn sign_heads(
     let (mut signed, mut kept) = (0usize, 0usize);
     for h in std::mem::take(&mut p.heads) {
         let key_name = head::key(&h.name);
-        let current = if !there(&key_name) {
+        let raw_current: Option<String> = if !there(&key_name) {
             None
         } else if let Some(d) = dest {
-            fs::read_to_string(d.join(&key_name)).ok()
+            match fs::read_to_string(d.join(&key_name)) {
+                Ok(t) => Some(t),
+                Err(e) if force_resign_heads => {
+                    bail!("pkg:{}: could not read existing head for key rotation: {e}", h.name);
+                }
+                Err(_) => None,
+            }
         } else {
-            run_out(Command::new("curl").args(["-fsSL", &format!("{public}/{key_name}")])).ok()
-        }
-        .and_then(|t| serde_json::from_str::<Head>(&t).ok());
+            match run_out(Command::new("curl").args(["-fsSL", &format!("{public}/{key_name}")])) {
+                Ok(t) => Some(t),
+                Err(e) if force_resign_heads => {
+                    bail!("pkg:{}: could not fetch existing head for key rotation: {e}", h.name);
+                }
+                Err(_) => None,
+            }
+        };
+        let current: Option<Head> = match &raw_current {
+            Some(t) => match serde_json::from_str::<Head>(t) {
+                Ok(parsed) => Some(parsed),
+                Err(e) if force_resign_heads => {
+                    bail!("pkg:{}: invalid existing head JSON during key rotation: {e}", h.name);
+                }
+                Err(_) => None,
+            },
+            None => None,
+        };
+        let mut preserved_text: Option<String> = None;
         if let Some(old) = &current {
             if from_a_later_commit(old, &h) {
                 println!("pkg:{}: the origin's head is from a later commit; left", h.name);
-            }
-            if from_a_later_commit(old, &h) || says_the_same(old, &h) {
                 kept += 1;
                 continue;
             }
+            if says_the_same(old, &h) {
+                if !force_resign_heads {
+                    kept += 1;
+                    continue;
+                }
+                // Key rotation: preserve exact existing head bytes/timestamps and replace only its signature.
+                preserved_text = raw_current;
+            }
         }
         let file = dir.join(format!("{}.json", h.name));
-        let mut text = serde_json::to_string_pretty(&h)?;
-        text.push('\n');
+        let text = match preserved_text {
+            Some(existing) => existing,
+            None => {
+                let mut t = serde_json::to_string_pretty(&h)?;
+                t.push('\n');
+                t
+            }
+        };
         fs::write(&file, &text)?;
         let sig = oath_core::origin::sign(&file, head::NAMESPACE)
             .map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -1387,7 +1451,7 @@ mod tests {
         let keys = |p: &Publication| p.files.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>();
 
         let mut p = publication(vec![head("a", None, &[("q", "b")])]);
-        sign_heads(d.path(), &mut p, Some(&dest), there).unwrap();
+        sign_heads(d.path(), &mut p, Some(&dest), there, false).unwrap();
         assert_eq!(
             keys(&p),
             ["pkg/x/a.tar", "pkg/x.json.sig", "pkg/x.json", "index.json", "INDEX.md"]
@@ -1411,13 +1475,73 @@ mod tests {
         fs::create_dir_all(dest.join("pkg")).unwrap();
         fs::write(dest.join("pkg/x.json"), &text).unwrap();
         let mut p = publication(vec![head("a", None, &[("q", "b")])]);
-        sign_heads(d.path(), &mut p, Some(&dest), there).unwrap();
+        sign_heads(d.path(), &mut p, Some(&dest), there, false).unwrap();
+        assert_eq!(keys(&p), ["pkg/x/a.tar", "index.json", "INDEX.md"]);
+
+        // Key rotation (--force-resign-heads): re-signs with a new key while preserving exact head bytes.
+        let key2 = d.path().join("key2");
+        let st2 = Command::new("ssh-keygen")
+            .args(["-q", "-t", "ed25519", "-N", "", "-C", "oath@niarada", "-f"])
+            .arg(&key2)
+            .status()
+            .unwrap();
+        assert!(st2.success());
+        std::env::set_var("OATH_SIGN_KEY", &key2);
+        let public2 = fs::read_to_string(d.path().join("key2.pub")).unwrap();
+        let mut mutated_ts = head("a", None, &[("q", "b")]);
+        mutated_ts.published = "2027-01-01T00:00:00Z".into();
+        let mut p = publication(vec![mutated_ts]);
+        sign_heads(d.path(), &mut p, Some(&dest), there, true).unwrap();
+        assert_eq!(
+            keys(&p),
+            ["pkg/x/a.tar", "pkg/x.json.sig", "pkg/x.json", "index.json", "INDEX.md"]
+        );
+        let (rot_text, rot_sig) = (body(&p, "pkg/x.json"), body(&p, "pkg/x.json.sig"));
+        assert_eq!(rot_text, text, "key rotation must preserve existing head bytes/timestamps");
+        let who2 = oath_core::sshsig::verify_for(
+            &rot_text,
+            &String::from_utf8_lossy(&rot_sig),
+            head::NAMESPACE,
+            &[public2.trim().to_string()],
+            "x",
+        )
+        .unwrap();
+        assert_eq!(who2, "oath@niarada");
+
+        // Even with --force-resign-heads, a head from a later commit is left untouched.
+        let newer = head("a", Some("2027-01-02T00:00:00Z"), &[("q", "b")]);
+        fs::write(dest.join("pkg/x.json"), serde_json::to_string_pretty(&newer).unwrap()).unwrap();
+        let mut p = publication(vec![head("a", Some("2027-01-01T00:00:00Z"), &[("q", "b")])]);
+        sign_heads(d.path(), &mut p, Some(&dest), there, true).unwrap();
         assert_eq!(keys(&p), ["pkg/x/a.tar", "index.json", "INDEX.md"]);
 
         // Another pack is signed again.
+        fs::write(dest.join("pkg/x.json"), &text).unwrap();
         let mut p = publication(vec![head("c", None, &[("q", "b")])]);
-        sign_heads(d.path(), &mut p, Some(&dest), there).unwrap();
+        sign_heads(d.path(), &mut p, Some(&dest), there, false).unwrap();
         assert!(keys(&p).contains(&"pkg/x.json".to_string()));
+    }
+
+    #[test]
+    fn publish_store_fails_before_writing_any_file_when_output_is_unchecked() {
+        let d = tempfile::tempdir().unwrap();
+        let out = d.path().join("build");
+        let unchecked_dir = out.join("out/deadbeef1234");
+        fs::create_dir_all(&unchecked_dir).unwrap();
+        fs::write(unchecked_dir.join("manifest.json"), "{}").unwrap();
+        let dest = d.path().join("dest");
+
+        let err = publish_store(d.path(), &out, Some(&dest), Some("deadbeef1234"), false)
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("has not passed `cargo make check`"), "unexpected error: {err}");
+        assert!(!dest.exists(), "no origin files may be written on failed output validation");
+
+        let missing_err = publish_store(d.path(), &out, Some(&dest), Some("000000000000"), false)
+            .unwrap_err()
+            .to_string();
+        assert!(missing_err.contains("no output 000000000000"), "unexpected error: {missing_err}");
+        assert!(!dest.exists(), "no origin files may be written on missing explicit output");
     }
 
     #[test]

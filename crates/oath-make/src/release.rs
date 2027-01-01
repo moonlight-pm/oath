@@ -339,23 +339,17 @@ pub fn pack_keys(o: &Output) -> Result<BTreeSet<String>> {
         .collect())
 }
 
-/// Publish output `o`'s release after its packs, to the default origin or
-/// into `dest`. An output already there stays as it is (its release keeps
-/// its time), and the profile's newest does not move back to it.
-pub fn publish(o: &Output, dest: Option<&Path>, tmp: &Path) -> Result<()> {
+/// Validate output `o`'s check stamp and pack availability, then prepare its
+/// signed release bundle locally (zero origin writes). Returns `Ok(None)` when
+/// the output is already on the origin.
+pub fn prepare_publish(
+    o: &Output,
+    tmp: &Path,
+    there: impl Fn(&str) -> bool,
+) -> Result<Option<Made>> {
     crate::check::require_checked(&o.dir)?;
-    let origin = match dest {
-        None => Some(crate::origin::Origin::from_env()?),
-        Some(_) => None,
-    };
-    let keys = match &origin {
-        Some(origin) => origin.keys()?,
-        None => BTreeSet::new(),
-    };
-    let there = |key: &str| keys.contains(key) || dest.is_some_and(|d| d.join(key).is_file());
     if there(&up::release_key(&o.id)) {
-        println!("output {} is already published", o.id);
-        return Ok(());
+        return Ok(None);
     }
     let mut missing = Vec::new();
     for key in pack_keys(o)? {
@@ -371,7 +365,15 @@ pub fn publish(o: &Output, dest: Option<&Path>, tmp: &Path) -> Result<()> {
             missing.join("\n  ")
         );
     }
-    let made = make(o, tmp)?;
+    Ok(Some(make(o, tmp)?))
+}
+
+/// Upload or write a release prepared by [`prepare_publish`].
+pub fn write_prepared(made: &Made, dest: Option<&Path>) -> Result<()> {
+    let origin = match dest {
+        None => Some(crate::origin::Origin::from_env()?),
+        Some(_) => None,
+    };
     for (key, file) in made.files() {
         match (&origin, dest) {
             (Some(origin), _) => origin.put(&key, &file)?,
@@ -386,6 +388,29 @@ pub fn publish(o: &Output, dest: Option<&Path>, tmp: &Path) -> Result<()> {
     }
     println!("output {} is the newest for {}", made.output, made.profile);
     Ok(())
+}
+
+/// Publish output `o`'s release after its packs, to the default origin or
+/// into `dest`. An output already there stays as it is (its release keeps
+/// its time), and the profile's newest does not move back to it.
+#[allow(dead_code)]
+pub fn publish(o: &Output, dest: Option<&Path>, tmp: &Path) -> Result<()> {
+    let origin = match dest {
+        None => Some(crate::origin::Origin::from_env()?),
+        Some(_) => None,
+    };
+    let keys = match &origin {
+        Some(origin) => origin.keys()?,
+        None => BTreeSet::new(),
+    };
+    let there = |key: &str| keys.contains(key) || dest.is_some_and(|d| d.join(key).is_file());
+    match prepare_publish(o, tmp, there)? {
+        Some(made) => write_prepared(&made, dest),
+        None => {
+            println!("output {} is already published", o.id);
+            Ok(())
+        }
+    }
 }
 
 #[cfg(test)]

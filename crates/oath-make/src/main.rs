@@ -226,6 +226,10 @@ enum Cmd {
         /// `check` passed), signed with ~/.config/oath/sign_ed25519.
         #[arg(long)]
         output: Option<String>,
+        /// Re-sign unchanged package heads with the current signing key (for
+        /// publisher key rotation), preserving their bytes and timestamps.
+        #[arg(long)]
+        force_resign_heads: bool,
     },
     /// Query OSV for packed trees that have `components.json`; write
     /// `~/.local/share/oath/store/adv/<name>/<hash>.json`. Guest never calls OSV.
@@ -423,9 +427,13 @@ fn real() -> Result<()> {
             }
         }
         Cmd::Store { from, name, tar } => pack::store_pack(&root, &name, &from, tar)?,
-        Cmd::Publish { dest, output } => {
-            pack::publish_store(&root, &out, dest.as_deref(), output.as_deref())?
-        }
+        Cmd::Publish { dest, output, force_resign_heads } => pack::publish_store(
+            &root,
+            &out,
+            dest.as_deref(),
+            output.as_deref(),
+            force_resign_heads,
+        )?,
         Cmd::Advisories { name } => advisories::fill_advisories(&root, name.as_deref())?,
         Cmd::Audit { name, offline, upstream, publish } => {
             audit::run(&root, &audit::Opts { name, offline, upstream, publish })?
