@@ -8,6 +8,38 @@
 # anything moved. Never novus or canto. A rebuild that can pass what a command may last (CEF and what moves
 # with it; R67, R75) happens here, between two runs of the skill.
 set -u
+
+shadow=${OATH_AUDIT_SHADOW:-0}
+skip_reboot=${OATH_AUDIT_SKIP_REBOOT:-}
+while [ $# -gt 0 ]; do
+    case "$1" in
+    --shadow) shadow=1 ;;
+    --no-reboot) skip_reboot=1 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+# When invoked by Dispatch Forge runner, default to skipping in-job reboot so
+# completion is always acknowledged before maintenance updates buccina.
+if [ -z "$skip_reboot" ]; then
+    if [ -n "${DISPATCH_RUNNER_NAME:-}" ] || [ "${CI:-}" = "true" ]; then
+        skip_reboot=1
+    else
+        skip_reboot=0
+    fi
+fi
+
+# Resolve host-persistent home (runner sets HOME to ephemeral per-job dir).
+if [ -n "${OATH_HOST_HOME:-}" ]; then
+    host_home=$OATH_HOST_HOME
+elif [ -n "${DISPATCH_RUNNER_NAME:-}" ] && [ -d /home/.config/oath ]; then
+    host_home=/home
+else
+    host_home=$HOME
+fi
+export OATH_HOST_HOME=$host_home
+
 repo=${OATH_REPO:-/home/Projects/Oath}
 cd "$repo" || exit 1
 dir=$repo/build/audit
@@ -19,14 +51,44 @@ report=$dir/report-$day.md
 publish=$dir/publish
 bundle=$dir/commits.bundle
 long=$dir/long
-# What the box must not be able to touch.
-state=$HOME/.local/share/oath-audit
+# What the box must not be able to touch (shared across legacy svc:audit,
+# Forge runner jobs, and check/audit/maintain).
+state=${OATH_AUDIT_STATE:-$host_home/.local/share/oath-audit}
 mkdir -p "$state"
 
 # One at a time (PID 1 skips a time while the last run goes; this covers a
-# run by hand).
+# run by hand or overlapping Forge job). Under Forge, report contention visibly.
 exec 9>"$state/lock"
-flock -n 9 || { echo "an audit is already running"; exit 0; }
+if ! flock -n 9; then
+    echo "an audit is already running" >&2
+    if [ -n "${DISPATCH_RUNNER_NAME:-}" ] || [ "${CI:-}" = "true" ]; then
+        exit 75
+    fi
+    exit 0
+fi
+
+# Materialize an ephemeral signing key from Dispatch deploySecrets when provided.
+sign_keydir=
+cleanup_secrets() {
+    [ -n "$sign_keydir" ] && rm -rf -- "$sign_keydir"
+}
+trap cleanup_secrets EXIT INT TERM
+if [ "$shadow" -eq 0 ] && [ -n "${OATH_SIGN_KEY_B64:-}" ] && [ -z "${OATH_SIGN_KEY:-}" ]; then
+    umask 077
+    sign_keydir=$(mktemp -d "${TMPDIR:-/tmp}/oath-sign.XXXXXXXX")
+    export OATH_SIGN_KEY="$sign_keydir/sign_ed25519"
+    if ! printf '%s' "$OATH_SIGN_KEY_B64" | base64 -d >"$OATH_SIGN_KEY"; then
+        echo "failed to decode OATH_SIGN_KEY_B64" >&2
+        exit 1
+    fi
+    chmod 600 "$OATH_SIGN_KEY"
+    unset OATH_SIGN_KEY_B64
+    if ! ssh-keygen -y -f "$OATH_SIGN_KEY" >"$OATH_SIGN_KEY.pub"; then
+        echo "failed to derive public key from OATH_SIGN_KEY" >&2
+        exit 1
+    fi
+    chmod 644 "$OATH_SIGN_KEY.pub"
+fi
 
 # A run owed across a reboot starts with the services, before the lease.
 i=0
@@ -53,9 +115,9 @@ rm -rf -- "$log" "$publish" "$report" "$long" "$bundle" "$dir/mail.json"
 # The box's copy of .git and its clones are the run's own; a week of downloads is plenty.
 rm -rf "$dir/repo" "$dir/src"
 find "$dir" -maxdepth 1 -type d -name 'dl-*' -mtime +7 -exec rm -rf {} +
-# Stay current with origin/master when this checkout is clean on master, so
-# commits pushed from novus during the day do not stall land().
-if [ "$(git rev-parse --abbrev-ref HEAD)" = master ] && [ -z "$(git status --porcelain)" ]; then
+# Stay current with origin/master when this checkout is clean on master (outside
+# a pinned Forge runner checkout), so commits pushed during the day do not stall land().
+if [ -z "${DISPATCH_COMMIT_SHA:-}" ] && [ "$(git rev-parse --abbrev-ref HEAD)" = master ] && [ -z "$(git status --porcelain)" ]; then
     git fetch -q origin master && git merge --ff-only -q origin/master || true
 fi
 start=$(git rev-parse HEAD)
@@ -96,13 +158,10 @@ fi
 # only commits, and nothing of the copy's config or hooks.
 say() { printf '\n%s\n' "$1" >>"$report"; }
 
-land() {
+# Validate the commits the box produced without mutating the real checkout.
+validate_bundle() {
     # No commits make no bundle.
-    boxed git bundle create "$bundle" master "^$start" >>"$log" 2>&1 || return 0
-    if ! git fetch -q origin master >>"$log" 2>&1; then
-        say "**Not landed:** git could not fetch origin; see $log. The commits are in $bundle."
-        return 1
-    fi
+    boxed git bundle create "$bundle" master "^$start" >>"$log" 2>&1 || return 2
     if ! git fetch -q "$bundle" master >>"$log" 2>&1; then
         say "**Not landed:** $bundle did not import; see $log."
         return 1
@@ -111,10 +170,6 @@ land() {
     head=$(git rev-parse HEAD)
     if [ "$head" != "$start" ] || [ "$(git rev-parse --abbrev-ref HEAD)" != master ]; then
         say "**Not landed:** master moved during the run. The commits are in $bundle, the pins in pkgs/."
-        return 1
-    fi
-    if [ "$head" != "$(git rev-parse origin/master)" ]; then
-        say "**Not landed:** master has commits origin does not, not the audit's to push. The commits are in $bundle."
         return 1
     fi
     if ! git merge-base --is-ancestor "$head" "$tip"; then
@@ -131,6 +186,23 @@ land() {
         printf '%s\n' "$bad" | sed 's/^/    /' >>"$report"
         return 1
     fi
+    return 0
+}
+
+land() {
+    validate_bundle
+    vrc=$?
+    [ "$vrc" -eq 2 ] && return 0
+    [ "$vrc" -ne 0 ] && return 1
+
+    if ! git fetch -q origin master >>"$log" 2>&1; then
+        say "**Not landed:** git could not fetch origin; see $log. The commits are in $bundle."
+        return 1
+    fi
+    if [ "$head" != "$(git rev-parse origin/master)" ]; then
+        say "**Not landed:** master has commits origin does not, not the audit's to push. The commits are in $bundle."
+        return 1
+    fi
     # The tree already holds what these commits hold, since the box wrote it.
     if ! git update-ref -m "audit $day" refs/heads/master "$tip" "$head" || ! git read-tree HEAD; then
         say "**Not landed:** master could not move to $tip; see $bundle."
@@ -144,20 +216,43 @@ land() {
     say "Landed and pushed $(git rev-list --count "$head..$tip") commit(s), to $(git rev-parse --short "$tip")."
 }
 
-if land && [ -s "$publish" ]; then
-    id=$(cat "$publish")
-    case $id in
-    '' | *[!0-9a-f]*)
-        say "**Not published:** $publish holds no output id."
-        ;;
-    *)
-        if cargo make publish --output "$id" >>"$log" 2>&1; then
-            say "Published output $id."
-        else
-            say "**Not published:** cargo make publish --output $id failed; see $log."
-        fi
-        ;;
-    esac
+fail=0
+
+if [ "$shadow" -eq 1 ]; then
+    validate_bundle
+    vrc=$?
+    if [ "$vrc" -eq 0 ]; then
+        say "**Shadow mode:** validated $(git rev-list --count "$head..$tip") commit(s) (bundle $bundle); skipped git push, origin publish, mail, and reboot."
+    elif [ "$vrc" -eq 2 ]; then
+        say "**Shadow mode:** no commits produced; skipped git push, origin publish, mail, and reboot."
+    else
+        fail=1
+    fi
+    cat "$report"
+    if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+    exit "$fail"
+fi
+
+if land; then
+    if [ -s "$publish" ]; then
+        id=$(cat "$publish")
+        case $id in
+        '' | *[!0-9a-f]*)
+            say "**Not published:** $publish holds no output id."
+            fail=1
+            ;;
+        *)
+            if cargo make publish --output "$id" >>"$log" 2>&1; then
+                say "Published output $id."
+            else
+                say "**Not published:** cargo make publish --output $id failed; see $log."
+                fail=1
+            fi
+            ;;
+        esac
+    fi
+else
+    fail=1
 fi
 
 # The findings on the origin, signed, for every machine to read (R61). Only
@@ -165,21 +260,27 @@ fi
 if ! cargo make audit --publish >>"$log" 2>&1; then
     printf '\nThe findings did not reach the origin (cargo make audit --publish): see %s\n' \
         "$log" >>"$report"
+    fail=1
 fi
 
 # buccina stays on the newest release and heads (Joshua, 2026-11-30: "keep buccina,
 # at least, always up to date. Allow it to reboot at will"): every run ends with
-# its update, whether or not this one published and whatever the hour. The report
-# goes first, since the reboot ends this script, so it carries what the update says
-# it will move.
-printf '\nbuccina, before its update (sudo oath update --confirm --reboot):\n\n    %s\n' \
-    "$(sudo -n oath update 2>&1 | grep -v '^oath-tel' | tail -n 1)" >>"$report"
+# its update, whether or not this one published and whatever the hour. When
+# running inside a Forge runner job (skip_reboot=1), maintenance runs in a
+# separate drained step (check/audit/maintain) after the job completes.
+if [ "$skip_reboot" -eq 0 ]; then
+    printf '\nbuccina, before its update (sudo oath update --confirm --reboot):\n\n    %s\n' \
+        "$(sudo -n oath update 2>&1 | grep -v '^oath-tel' | tail -n 1)" >>"$report"
+fi
 
-# The report by mail (Resend; the key in ~/.config/oath/mail.env).
-set -a
-. "$HOME/.config/oath/mail.env"
-set +a
-python3 -I - "$report" <<'EOF' >"$dir/mail.json"
+# The report by mail (Resend; RESEND_API_KEY from env or ~/.config/oath/mail.env).
+if [ -z "${RESEND_API_KEY:-}" ] && [ -f "$host_home/.config/oath/mail.env" ]; then
+    set -a
+    . "$host_home/.config/oath/mail.env"
+    set +a
+fi
+if [ -n "${RESEND_API_KEY:-}" ]; then
+    python3 -I - "$report" <<'EOF' >"$dir/mail.json"
 import json, sys
 text = open(sys.argv[1]).read()
 subject = text.splitlines()[0].lstrip("# ").strip() if text else "Oath audit"
@@ -190,26 +291,24 @@ print(json.dumps({
     "text": text,
 }))
 EOF
-printf 'header = "Authorization: Bearer %s"\n' "$RESEND_API_KEY" |
-    curl -sS -K - -H 'Content-Type: application/json' --data @"$dir/mail.json" \
-        https://api.resend.com/emails >>"$log" 2>&1
-echo >>"$log"
+    if ! printf 'header = "Authorization: Bearer %s"\n' "$RESEND_API_KEY" |
+        curl -sS --fail-with-body -K - -H 'Content-Type: application/json' --data @"$dir/mail.json" \
+            https://api.resend.com/emails >>"$log" 2>&1; then
+        echo "Resend mail delivery failed; see $log" >&2
+        fail=1
+    fi
+    echo >>"$log"
+else
+    echo "RESEND_API_KEY not set; skipping email delivery" >>"$log"
+    fail=1
+fi
 
-# It reboots only when something moved. An update that moves sshd's program goes on
-# probation: unless a new SSH session runs `sudo oath keep` within 180 s, PID 1
-# undoes it. Nobody is here at night, so this logs in to itself and keeps it (Joshua,
-# 2026-12-03; `home@buccina` is in buccina's ssh:local). That login goes through the
-# new sshd, so one that lets nobody in keeps nothing and is undone.
-rm -f "$state/take-later"
-(
-    while kill -0 "$$" 2>/dev/null; do
-        if [ -e /oath/probation.json ]; then
-            ssh -n -o BatchMode=yes -o ConnectTimeout=10 home@127.0.0.1 sudo -n oath keep
-        fi
-        sleep 5
-    done
-) >>"$log" 2>&1 9>&- &
-keeper=$!
-sudo -n oath update --confirm --reboot >>"$log" 2>&1
-kill "$keeper" 2>/dev/null
-exit "$rc"
+if [ "$skip_reboot" -eq 0 ]; then
+    rm -f "$state/take-later"
+    OATH_MAINT_HOLD_LOCK=1 "$repo/check/audit/maintain" >>"$log" 2>&1 || fail=1
+fi
+
+if [ "$rc" -ne 0 ]; then
+    exit "$rc"
+fi
+exit "$fail"

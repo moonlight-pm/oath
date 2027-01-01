@@ -1,0 +1,48 @@
+#!/bin/sh
+# Standalone host maintenance for buccina (A-47): applies the newest signed
+# Oath release and package heads and reboots when something moved, keeping
+# sshd probation via a fresh loopback SSH login (Joshua, 2026-12-03).
+#
+# Safe to run on its own schedule (svc:oath-maintenance) once buccina serves as
+# a Niarada Forge runner: refuses to reboot while an audit lock is held or a
+# dispatch-runner job workspace is active.
+set -u
+
+host_home=${OATH_HOST_HOME:-$HOME}
+state=${OATH_AUDIT_STATE:-$host_home/.local/share/oath-audit}
+runner_work=${DISPATCH_RUNNER_WORK_DIR:-/home/dispatch/work}
+mkdir -p "$state"
+
+if [ "${OATH_MAINT_HOLD_LOCK:-0}" != "1" ]; then
+    exec 9>"$state/lock"
+    if ! flock -n 9; then
+        echo "maintenance skipped: audit lock is held"
+        exit 0
+    fi
+    if [ -d "$runner_work" ]; then
+        for d in "$runner_work"/build-*-job-*; do
+            if [ -e "$d" ]; then
+                echo "maintenance skipped: active dispatch-runner job ($d)"
+                exit 0
+            fi
+        done
+    fi
+fi
+
+# An update that moves sshd's program goes on probation: unless a new SSH
+# session runs `sudo oath keep` within 180 s, PID 1 undoes it. Nobody is here
+# at night, so this logs in to itself and keeps it (`home@buccina` is in
+# buccina's ssh:local).
+(
+    while kill -0 "$$" 2>/dev/null; do
+        if [ -e /oath/probation.json ]; then
+            ssh -n -o BatchMode=yes -o ConnectTimeout=10 home@127.0.0.1 sudo -n oath keep
+        fi
+        sleep 5
+    done
+) 9>&- &
+keeper=$!
+sudo -n oath update --confirm --reboot
+rc=$?
+kill "$keeper" 2>/dev/null || true
+exit "$rc"

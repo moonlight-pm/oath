@@ -14,19 +14,30 @@
 set -eu
 repo=${OATH_REPO:-/home/Projects/Oath}
 audit=$repo/build/audit
-token=$HOME/.config/oath/agy-token
+# Under a Forge runner, HOME points to an ephemeral per-job directory, while
+# host-persistent caches (store, offline Cargo registry, refreshable agy-token)
+# live under OATH_HOST_HOME (default /home when HOME is ephemeral, else $HOME).
+host_home=${OATH_HOST_HOME:-$HOME}
+token=${OATH_AUDIT_TOKEN:-$host_home/.config/oath/agy-token}
+store_dir=${OATH_HOST_STORE:-$host_home/.local/share/oath}
+cargo_reg=${OATH_CARGO_REGISTRY:-$host_home/.cargo/registry}
+box_home=/home
 copy=$audit/repo
-mkdir -p "$audit/agy" "$audit/target"
+mkdir -p "$audit/agy" "$audit/target" "$store_dir"
 if [ ! -d "$copy/.git" ]; then
     git clone -q --no-hardlinks --no-checkout "$repo" "$copy"
     git -C "$copy" read-tree HEAD
-    git -C "$copy" config user.name "$(git -C "$repo" config user.name)"
-    git -C "$copy" config user.email "$(git -C "$repo" config user.email)"
+    git_name=$(git -C "$repo" config user.name || true)
+    git_email=$(git -C "$repo" config user.email || true)
+    git -C "$copy" config user.name "${git_name:-${OATH_AUDIT_GIT_NAME:-Oath Audit}}"
+    git -C "$copy" config user.email "${git_email:-${OATH_AUDIT_GIT_EMAIL:-oath@moonlight.pm}}"
     # forks/ are submodules, and the copy holds none of them.
     git -C "$copy" config diff.ignoreSubmodules all
     # What this machine ignores: a tree the copy calls dirty makes an output that
     # cannot be released.
-    cp "$repo/.git/info/exclude" "$copy/.git/info/exclude"
+    if [ -f "$repo/.git/info/exclude" ]; then
+        cp "$repo/.git/info/exclude" "$copy/.git/info/exclude"
+    fi
 fi
 
 is_agy=0
@@ -42,19 +53,44 @@ if [ "${1:-}" = agy ]; then
     # agy reads its file-based OAuth token (instead of D-Bus keyring) when it
     # sees a headless/SSH session.
     set -- --setenv SSH_CONNECTION 1 \
-        --bind "$audit/agy" "$HOME/.gemini/antigravity-cli" -- "$@"
+        --bind "$audit/agy" "$box_home/.gemini/antigravity-cli" -- "$@"
 else
     set -- -- "$@"
 fi
+
+# Resolve any persistent cache symlinks under $repo/build (e.g. from Dispatch
+# runner caches) so they remain reachable inside --tmpfs /home.
+extra_binds=""
+for entry in "$repo/build"/*; do
+    if [ -L "$entry" ]; then
+        target=$(readlink -f "$entry" 2>/dev/null || true)
+        if [ -n "$target" ] && [ -d "$target" ]; then
+            extra_binds="$extra_binds
+$target"
+        fi
+    fi
+done
 
 # The PID namespace and /proc come from unshare: bwrap's own /proc has read-only
 # mounts over parts of it, and the kernel then refuses the build sandbox inside
 # its fresh /proc. This one holds only the box's processes.
 run_box() {
-    unshare --user --map-current-user --pid --fork --kill-child --mount-proc \
-        bwrap --new-session --die-with-parent --unshare-ipc --unshare-uts --unshare-cgroup-try \
+    # Mount order matters: resolved cache binds must come AFTER --tmpfs /home
+    # and BEFORE --chdir / caller's "-- COMMAND".
+    set -- --chdir "$repo" "$@"
+    if [ -n "$extra_binds" ]; then
+        orig_ifs=$IFS
+        IFS='
+'
+        for t in $extra_binds; do
+            [ -n "$t" ] && set -- --bind "$t" "$t" "$@"
+        done
+        IFS=$orig_ifs
+    fi
+    set -- \
+        --new-session --die-with-parent --unshare-ipc --unshare-uts --unshare-cgroup-try \
         --clearenv \
-        --setenv HOME "$HOME" \
+        --setenv HOME "$box_home" \
         --setenv PATH /bin:/sbin \
         --setenv LANG C.UTF-8 \
         --setenv TZ "${TZ:-}" \
@@ -92,10 +128,12 @@ run_box() {
         --bind "$repo/build" "$repo/build" \
         --bind "$audit" "$audit" \
         --tmpfs "$copy" \
-        --bind "$HOME/.local/share/oath" "$HOME/.local/share/oath" \
-        --ro-bind "$HOME/.cargo/registry" "$HOME/.cargo/registry" \
-        --chdir "$repo" \
+        --bind "$store_dir" "$box_home/.local/share/oath" \
+        --ro-bind-try "$cargo_reg" "$box_home/.cargo/registry" \
         "$@"
+
+    unshare --user --map-current-user --pid --fork --kill-child --mount-proc \
+        bwrap "$@"
 }
 
 if [ "$is_agy" -eq 0 ]; then
@@ -106,7 +144,7 @@ fi
 rc=0
 run_box "$@" || rc=$?
 tok=$audit/agy/antigravity-oauth-token-unified
-if [ -f "$tok" ] && [ ! -L "$tok" ] && [ -s "$tok" ]; then
+if [ -f "$tok" ] && [ ! -L "$tok" ] && [ -s "$tok" ] && [ -O "$tok" ]; then
     tmp=$token.tmp.$$
     install -m 600 "$tok" "$tmp" && mv -f "$tmp" "$token"
 fi
