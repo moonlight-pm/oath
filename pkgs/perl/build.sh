@@ -6,8 +6,10 @@
 # 3.17 (CVE-2026-93469, CVE-2026-40558); podlators' Pod::Text fix
 # (CVE-2026-82560); YAML-Tiny 1.77's regex fix, as CPAN-Meta-YAML 0.021
 # (CVE-2026-148636); File-Path 2.21's four fixes (CVE-2026-139841,
-# 139842, 139843, 139845) and Module-Load 0.40's two (CVE-2026-151128,
-# 151129). No stable perl has them.
+# 139842, 139843, 139845); Module-Load 0.40's two (CVE-2026-151128,
+# 151129); JSON-PP 4.19's seven fixes (CVE-2026-118860..118864, 160812,
+# 160813); Time-Local 1.37's fix (CVE-2026-162488); and libnet 3.18/3.19's
+# five fixes (CVE-2026-140091, 160808..160810, 161207). No stable perl has them.
 tar -xf "$SRC/$SOURCES"
 cd perl-$VERSION
 for p in "$FILES"/patches/*.patch; do
