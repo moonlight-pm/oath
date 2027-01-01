@@ -25,7 +25,7 @@
   "deploy": {
     "site": {
       "kind": "cloudflare",
-      "tier": "production",
+      "tier": "development",
       "workerName": "oath-site",
       "workingDirectory": "site",
       "buildCommand": "bash ../.dispatch/site.sh",
@@ -85,7 +85,7 @@
     },
     "audit": {
       "kind": "self-hosted",
-      "tier": "production",
+      "tier": "development",
       "runner": ["buccina"],
       "autoOnDefaultBranch": false,
       "updatesRelease": false,
@@ -113,9 +113,9 @@
       "cron": "0 0 * * *",
       "timezone": "America/Denver",
       "targetKind": "deploy",
-      "deployTarget": "audit-shadow",
+      "deployTarget": "audit",
       "concurrencyPolicy": "skip",
-      "enabled": false
+      "enabled": true
     }
   ]
 }

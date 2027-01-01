@@ -11,9 +11,31 @@
       ],
       "wants": [],
       "restart": "never",
-      "enabled": true,
+      "enabled": false,
       "user": "home",
       "schedule": "0 0 * * *"
+    },
+    "svc:dispatch-runner": {
+      "exec": [
+        "/bin/bun",
+        "/home/.dispatch-runner/agent.ts",
+        "run"
+      ],
+      "wants": [],
+      "restart": "always",
+      "enabled": true,
+      "user": "home"
+    },
+    "svc:oath-maintenance": {
+      "exec": [
+        "/bin/sh",
+        "/home/Projects/Oath/check/audit/maintain"
+      ],
+      "wants": [],
+      "restart": "never",
+      "enabled": true,
+      "user": "home",
+      "schedule": "0 5 * * *"
     },
     "svc:dbus-session": {
       "enabled": false
