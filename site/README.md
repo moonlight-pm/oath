@@ -42,13 +42,8 @@ cargo run          # writes dist/
 
 ## Deploy
 
-`.github/workflows/site.yml` tests and builds on every pull request that
-touches the site, the manual or the seal, and deploys on a push to
-`master`. So the public manual follows `master`, which can be ahead of
-what a machine runs. On an Oath machine `npx cf` fails (there is no
-`/usr/bin/env`), so `cf` runs only in the workflow.
-
-It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the
-repo's secrets. The public name is the repo's `SITE_DOMAIN` variable, and
-never goes in the repo; without it the site deploys to its `workers.dev`
-address only.
+Niarada Forge (`.dispatch/ci.json` and `.dispatch/site.sh`) tests and dry-runs
+the site on pushes touching `site/`, `docs/manual/`, or `brand/oath.svg`, and
+deploys `oath-site` automatically on green `master` via Cloudflare Workers with
+static assets. On an Oath machine `npx cf` fails (there is no `/usr/bin/env`),
+so `cf` runs inside Forge's Linux container.

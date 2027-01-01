@@ -36,7 +36,7 @@
         ".dispatch/**"
       ],
       "branchCheck": true,
-      "autoOnDefaultBranch": false,
+      "autoOnDefaultBranch": true,
       "updatesRelease": false,
       "healthUrl": "https://oath.moonlight.pm/style.css",
       "timeoutMinutes": 30
